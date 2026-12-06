@@ -1,11 +1,17 @@
 <script lang="ts">
+	let { longText = false }: { longText?: boolean } = $props();
+
 	import SmallEditScope from '$lib/ui/organisms/small-edit-scope.svelte';
 	import StorySurface from '$lib/storybook/story-surface.svelte';
 	import GridContentCard from '$lib/ui/organisms/grid-content-card.svelte';
 	import { mergeSmallNoteChange, type SmallEditModel } from '$utils/smallEdit';
 	import type { GridContentData } from '$utils/gridContentTypes';
 	import type { Annotation } from '../../../schema';
-	let name = $state('Travel pack');
+	let name = $derived(
+		longText
+			? 'Travel pack with spare cord, chalk, dry provisions and a folded map of the old coastal road.'
+			: 'Travel pack'
+	);
 	let quantity = $state(3);
 	let capacity = $state(8);
 	let range = $state(12);

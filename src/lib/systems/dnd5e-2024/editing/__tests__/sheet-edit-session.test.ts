@@ -99,6 +99,31 @@ describe('2024 proof edit owner', () => {
 			).success
 		).toBe(true);
 	});
+	it('opens the selected sparse skill with its note-only Expertise leaf, and keeps the ability pair separate', () => {
+		const scope = setup(sparseCharacter5e2024);
+		const pointer = '/systemData/skills/stealth';
+		scope.read().systemData.fieldNotes = {
+			[pointer + '/expertise']: [{ id: 'expert', kind: 'note', origin: 'user', text: 'In shadows' }]
+		};
+		const data = projectSheet(scope.session).abilities.find((a) => a.key === 'dex')!.data;
+		const open = (selectedKey: string) =>
+			scope.session.buildGrid({ data, title: 'Dexterity', selectedKey })!;
+		const skill = open(pointer + '/proficient');
+		expect(skill.fields.map((f) => f.label)).toEqual([
+			'Stealth: Proficiency',
+			'Stealth: Expertise notes',
+			'(Optional) Stealth: Roll modifier'
+		]);
+		expect(skill.fields[0].entryKey).toBe(pointer + '/proficient');
+		expect(skill.fields[1].commit).toBeUndefined();
+		expect(skill.fields[1].notes!.read()[0].text).toBe('In shadows');
+		expect(skill.fields[2].read()).toBeUndefined();
+		const [score, modifier] = open('/systemData/abilities/dex/modifier').fields;
+		expect([score.label, modifier.label]).toEqual(['Score', 'Modifier']);
+		expect(score.showPositiveSign).toBeFalsy();
+		expect(modifier.showPositiveSign).toBe(true);
+		expect(open('/unknown').fields.length).toBeGreaterThan(skill.fields.length);
+	});
 	it('guards both original flags, including changes which leave the same displayed level', () => {
 		const scope = setup(sparseCharacter5e2024);
 		scope.read().systemData.skills = { arcana: { proficient: true } };
@@ -140,7 +165,7 @@ describe('2024 proof edit owner', () => {
 			bonus: 4
 		});
 	});
-	it('keeps proficiency detail quiet and shows only the authored-bonus reminder by Bonus', () => {
+	it('explains the recorded total on skill and save modifiers while keeping proficiency detail quiet', () => {
 		const scope = setup();
 		const before = structuredClone(scope.read());
 		const data = scope.session.project([
@@ -156,12 +181,11 @@ describe('2024 proof edit owner', () => {
 		expect(model.fields[0].kind).toBe('select');
 		for (const field of model.fields) {
 			expect(field.explanation).toBeUndefined();
-			expect(field.hint).toBe(
-				field.kind === 'number'
-					? 'Entered manually; changing proficiency won’t recalculate it.'
-					: undefined
-			);
+			if (field.kind === 'number') expect(field.hint).toContain('total you add to the d20');
+			else expect(field.hint).toBeUndefined();
 		}
+		expect(data['skills.arcana.bonus'].displayExplanation).toBe(model.fields[1].hint);
+		expect(data['saves.int.bonus'].displayExplanation).toBe(model.fields[3].hint);
 		expect(data['skills.arcana.expertise'].displayExplanation).toBeUndefined();
 		expect(data['saves.int.expertise'].displayExplanation).toBeUndefined();
 		expect(scope.read()).toEqual(before);

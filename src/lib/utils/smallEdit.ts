@@ -24,6 +24,7 @@ export interface SmallEditField {
 	options?: Array<string>;
 	read: () => ScalarValue;
 	display?: () => ScalarValue;
+	showPositiveSign?: boolean;
 	commit?: (before: ScalarValue, after: ScalarValue) => SmallEditResult;
 	canClear?: boolean;
 	/** Brief always-visible guidance; longer context can use explanation. */

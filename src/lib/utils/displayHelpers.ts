@@ -36,3 +36,5 @@ export const displayOrPlaceholder = (value: unknown, placeholder = '___'): strin
 	}
 	return String(value);
 };
+export const formatReadingNumber = (value: number, showPositiveSign = false): string =>
+	showPositiveSign && value > 0 ? `+${value}` : String(value);

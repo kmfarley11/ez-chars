@@ -1,0 +1,22 @@
+.wrapping-text-content {
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 2rem;
+	max-block-size: var(--wrapping-text-limit, 12rem);
+	border: 1px solid transparent;
+	border-radius: 0.375rem;
+	padding: 0.25rem 0.5rem;
+	font-size: 1rem;
+	line-height: 1.5rem;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	overflow-y: auto;
+	/* Keep the text width identical when either state starts scrolling. */
+	scrollbar-gutter: stable;
+}
+@media (pointer: coarse), (max-width: 767px) {
+	.wrapping-text-content {
+		min-block-size: 44px;
+	}
+}

@@ -3,8 +3,8 @@
 **Status:** Approved
 **Author:** Codex
 **Date:** 2026-09-12
-**Last reviewed:** 2026-10-01
-**Latest refinement:** [BL-085](../../openspec/changes/archive/2026-10-02-bl-085-focus-piecewise-detail-editing/design.md) final-review revision removes duplicate detail chevrons where label/name entry provides full access; independent saves and fallback access remain.
+**Last reviewed:** 2026-11-29
+**Latest refinement:** BL-088 adopted field-surface activation and system-owned focused Detail contexts after owner review on 2026-11-29.
 
 ## Context & Problem Statement
 
@@ -61,6 +61,14 @@ This proposal does not authorize a global sheet edit mode, a general section-wid
 
 ## Refinements & Follow-Ups
 
+### 2026-11-06 — Proposed field activation and task-focused contexts (BL-088)
+
+**Original proposal (approved with the refinement below on 2026-11-29).** Owner rehearsal reports a distant pencil and Stealth highlighted at the bottom of a broad dialog. The [BL-088 plan](../../openspec/changes/archive/2026-12-06-bl-088-improve-field-editing-ergonomics/design.md) evaluates a small visible entry cue and direct activation of runtime text/number surfaces and editable values inside Detail. Sheet-level read-first entry still opens Detail before editing. Native selection/copy and independent notes/commands remain protected; custom long-press menus and a universal edit-first conversion are deferred.
+
+The proposed grouping rule is task-focused: a skill's own values/proficiency/notes, a coherent score/modifier pair, or a complete record. A visual sheet boundary need not define one dialog, and sharing a context does not couple saves. System adapters choose meaningful context while the shared dialog retains activation, draft guards, and focus behavior. A selected field is revealed as a whole region within the dialog rather than merely making its heading visible at an edge.
+
+Alternatives are relocating only the pencil (simpler but leaves broad-context friction), retaining every section-wide dialog (preserves context but can bury the task), and making every field edit-first (larger redesign without sufficient evidence). BL-088 favors bounded activation/context improvements, accepting an additional read-first entry step in return for a calmer sheet. Two explicit proofs must assess selection, discovery, retained access, and real-sheet density before rollout; if native selection fails, reconcile an adjacent-control alternative instead of silently weakening the contract. Update this refinement with the accepted result after owner review. Residual-friction triggers are tracked in [the backlog](../backlog.md), not only in this ADR.
+
 ### 2026-09-27 — Independent edits approved for rollout
 
 The owner approved the production-backed BL-085 proof. A group remains a reading/navigation boundary, not a transaction boundary: one field or note is edited and explicitly saved at a time, earlier saves survive later cancellation, and indirect navigation resolves dirty work in the same logical surface. Latest-target domain adapters validate the complete candidate while preserving unrelated values and notes. New-record creation retains one final Add; ownership restrictions and specialized source workflows remain intact.
@@ -105,3 +113,7 @@ Treasure denominations are Tier 1 because they change frequently enough during p
 ### 2026-09-21 — Shared-renderer architecture audit
 
 The production-composition gate was approved after a final audit for system-specific UI leakage. Interaction tier is now explicit projection metadata rather than an inference from primitive type or `editAffordance`; missing tier continues to mean read-first. Shared classification helpers decide whether a field or an entirely runtime nested group receives inline treatment. Nested runtime groups compose the same primitive field renderer used elsewhere, including its draft, focus, validation, annotation, and compact-control behavior, while their thin group adapter only reconstructs the complete typed mutation required by compound domains such as spell slots. The 5e layer therefore owns field selection, semantic classification, ordering, and typed persistence adapters—not a separate runtime control implementation. The intentionally bespoke all-in-one Storybook comparison remains non-production evidence, and its simple runtime fixture now also delegates to the shared renderer.
+
+### 2026-11-29 — Activate the field and retain its local save boundary
+
+The owner selected the adjacent pencil and fast hover hint after reviewing both editions. Runtime text and numbers enter inline editing. A read-first label opens Detail, where tapping a writable scalar starts its own draft. A skill opens its proficiency, bonus and notes. An ability pair, slot level or complete record stays together when its fields support the same task. Native text selection, separate note and source actions, and focus return remain part of the interaction. This refines the earlier group-wide entry policy. The [verification record](../../openspec/changes/archive/2026-12-06-bl-088-improve-field-editing-ergonomics/verify.md) documents the proof and rollout evidence.

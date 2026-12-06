@@ -154,14 +154,15 @@ test('representative phone controls expose non-overlapping 44 CSS-pixel targets'
 	await page.getByRole('button', { name: 'Cancel editing Current HP' }).click();
 
 	const focusedDetailTrigger = page.getByRole('button', {
-		name: 'View Name'
+		name: 'View Name details',
+		exact: true
 	});
 	await collectTargetFailures(
 		[{ name: 'Focused detail trigger', locator: focusedDetailTrigger }],
 		failures
 	);
 	await focusedDetailTrigger.click();
-	const focusedDetail = page.getByRole('dialog', { name: 'Character identity', exact: true });
+	const focusedDetail = page.getByRole('dialog', { name: 'Name', exact: true });
 	await collectTargetFailures(
 		[
 			{

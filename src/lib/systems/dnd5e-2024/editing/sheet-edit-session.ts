@@ -190,9 +190,8 @@ export const createSheetEditSession = (
 			() => definition.path,
 			{ choices: definition.choices, required: definition.required }
 		),
-		hint: /^(skills|saves)\.[^.]+\.bonus$/.test(definition.key)
-			? 'Entered manually; changing proficiency won’t recalculate it.'
-			: undefined
+		hint: definition.hint,
+		showPositiveSign: definition.showPositiveSign
 	});
 	const definitionFor = (leaf: GridContentField) =>
 		sheetFields.find((definition) =>
@@ -256,10 +255,24 @@ export const createSheetEditSession = (
 			.flatMap(([key, field]) => collectLeafInputs(field, [key]))
 			.map(({ field }) => definitionFor(field));
 		if (!definitions.length || definitions.some((definition) => !definition)) return undefined;
+		const selected = request.selectedKey
+			? definitions.find((def) => def && toGridJsonPointer(def.path) === request.selectedKey)
+			: undefined;
+		let context = definitions;
+		if (selected) {
+			const group = selected.key.match(/^(skills|saves|abilities|slots)\.[^.]+\./)?.[0];
+			if (group) context = definitions.filter((def) => def?.key.startsWith(group));
+			else if (['identity', 'combat', 'roleplay', 'training'].includes(String(selected.path[1])))
+				context = [selected];
+		}
 		return {
-			title: request.title,
+			title: selected?.detailLabel
+				? selected.detailLabel.split(':')[0]
+				: selected && context.length === 1
+					? selected.label
+					: request.title,
 			annotationEditorConfig: request.annotationEditorConfig,
-			fields: definitions.flatMap((definition) => {
+			fields: context.flatMap((definition) => {
 				if (!definition) return [];
 				const isCheck = /^(skills|saves)\./.test(definition.key);
 				if (isCheck && definition.key.endsWith('.proficient'))
@@ -378,6 +391,8 @@ export const createSheetEditSession = (
 							definition.key,
 							{
 								fieldName: definition.label,
+								displayExplanation: definition.hint,
+								showPositiveSign: definition.showPositiveSign,
 								value:
 									model.read() ??
 									(isRuntimeBooleanOrText(definition) && definition.kind === 'boolean'

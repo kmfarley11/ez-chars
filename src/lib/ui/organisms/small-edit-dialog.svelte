@@ -1,8 +1,13 @@
 <script lang="ts">
+	import { hoverHint } from '$lib/ui/atoms/hover-hint';
 	import { tick } from 'svelte';
+	import { formatReadingNumber } from '$lib/utils/displayHelpers';
+	import { activateReading } from '$lib/ui/field-activation';
+	const editId = $props.id();
 	import { SvelteMap } from 'svelte/reactivity';
 	import DialogShell from '$lib/ui/molecules/dialog-shell.svelte';
 	import IconButton from '$lib/ui/atoms/icon-button.svelte';
+	import OpenCloseToggleButton from '$lib/ui/atoms/open-close-toggle-button.svelte';
 	import Badge from '$lib/ui/atoms/badge.svelte';
 	import DetailSource from '$lib/ui/molecules/detail-source.svelte';
 	import ScalarEditInput from '$lib/ui/molecules/scalar-edit-input.svelte';
@@ -99,18 +104,23 @@
 		await tick();
 		el?.focus({ preventScroll: true });
 	};
-	const reveal = async (key?: string) => {
+	let hasNavigated = false;
+	const opened = async () => {
+		// DialogShell reports opening on the next frame. An earlier edit owns focus.
+		if (hasNavigated || !open) return;
+		const key = request.selectedKey;
+		highlightedKey = key;
+		if (request.showNotes) notesKey = key ?? request.model.fields[0]?.key;
 		await tick();
+		if (hasNavigated || !open) return;
 		const el = key ? fieldElements.get(key) : undefined;
-		el?.scrollIntoView({ block: 'nearest' });
+		const region = el?.closest('section');
+		if (region) shell.revealRegion(region);
+		else el?.scrollIntoView({ block: 'nearest' });
 		el?.focus({ preventScroll: true });
 	};
-	const opened = () => {
-		highlightedKey = request.selectedKey;
-		if (request.showNotes) notesKey = request.selectedKey ?? request.model.fields[0]?.key;
-		void reveal(request.selectedKey);
-	};
 	const navigate = (next: () => void) => {
+		hasNavigated = true;
 		if ((editor && isSmallDraftDirty(editor.draft)) || operation) {
 			pending = next;
 			void tick().then(() => resolution?.focus());
@@ -198,11 +208,12 @@
 	) =>
 		navigate(() => {
 			const before = field.read();
+			const unset = !!field.canClear && before === undefined;
 			removingRecord = false;
 			highlightedKey = field.key;
 			const payload: Payload = {
-				raw: field.kind === 'boolean' ? before === true : String(before ?? ''),
-				clear: false,
+				raw: field.kind === 'boolean' && !unset ? before === true : String(before ?? ''),
+				clear: unset,
 				remove: false
 			};
 			if (note || newNote) {
@@ -233,6 +244,22 @@
 					?.focus()
 			);
 		});
+	const noteEditId = (field: SmallEditField, note: Annotation, index: number) =>
+		editId + '-note-' + encodeURIComponent(JSON.stringify([field.key, note.id ?? index]));
+	const returnTarget = (current: Editor) => {
+		if (current.beforeNote && !current.draft.value.remove && current.invoker.id) {
+			const pencil = root.ownerDocument.getElementById(current.invoker.id);
+			if (pencil) return pencil;
+		}
+		const button =
+			current.kind === 'value'
+				? root.ownerDocument.getElementById(editId + current.field.key)
+				: undefined;
+		return (
+			button ??
+			(current.invoker.isConnected ? current.invoker : fieldElements.get(current.field.key))
+		);
+	};
 	const cancel = () => {
 		if (operation) {
 			const invoker = operation.invoker;
@@ -244,15 +271,7 @@
 		const current = editor;
 		editor = undefined;
 		pending = undefined;
-		void tick().then(() =>
-			restore(
-				current?.invoker.isConnected
-					? current.invoker
-					: current
-						? fieldElements.get(current.field.key)
-						: undefined
-			)
-		);
+		void tick().then(() => restore(current ? returnTarget(current) : undefined));
 	};
 	const save = (restoreFocus = true): boolean => {
 		if (operation) {
@@ -307,12 +326,7 @@
 			return false;
 		}
 		editor = undefined;
-		if (restoreFocus)
-			void tick().then(() =>
-				restore(
-					current.invoker.isConnected ? current.invoker : fieldElements.get(current.field.key)
-				)
-			);
+		if (restoreFocus) void tick().then(() => restore(returnTarget(current)));
 		return true;
 	};
 	const continuePending = (shouldSave: boolean) => {
@@ -394,20 +408,48 @@
 				{#if editor?.field.key === field.key && editor.kind === 'value'}
 					{@render editBody()}
 				{:else}
-					<div class="flex items-start justify-between gap-2">
-						<p class="min-w-0 whitespace-pre-wrap break-words">
-							{typeof (field.display?.() ?? field.read()) === 'boolean'
-								? (field.display?.() ?? field.read())
+					{@const surfaceEdit = !!field.commit}
+					{@const readingValue = field.display?.() ?? field.read()}
+					{@const wraps = surfaceEdit && (field.kind === 'text' || field.kind === 'multiline')}
+					<div
+						class={surfaceEdit ? 'scalar-value-row' : 'flex items-start justify-between gap-2'}
+						class:compact-scalar={surfaceEdit && !wraps}
+						class:cursor-pointer={surfaceEdit}
+						class:field-edit-surface={surfaceEdit}
+						{@attach surfaceEdit
+							? activateReading(() => {
+									const pencil = root.ownerDocument.getElementById(editId + field.key);
+									if (pencil) start(field, pencil);
+								})
+							: undefined}
+					>
+						<p
+							class={[
+								'min-w-0 whitespace-pre-wrap break-words',
+								surfaceEdit && 'grow select-text',
+								wraps && 'wrapping-text-content'
+							]}
+							{@attach hoverHint(surfaceEdit ? `Edit ${field.label}` : undefined)}
+						>
+							{typeof readingValue === 'boolean'
+								? readingValue
 									? 'Yes'
 									: 'No'
-								: (field.display?.() ?? field.read() ?? '—')}
+								: typeof readingValue === 'number'
+									? formatReadingNumber(readingValue, field.showPositiveSign)
+									: (readingValue ?? '—')}
 						</p>
-						{#if field.commit}<IconButton
-								variant="edit"
-								size="sm"
-								ariaLabel={`Edit ${field.label}`}
-								onclick={(event) => start(field, event.currentTarget as HTMLElement)}
-							/>{/if}
+						{#if field.commit}
+							<span class={wraps ? 'reading-pencil' : 'contents'}>
+								<IconButton
+									id={editId + field.key}
+									variant="edit"
+									size="sm"
+									ariaLabel={`Edit ${field.label}`}
+									onclick={(event) => start(field, event.currentTarget as HTMLElement)}
+								/>
+							</span>
+						{/if}
 					</div>
 				{/if}
 				{#if field.hint}<p class="theme-text-muted text-sm">{field.hint}</p>{/if}
@@ -417,16 +459,25 @@
 					</details>{/if}
 				{#if field.notes}
 					{@const notes = field.notes.read()}
+					{@const expanded = notesKey === field.key}
+					{@const notesId = editId + '-notes-' + encodeURIComponent(field.key)}
+					{@const countLabel = notes.length + (notes.length === 1 ? ' note' : ' notes')}
+					{@const toggleNotes = () =>
+						navigate(() => {
+							notesKey = notesKey === field.key ? undefined : field.key;
+						})}
 					<div class="mt-1 flex flex-wrap items-center gap-2">
-						{#if notes.length}<button
-								type="button"
-								class={buttonClass}
-								aria-expanded={notesKey === field.key}
-								onclick={() =>
-									navigate(() => {
-										notesKey = notesKey === field.key ? undefined : field.key;
-									})}>{notes.length} {notes.length === 1 ? 'note' : 'notes'}</button
-							>{/if}
+						{#if notes.length}
+							<OpenCloseToggleButton
+								text={countLabel}
+								iconVariant="chevron"
+								isOpen={expanded}
+								ariaControls={notesId}
+								handleClick={toggleNotes}
+								size="sm"
+								classes="min-h-0 gap-1 rounded-md px-2 py-1 font-normal leading-5 shadow-none ring-0"
+							/>
+						{/if}
 						<button
 							type="button"
 							class={buttonClass}
@@ -435,30 +486,47 @@
 							}}>Add note<span class="sr-only"> for {field.label}</span></button
 						>
 					</div>
-					{#if notesKey === field.key}
-						{#each notes as note, index (note.id ?? index)}
-							<div class="mt-2">
-								{#if editor?.kind === 'note' && editor.field.key === field.key && editor.beforeNote && (note.id ? editor.beforeNote.id === note.id : editor.noteIndex === index)}
-									{@render editBody()}
-								{:else}
-									<GridContentAnnotationsDisplay
-										annotations={[note]}
-										onInspectReference={inspectReference}
-										canInspectReference={(ref) => !!resolveAnnotationReference(ref)}
-									/>
-									<button
-										type="button"
-										class={buttonClass}
-										onclick={(event) => start(field, event.currentTarget, note, false, index)}
-										>Edit note<span class="sr-only"> {note.name ?? index + 1}</span></button
-									>
-								{/if}
-							</div>
-						{/each}
-						{#if editor?.kind === 'note' && editor.field.key === field.key && editor.beforeNote && !notes.some( (note, index) => (note.id ? note.id === editor?.beforeNote?.id : index === editor?.noteIndex) )}
-							{@render editBody()}
+					<div id={notesId} hidden={!expanded}>
+						{#if expanded}
+							{#each notes as note, index (note.id ?? index)}
+								{@const notePencil = noteEditId(field, note, index)}
+								<div class="mt-2">
+									{#if editor?.kind === 'note' && editor.field.key === field.key && editor.beforeNote && (note.id ? editor.beforeNote.id === note.id : editor.noteIndex === index)}
+										{@render editBody()}
+									{:else}
+										<div
+											role="group"
+											aria-label={`Note ${index + 1} for ${field.label}`}
+											class="field-edit-surface grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-start gap-2 border-s-2 ps-2"
+											{@attach activateReading(() => {
+												const pencil = root.ownerDocument.getElementById(notePencil);
+												if (pencil) start(field, pencil, note, false, index);
+											})}
+										>
+											<GridContentAnnotationsDisplay
+												annotations={[note]}
+												onInspectReference={inspectReference}
+												canInspectReference={(ref) => !!resolveAnnotationReference(ref)}
+											/>
+											<span class="reading-pencil">
+												<IconButton
+													id={notePencil}
+													variant="edit"
+													size="sm"
+													ariaLabel={`Edit note ${note.name ?? index + 1}`}
+													onclick={(event) =>
+														start(field, event.currentTarget as HTMLElement, note, false, index)}
+												/>
+											</span>
+										</div>
+									{/if}
+								</div>
+							{/each}
+							{#if editor?.kind === 'note' && editor.field.key === field.key && editor.beforeNote && !notes.some( (note, index) => (note.id ? note.id === editor?.beforeNote?.id : index === editor?.noteIndex) )}
+								{@render editBody()}
+							{/if}
 						{/if}
-					{/if}
+					</div>
 					{#if editor?.field.key === field.key && editor.kind === 'note' && !editor.beforeNote}{@render editBody()}{/if}
 				{/if}
 			</section>
@@ -573,23 +641,29 @@
 
 {#snippet editBody()}
 	{#if editor}
+		{@const inlineUnset = editor.kind === 'value' && !!editor.field.canClear}
+		{@const scalarRow = editor.kind === 'value'}
+		{@const wraps =
+			scalarRow && (editor.field.kind === 'text' || editor.field.kind === 'multiline')}
 		<div
 			data-small-editor
 			tabindex="-1"
-			class="mt-2 space-y-2 rounded-md border p-2"
+			class={scalarRow ? 'scalar-value-row' : 'mt-2 space-y-2 rounded-md border p-2'}
+			class:compact-scalar={scalarRow && !wraps}
 			role="group"
-			aria-label={`Editing ${editor.field.label}`}
+			aria-label={editor.kind === 'note'
+				? `Editing note for ${editor.field.label}`
+				: `Editing ${editor.field.label}`}
 		>
-			{#if editor.draft.value.remove || editor.draft.value.clear}
-				<p>
-					{editor.draft.value.remove
-						? 'Note will be removed.'
-						: 'Value will be cleared. Attached notes will remain.'}
-				</p>
+			{#if editor.draft.value.remove}
+				<p>Note will be removed.</p>
 				<button class={buttonClass} onclick={() => change({ remove: false, clear: false })}
 					>Undo</button
 				>
 			{:else if editor.kind === 'note' && editor.draft.value.note}
+				<p class="theme-text-muted text-xs font-semibold">
+					{editor.beforeNote ? 'Edit note' : 'New note'} · {editor.field.label}
+				</p>
 				<GridContentAnnotationsEditor
 					singleNote
 					onInspectReference={previewReference}
@@ -600,17 +674,28 @@
 				/>
 			{:else}
 				<ScalarEditInput
+					wrapText={wraps}
+					allowUnset={inlineUnset}
 					label={editor.field.label}
 					kind={editor.field.kind}
 					value={editor.draft.value.raw}
 					options={editor.field.options}
-					onChange={(raw) => change({ raw })}
+					onChange={(raw, badInput) =>
+						change({ raw, clear: inlineUnset && raw === '' && !badInput })}
 				/>
 			{/if}
-			{#if editor.draft.error}<p role="alert" class="text-sm">{editor.draft.error}</p>{/if}
-			<div class="flex flex-wrap items-center gap-2">
+			{#if editor.draft.error}<p role="alert" class="col-span-full text-sm">
+					{editor.draft.error}
+				</p>{/if}
+			<div
+				class={[
+					'flex flex-wrap items-center gap-2',
+					scalarRow && 'col-start-2 row-start-1 justify-end'
+				]}
+			>
 				<IconButton
 					variant="confirm"
+					size={scalarRow ? 'sm' : 'md'}
 					ariaLabel={editor.draft.value.remove
 						? 'Confirm note removal'
 						: `Save ${editor.kind === 'note' ? 'note' : editor.field.label}`}
@@ -620,13 +705,10 @@
 				/>
 				<IconButton
 					variant="cancel"
+					size={scalarRow ? 'sm' : 'md'}
 					ariaLabel={`Cancel ${editor.kind === 'note' ? 'note' : editor.field.label} edit`}
 					onclick={cancel}
 				/>
-				{#if editor.kind === 'value' && editor.field.canClear && !editor.draft.value.clear}<button
-						class={buttonClass}
-						onclick={() => change({ clear: true })}>Clear {editor.field.label}</button
-					>{/if}
 				{#if editor.kind === 'note' && editor.beforeNote && !editor.draft.value.remove}<button
 						class={buttonClass}
 						onclick={() => change({ remove: true })}>Remove note</button
@@ -637,6 +719,35 @@
 {/snippet}
 
 <style>
+	.scalar-value-row {
+		--wrapping-text-limit: none;
+		display: grid;
+		/* Reserve the same action column for the pencil and the wrapped editor controls. */
+		grid-template-columns: minmax(0, 1fr) 6rem;
+		align-items: start;
+		justify-items: end;
+		column-gap: 0.5rem;
+	}
+	.scalar-value-row > :global(:first-child) {
+		min-inline-size: 0;
+		justify-self: stretch;
+	}
+	.compact-scalar {
+		align-items: center;
+		min-block-size: 2.125rem;
+	}
+	@media (pointer: coarse), (max-width: 767px) {
+		.compact-scalar {
+			min-block-size: 44px;
+		}
+	}
+	/* Center on short rows while keeping the pencil within reach at the top of long passages. */
+	.reading-pencil {
+		display: flex;
+		align-self: stretch;
+		align-items: center;
+		max-block-size: 2.75rem;
+	}
 	.small-edit-field {
 		border-inline-start: 3px solid transparent;
 		padding-inline: 0.5rem;

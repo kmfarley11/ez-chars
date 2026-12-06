@@ -157,6 +157,22 @@
 	border-color: var(--color-surface-border);
 }
 
+/* Mark only surfaces that accept a tap. The tint adds no space to the row. */
+.field-edit-surface {
+	background-color: color-mix(in oklab, var(--color-brand) 9%, var(--color-surface));
+	border-radius: 0.375rem;
+}
+
+.field-edit-surface:focus-within {
+	background-color: color-mix(in oklab, var(--color-brand) 16%, var(--color-surface));
+}
+
+@media (hover: hover) {
+	.field-edit-surface:hover {
+		background-color: color-mix(in oklab, var(--color-brand) 16%, var(--color-surface));
+	}
+}
+
 .theme-text-muted {
 	color: var(--color-muted-text);
 }

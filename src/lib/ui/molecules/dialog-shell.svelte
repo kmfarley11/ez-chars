@@ -65,6 +65,17 @@
 	};
 
 	// Step transitions retain one scroll owner; restore after the new content has rendered.
+	// Position only the dialog's scrolling body; leave the sheet behind it in place.
+	export function revealRegion(region: HTMLElement) {
+		const viewport = scrollViewportEl;
+		if (!viewport || !viewport.contains(region)) return;
+		const box = region.getBoundingClientRect();
+		const offset = box.top - viewport.getBoundingClientRect().top - viewport.clientTop;
+		const spaceAbove = Math.max(0, (viewport.clientHeight - box.height) / 2);
+		// Native scrollTop assignment clamps either end to the scrollable range.
+		restoreScroll(viewport.scrollTop + offset - spaceAbove);
+	}
+
 	export const restoreScroll = (top: number) => {
 		if (scrollViewportEl) {
 			scrollViewportEl.scrollTop = top;

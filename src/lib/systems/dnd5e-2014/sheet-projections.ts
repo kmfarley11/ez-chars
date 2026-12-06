@@ -9,6 +9,7 @@ import type {
 	GridContentField
 } from '$lib/utils/gridContentTypes';
 import type { AbilityKey, CharacterDocument5e2014 } from '../../../schema/index';
+import { rollModifier } from '../dnd5e-roll-modifier';
 import type { GridContentListRow } from '$lib/ui/molecules/grid-content-list';
 import {
 	abilityMetadata,
@@ -76,7 +77,14 @@ export const project5eSheet = (char: CharacterDocument5e2014): Sheet5eProjection
 		bindPath: GridContentBindPath,
 		options: Pick<
 			GridContentField,
-			'fieldName' | 'label' | 'multiline' | 'inputKind' | 'interaction' | 'capabilities'
+			| 'fieldName'
+			| 'label'
+			| 'multiline'
+			| 'inputKind'
+			| 'interaction'
+			| 'capabilities'
+			| 'displayExplanation'
+			| 'showPositiveSign'
 		> = {}
 	): GridContentField => {
 		const annotationBindPath = toSystemDataAnnotationPath(bindPath);
@@ -120,8 +128,10 @@ export const project5eSheet = (char: CharacterDocument5e2014): Sheet5eProjection
 					}
 				: {}),
 			bonus: withFieldAnnotations(check?.bonus ?? '', [...path, 'bonus'], {
-				fieldName: `${label}: Bonus`,
-				label: 'bonus',
+				fieldName: rollModifier.detailLabel(label),
+				showPositiveSign: true,
+				label: rollModifier.label,
+				displayExplanation: rollModifier.hint,
 				inputKind: 'number'
 			})
 		}
@@ -367,7 +377,7 @@ export const project5eSheet = (char: CharacterDocument5e2014): Sheet5eProjection
 								mod: withFieldAnnotations(
 									abilityData.mod ?? 0,
 									['systemData', 'abilities', key, 'mod'],
-									{ fieldName: 'Modifier', label: 'mod' }
+									{ fieldName: 'Modifier', label: 'mod', showPositiveSign: true }
 								)
 							}
 						}

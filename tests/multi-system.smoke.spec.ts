@@ -47,6 +47,287 @@ for (const { route, character, sheetName, characterName } of [
 	});
 }
 
+for (const [route, id] of [
+	['5e', e2eCharacter.meta.id],
+	['5e2024', sparseCharacter5e2024.meta.id]
+]) {
+	test(`field editing scopes Stealth and preserves independent saves on ${route}`, async ({
+		page,
+		isMobile
+	}) => {
+		const url = `/ez-chars/charsheets/${route}?id=${id}`;
+		const dialog = page.getByRole('dialog').filter({ visible: true });
+		await page.goto(url);
+		const entry = page.getByRole('button', { name: 'View Stealth details', exact: true });
+		await entry.scrollIntoViewIfNeeded();
+		await entry.focus();
+		const sheetY = await page.evaluate(() => window.scrollY);
+		await entry.press('Enter');
+		await expect(dialog.getByRole('heading', { name: 'Stealth: Proficiency' })).toBeFocused();
+		await expect(dialog.getByRole('heading', { name: 'Score', exact: true })).toHaveCount(0);
+		const proficiency = dialog.getByRole('region', { name: 'Stealth: Proficiency', exact: true });
+		await proficiency.getByText(/^(Yes|No|Not recorded|Proficient|None|Expertise)$/).click();
+		await expect(proficiency.getByRole(route === '5e' ? 'checkbox' : 'combobox')).toBeFocused();
+		await proficiency.getByRole('button', { name: 'Cancel Stealth: Proficiency edit' }).click();
+		await dialog
+			.getByRole('button', { name: 'Edit (Optional) Stealth: Roll modifier', exact: true })
+			.click();
+		await dialog.getByRole('spinbutton').fill('8');
+		await dialog
+			.getByRole('button', { name: 'Save (Optional) Stealth: Roll modifier', exact: true })
+			.click();
+		const bonus = dialog.getByRole('region', {
+			name: '(Optional) Stealth: Roll modifier',
+			exact: true
+		});
+		const explanation = await bonus.getByText(/Leave blank to track proficiency alone/).innerText();
+		await bonus.getByText('+8', { exact: true }).click();
+		await expect(dialog.getByRole('spinbutton')).toHaveValue('8');
+		await dialog.getByRole('spinbutton').fill('9');
+		await dialog
+			.getByRole('button', { name: 'Cancel (Optional) Stealth: Roll modifier edit' })
+			.click();
+		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+		await expect(entry).toBeFocused();
+		expect(Math.abs((await page.evaluate(() => window.scrollY)) - sheetY)).toBeLessThanOrEqual(2);
+		await page.reload();
+		await expect(page.getByRole('note', { name: 'Field editing proof' })).toHaveCount(0);
+		if (!isMobile) {
+			const summary = page.getByText('Roll modifier: +8', { exact: true }).first();
+			await summary.hover();
+			await expect(page.getByRole('tooltip')).toHaveText(explanation);
+			await expect(dialog).toHaveCount(0);
+			await page.keyboard.press('Escape');
+		}
+		await entry.click();
+		await expect(bonus.getByText('+8', { exact: true })).toBeVisible();
+		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+		await page
+			.getByRole('button', {
+				name: route === '5e' ? 'View Score details' : 'View DEX details',
+				exact: true
+			})
+			.first()
+			.click();
+		await expect(dialog.getByRole('region', { name: 'Score', exact: true })).toBeVisible();
+		await expect(dialog.getByRole('region', { name: 'Modifier', exact: true })).toBeVisible();
+		await expect(dialog.getByRole('region', { name: /Proficiency/ })).toHaveCount(0);
+	});
+}
+
+test('field editing keeps spell slot drafts and their commands on the value row', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 360, height: 740 });
+	await page.goto('/ez-chars/charsheets/5e2024?id=char-5e-2024-representative');
+	const slot = page.getByRole('region', { name: 'Level 1 spell slots', exact: true });
+	await slot.getByRole('button', { name: 'View Level 1 details', exact: true }).click();
+	const dialog = page.getByRole('dialog').filter({ visible: true });
+	for (const [label, value] of [
+		['Used', '1'],
+		['Max', '4']
+	]) {
+		const field = dialog.getByRole('region', { name: label, exact: true });
+		const before = (await field.boundingBox())!;
+		await field.getByText(value, { exact: true }).click();
+		const input = field.getByRole('spinbutton', { name: label, exact: true });
+		await expect(input).toBeFocused();
+		const box = (await input.boundingBox())!;
+		for (const name of [`Save ${label}`, `Cancel ${label} edit`]) {
+			const action = (await field.getByRole('button', { name, exact: true }).boundingBox())!;
+			expect(action.x).toBeGreaterThanOrEqual(box.x + box.width);
+			expect(Math.abs(action.y + action.height / 2 - box.y - box.height / 2)).toBeLessThanOrEqual(
+				1
+			);
+		}
+		expect(Math.abs((await field.boundingBox())!.height - before.height)).toBeLessThanOrEqual(1);
+		await field.getByRole('button', { name: `Cancel ${label} edit` }).click();
+	}
+});
+
+test('field editing aligns a tall profile field at the start and keeps text selectable', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 390, height: 640 });
+	await page.goto('/ez-chars/charsheets/5e2024?id=char-5e-2024-representative');
+	const entry = page.getByRole('button', { name: 'View Appearance details', exact: true });
+	const dialog = page.getByRole('dialog').filter({ visible: true });
+	await entry.click();
+	await dialog.getByRole('button', { name: 'Edit Appearance', exact: true }).click();
+	const longText = Array.from({ length: 60 }, (_, i) => 'Travel journal line ' + i).join('\n');
+	await dialog.getByRole('textbox', { name: 'Appearance' }).fill(longText);
+	await dialog.getByRole('button', { name: 'Save Appearance' }).click();
+	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+	await entry.click();
+	const heading = dialog.getByRole('heading', { name: 'Appearance', level: 3 });
+	await expect(heading).toBeFocused();
+	const field = dialog.getByRole('region', { name: 'Appearance', exact: true });
+	const placement = await field.evaluate((el) => {
+		let parent = el.parentElement;
+		while (parent && !['auto', 'scroll'].includes(getComputedStyle(parent).overflowY))
+			parent = parent.parentElement;
+		if (!parent) throw Error('Expected a scrollable dialog body');
+		return {
+			height: el.clientHeight,
+			available: parent.clientHeight,
+			offset: el.getBoundingClientRect().top - parent.getBoundingClientRect().top
+		};
+	});
+	expect(placement.height).toBeGreaterThan(placement.available);
+	expect(Math.abs(placement.offset)).toBeLessThan(3);
+	await expect(field.getByRole('button', { name: 'Edit Appearance', exact: true })).toBeInViewport({
+		ratio: 1
+	});
+	const reading = field.getByText(/^Travel journal line 0/);
+	const firstLine = await reading.evaluate((el) => {
+		const range = document.createRange();
+		range.selectNodeContents(el);
+		const rect = range.getClientRects()[0];
+		return { x: rect.left + 1, y: rect.top + rect.height / 2 };
+	});
+	await page.mouse.move(firstLine.x, firstLine.y);
+	await page.mouse.down();
+	await page.mouse.move(firstLine.x + 65, firstLine.y, { steps: 10 });
+	await page.mouse.up();
+	expect(await page.evaluate(() => getSelection()?.toString().trim().length)).toBeGreaterThan(2);
+	await expect(dialog.getByRole('textbox')).toHaveCount(0);
+	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+	await expect(entry).toBeFocused();
+});
+
+test('field editing keeps live state and source-backed records independently usable', async ({
+	page
+}) => {
+	await page.goto('/ez-chars/charsheets/5e2024?id=char-5e-2024-representative');
+	const dialog = page.getByRole('dialog').filter({ visible: true });
+	await page.getByRole('button', { name: 'Edit Current HP', exact: true }).click();
+	await page.getByRole('spinbutton', { name: 'Current HP', exact: true }).fill('19');
+	await page.getByRole('button', { name: 'Confirm Current HP', exact: true }).click();
+	const inspiration = page.getByRole('checkbox', { name: 'Heroic Inspiration', exact: true });
+	const notes = page.getByRole('button', { name: /notes for Heroic Inspiration/i });
+	await notes.scrollIntoViewIfNeeded();
+	const notesBox = (await notes.boundingBox())!;
+	await page.mouse.click(notesBox.x - 3, notesBox.y + notesBox.height / 2);
+	await expect(inspiration).not.toBeChecked();
+	await notes.click();
+	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+	await expect(inspiration).not.toBeChecked();
+	await page.getByRole('button', { name: 'Edit Conditions', exact: true }).click();
+	await page.getByRole('textbox', { name: 'Conditions', exact: true }).fill('Slowed');
+	await page.getByRole('button', { name: 'Confirm Conditions', exact: true }).click();
+	await page
+		.getByRole('region', { name: 'Conditions text', exact: true })
+		.getByText('Slowed')
+		.click();
+	await expect(page.getByRole('textbox', { name: 'Conditions', exact: true })).toHaveValue(
+		'Slowed'
+	);
+	await page.getByRole('button', { name: 'Cancel editing Conditions' }).click();
+	await page.getByRole('button', { name: 'View Species details', exact: true }).click();
+	await dialog.getByRole('button', { name: '1 note', exact: true }).click();
+	await expect(dialog.getByText(/Character species/).first()).toBeVisible();
+	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+	await page
+		.getByRole('button', { name: /^Open Quarterstaff strike(?:,|$)/ })
+		.filter({ visible: true })
+		.click();
+	const source = dialog.getByRole('button', { name: 'View source', exact: true });
+	await source.click();
+	await expect(dialog.getByRole('heading', { name: 'Quarterstaff', exact: true })).toBeVisible();
+	await dialog.getByRole('button', { name: 'Back', exact: true }).click();
+	await expect(source).toBeFocused();
+});
+
+test('field editing opens a note row independently of its field and source', async ({ page }) => {
+	await page.goto('/ez-chars/charsheets/5e2024?id=char-5e-2024-representative');
+	await page.getByRole('button', { name: 'View Species details' }).click();
+	const dialog = page.getByRole('dialog').filter({ visible: true });
+	const disclosure = dialog.getByRole('button', { name: '1 note', exact: true });
+	const note = dialog.getByRole('group', { name: 'Note 1 for Species', exact: true });
+	await expect(disclosure).toHaveAttribute('aria-expanded', 'false');
+	await disclosure.press('Enter');
+	await expect(disclosure).toHaveAttribute('aria-expanded', 'true');
+	await expect(note).toBeVisible();
+	await disclosure.press('Space');
+	await expect(note).toBeHidden();
+	await expect(disclosure).toBeFocused();
+	await disclosure.click();
+	const pencil = note.getByRole('button', { name: 'Edit note Character species' });
+	await note.getByText('Character species:', { exact: true }).click();
+	await expect(dialog.getByRole('button', { name: 'Save note', exact: true })).toBeVisible();
+	await dialog.getByRole('button', { name: 'Cancel note edit' }).click();
+	await expect(pencil).toBeFocused();
+	await pencil.press('Enter');
+	await dialog.getByRole('textbox', { name: 'Text (optional)' }).fill('Check before the session');
+	await dialog.getByRole('button', { name: 'Save note', exact: true }).click();
+	await expect(pencil).toBeFocused();
+	await expect(note).toContainText('Check before the session');
+	await note.getByRole('button', { name: /^Open .* in app$/ }).click();
+	await expect(dialog.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
+	await expect(dialog.getByRole('button', { name: 'Save note', exact: true })).toHaveCount(0);
+	await dialog.getByRole('button', { name: 'Back', exact: true }).click();
+	await expect(note.getByRole('button', { name: /^Open .* in app$/ })).toBeFocused();
+	await expect(dialog.getByRole('button', { name: 'Edit Species', exact: true })).toBeVisible();
+});
+
+test('field editing clears optional text on Save and preserves its notes', async ({ page }) => {
+	await page.goto('/ez-chars/charsheets/5e2024?id=char-5e-2024-representative');
+	const dialog = page.getByRole('dialog').filter({ visible: true });
+	const species = page.getByRole('button', { name: 'View Species details', exact: true });
+	const edit = dialog.getByRole('button', { name: 'Edit Species', exact: true });
+	await species.click();
+	await edit.click();
+	const input = dialog.getByRole('textbox', { name: 'Species', exact: true });
+	await input.fill('');
+	await expect(dialog.getByRole('button', { name: 'Clear Species' })).toHaveCount(0);
+	await dialog.getByRole('button', { name: 'Cancel Species edit' }).click();
+	await expect(dialog.getByText('Human', { exact: true })).toBeVisible();
+	await edit.click();
+	await input.fill('');
+	await dialog.getByRole('button', { name: 'Save Species', exact: true }).click();
+	await page.reload();
+	await species.click();
+	await expect(dialog.getByText('—', { exact: true })).toBeVisible();
+	await dialog.getByRole('button', { name: '1 note', exact: true }).click();
+	await expect(dialog.getByText('Character species:', { exact: true })).toBeVisible();
+});
+
+test('field editing distinguishes absent numbers and flags from zero and false', async ({
+	page
+}) => {
+	await page.goto('/ez-chars/charsheets/5e2024?id=char-5e-2024-representative');
+	await page
+		.getByRole('button', { name: /^Open Quarterstaff(?:,|$)/ })
+		.filter({ visible: true })
+		.click();
+	const dialog = page.getByRole('dialog').filter({ visible: true });
+	const quantity = dialog.getByRole('region', { name: 'Quantity', exact: true });
+	const flag = dialog.getByRole('region', { name: 'Equipped', exact: true });
+	// An incomplete numeric token can also report an empty DOM value.
+	await quantity.getByRole('button', { name: 'Edit Quantity' }).click();
+	const numeric = quantity.getByRole('spinbutton');
+	await numeric.fill('');
+	await numeric.press('-');
+	await quantity.getByRole('button', { name: 'Save Quantity' }).click();
+	await expect(quantity.getByRole('alert')).toContainText('Enter a finite number');
+	await quantity.getByRole('button', { name: 'Cancel Quantity edit' }).click();
+	await expect(quantity.getByText('1', { exact: true })).toBeVisible();
+	for (const value of ['0', '']) {
+		await quantity.getByRole('button', { name: 'Edit Quantity' }).click();
+		await quantity.getByRole('spinbutton').fill(value);
+		await quantity.getByRole('button', { name: 'Save Quantity' }).click();
+		await expect(quantity.getByText(value || '—', { exact: true })).toBeVisible();
+	}
+	for (const label of ['No', 'Not set']) {
+		await flag.getByRole('button', { name: 'Edit Equipped' }).click();
+		await flag.getByRole('combobox').selectOption({ label });
+		await flag.getByRole('button', { name: 'Save Equipped' }).click();
+		await expect(flag.getByText(label === 'No' ? label : '—', { exact: true })).toBeVisible();
+	}
+	await dialog.getByRole('button', { name: 'Edit Category', exact: true }).click();
+	await expect(dialog.getByRole('option', { name: 'Not set' })).toHaveCount(0);
+});
+
 test('2024 compact classes retain notes and combined feats retain their own records', async ({
 	page
 }) => {
@@ -99,10 +380,12 @@ test('2024 optional regions support focused authorship, spell sources and reload
 	await dialog.getByRole('spinbutton', { name: 'Level', exact: true }).fill('3');
 	await dialog.getByRole('textbox', { name: 'Subclass', exact: true }).fill('Evoker');
 	await dialog.getByRole('button', { name: 'Save', exact: true }).click();
-	await page.getByRole('button', { name: 'View INT', exact: true }).click();
+	await page.getByRole('button', { name: 'View INT details', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Edit Score', exact: true }).click();
 	await dialog.getByRole('spinbutton', { name: 'Score', exact: true }).fill('16');
 	await dialog.getByRole('button', { name: 'Save Score', exact: true }).click();
+	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+	await page.getByRole('button', { name: 'View Arcana details', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Edit Arcana: Proficiency', exact: true }).click();
 	await dialog
 		.getByRole('combobox', { name: 'Arcana: Proficiency', exact: true })
@@ -112,7 +395,7 @@ test('2024 optional regions support focused authorship, spell sources and reload
 	await expect(page.getByRole('img', { name: 'Arcana: Expertise', exact: true })).toBeVisible();
 	await expect(page.getByText('Expertise (×2, skills only)', { exact: false })).toBeVisible();
 	const slot = page.getByRole('region', { name: 'Level 1 spell slots', exact: true });
-	await slot.getByRole('button', { name: 'View Level 1', exact: true }).click();
+	await slot.getByRole('button', { name: 'View Level 1 details', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Edit Max', exact: true }).click();
 	await dialog.getByRole('spinbutton', { name: 'Max', exact: true }).fill('2');
 	await dialog.getByRole('button', { name: 'Save Max', exact: true }).click();
@@ -137,7 +420,7 @@ test('2024 optional regions support focused authorship, spell sources and reload
 	await dialog.getByRole('button', { name: 'Cancel Level edit', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 	await expect(page.getByText('Evoker', { exact: true }).filter({ visible: true })).toBeVisible();
-	await slot.getByRole('button', { name: 'View Max', exact: true }).click();
+	await slot.getByRole('button', { name: 'View Max details', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Edit Max', exact: true }).click();
 	await expect(dialog.getByRole('spinbutton', { name: 'Max', exact: true })).toHaveValue('2');
 });
@@ -361,7 +644,9 @@ for (const example of [
 		page
 	}) => {
 		await page.goto(`/ez-chars/charsheets/${example.route}?id=${example.id}`);
-		const entry = page.getByRole('button', { name: 'View Background', exact: true }).first();
+		const entry = page
+			.getByRole('button', { name: 'View Background details', exact: true })
+			.first();
 		await expect(entry).toBeVisible();
 		const badges = page.getByText('1 note', { exact: true }).filter({ visible: true });
 		const initialCount = await badges.count();
@@ -396,7 +681,7 @@ test('2024 sheet keeps read-first notes with their field without obsolete proof 
 	for (const width of [1280, 390]) {
 		await page.setViewportSize({ width, height: 844 });
 		await page.goto('/ez-chars/charsheets/5e2024?id=char-5e-2024-representative');
-		const species = page.getByRole('button', { name: 'View Species', exact: true });
+		const species = page.getByRole('button', { name: 'View Species details', exact: true });
 		await expect(species).toBeVisible();
 		// Compact read-first groups keep label, value, then count without a second note entry.
 		await expect(
@@ -415,9 +700,13 @@ test('2024 sheet keeps read-first notes with their field without obsolete proof 
 		await expect(
 			page.getByRole('alert', { name: 'Pre-Release Playtest', exact: true })
 		).toBeVisible();
-		await expect(page.getByRole('button', { name: 'View Max HP', exact: true })).toBeVisible();
-		await expect(page.getByRole('button', { name: 'View Armor Class', exact: true })).toBeVisible();
-		await page.getByRole('button', { name: 'View Species', exact: true }).click();
+		await expect(
+			page.getByRole('button', { name: 'View Max HP details', exact: true })
+		).toBeVisible();
+		await expect(
+			page.getByRole('button', { name: 'View Armor Class details', exact: true })
+		).toBeVisible();
+		await page.getByRole('button', { name: 'View Species details', exact: true }).click();
 		const dialog = page.getByRole('dialog').filter({ visible: true });
 		await dialog
 			.getByRole('region', { name: 'Species', exact: true })
@@ -425,7 +714,9 @@ test('2024 sheet keeps read-first notes with their field without obsolete proof 
 			.click();
 		await expect(dialog.getByText('Character species:', { exact: true })).toBeVisible();
 		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-		await expect(page.getByRole('button', { name: 'View Species', exact: true })).toBeFocused();
+		await expect(
+			page.getByRole('button', { name: 'View Species details', exact: true })
+		).toBeFocused();
 	}
 });
 
@@ -477,7 +768,7 @@ test('2024 fields save independently and survive reload without changing a 2014 
 	await expect(page.getByRole('spinbutton', { name: 'Current HP', exact: true })).toHaveValue('-2');
 	await page.getByRole('spinbutton', { name: 'Current HP', exact: true }).fill('19');
 	await page.getByRole('button', { name: 'Confirm Current HP', exact: true }).click();
-	await page.getByRole('button', { name: 'View Species', exact: true }).click();
+	await page.getByRole('button', { name: 'View Species details', exact: true }).click();
 	const dialog = page.getByRole('dialog').filter({ visible: true });
 	await expect(dialog.getByRole('region', { name: 'Species', exact: true })).toHaveAttribute(
 		'aria-current',
@@ -486,6 +777,8 @@ test('2024 fields save independently and survive reload without changing a 2014 
 	await dialog.getByRole('button', { name: 'Edit Species', exact: true }).click();
 	await dialog.getByRole('textbox', { name: 'Species', exact: true }).fill('Elf');
 	await dialog.getByRole('button', { name: 'Save Species', exact: true }).click();
+	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+	await page.getByRole('button', { name: 'View Background details', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Edit Background', exact: true }).click();
 	await dialog.getByRole('textbox', { name: 'Background', exact: true }).fill('Do not save');
 	await dialog.getByRole('button', { name: 'Cancel Background edit', exact: true }).click();
@@ -600,7 +893,7 @@ test('2024 references reject a 2014 locator and preserve a dirty note through th
 	const reader = page.getByRole('dialog', { name: 'Rules reference', exact: true });
 	await expect(reader.getByText('This reference cannot open in the in-app viewer.')).toBeVisible();
 	await reader.getByRole('button', { name: 'Close rules reference', exact: true }).click();
-	await page.getByRole('button', { name: 'View Species', exact: true }).click();
+	await page.getByRole('button', { name: 'View Species details', exact: true }).click();
 	const dialog = page.getByRole('dialog').filter({ visible: true });
 	await dialog.getByRole('button', { name: 'Add note for Species', exact: true }).click();
 	const text = dialog.getByText('Text (optional)').locator('..').getByRole('textbox');
@@ -660,7 +953,7 @@ for (const edition of ['2014', '2024'] as const) {
 		}, character);
 		const route = edition === '2014' ? '5e' : '5e2024';
 		await page.goto(`/ez-chars/charsheets/${route}?id=${character.meta.id}`);
-		await page.getByRole('button', { name: 'View Name', exact: true }).click();
+		await page.getByRole('button', { name: 'View Name details', exact: true }).click();
 		const dialog = page.getByRole('dialog').filter({ visible: true });
 		await dialog
 			.getByRole('region', { name: 'Name', exact: true })

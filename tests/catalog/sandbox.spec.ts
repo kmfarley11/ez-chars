@@ -46,13 +46,13 @@ test('read-first sandbox shows values and supports independent editing', async (
 		'rgb(15, 23, 42)'
 	);
 	await expect(page.getByRole('checkbox', { name: 'Reject example saves' })).toBeVisible();
-	await page.getByRole('button', { name: 'View Access', exact: true }).click();
+	await page.getByRole('button', { name: 'View Access details', exact: true }).click();
 	await page.getByRole('button', { name: 'Edit Access', exact: true }).click();
 	await page.getByRole('combobox', { name: 'Access', exact: true }).selectOption('Reserved');
 	await page.getByRole('button', { name: 'Save Access', exact: true }).click();
 	await page.getByRole('button', { name: 'Close', exact: true }).click();
 	await expect(page.getByRole('img', { name: 'Access: Reserved', exact: true })).toBeVisible();
-	await page.getByRole('button', { name: 'View Name', exact: true }).click();
+	await page.getByRole('button', { name: 'View Name details', exact: true }).click();
 	await expect(page.getByRole('dialog')).toBeVisible();
 	await page.getByRole('button', { name: 'Edit Name', exact: true }).click();
 	await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Trail supplies');
@@ -60,7 +60,7 @@ test('read-first sandbox shows values and supports independent editing', async (
 	await page.getByRole('button', { name: 'Close', exact: true }).click();
 	await expect(page.getByText('Trail supplies', { exact: true }).first()).toBeVisible();
 	await expect(page.getByText('(km; optional context)', { exact: true })).toBeVisible();
-	await page.getByRole('button', { name: 'View Ready', exact: true }).click();
+	await page.getByRole('button', { name: 'View Ready details', exact: true }).click();
 	await page.getByRole('button', { name: 'Edit Ready', exact: true }).click();
 	await page.getByRole('dialog').getByRole('checkbox', { name: 'Ready', exact: true }).uncheck();
 	await page.getByRole('button', { name: 'Save Ready', exact: true }).click();
@@ -69,7 +69,7 @@ test('read-first sandbox shows values and supports independent editing', async (
 		page.getByRole('checkbox', { name: 'Ready: disabled', exact: true })
 	).not.toBeChecked();
 	// Load and Ready intentionally show the same quantity binding; use the Load entry.
-	await page.getByRole('button', { name: 'View Quantity', exact: true }).first().click();
+	await page.getByRole('button', { name: 'View Quantity details', exact: true }).first().click();
 	await page.getByRole('button', { name: 'Edit Quantity', exact: true }).click();
 	await page.getByRole('spinbutton', { name: 'Quantity', exact: true }).fill('4');
 	await page.getByRole('button', { name: 'Save Quantity', exact: true }).click();
@@ -124,6 +124,13 @@ for (const example of [
 			value: sentinel
 		});
 		await page.goto(`/iframe.html?id=${example.id}&viewMode=story`);
+		await page.getByRole('button', { name: 'View Stealth details', exact: true }).click();
+		const skill = page.getByRole('dialog', { name: 'Stealth', exact: true });
+		await expect(
+			skill.getByRole('region', { name: '(Optional) Stealth: Roll modifier' })
+		).toBeVisible();
+		await expect(skill.getByRole('region', { name: 'Score', exact: true })).toHaveCount(0);
+		await skill.getByRole('button', { name: 'Close', exact: true }).click();
 		const originalUrl = page.url();
 		const originalHistoryLength = await page.evaluate(() => history.length);
 		await page.getByRole('button', { name: 'Edit Current HP', exact: true }).click();
@@ -151,7 +158,7 @@ test('2024 sparse sandbox authors an unknown fact without manufacturing unrelate
 	page
 }) => {
 	await page.goto('/iframe.html?id=systems-d-d-2024-character-sheet--sparse&viewMode=story');
-	await page.getByRole('button', { name: 'View Species', exact: true }).click();
+	await page.getByRole('button', { name: 'View Species details', exact: true }).click();
 	await page.getByRole('button', { name: 'Edit Species', exact: true }).click();
 	await expect(page.getByRole('textbox', { name: 'Species', exact: true })).toHaveValue('');
 	await page.getByRole('textbox', { name: 'Species', exact: true }).fill('Human');
@@ -160,7 +167,7 @@ test('2024 sparse sandbox authors an unknown fact without manufacturing unrelate
 	await expect(page.getByText('Human', { exact: true }).filter({ visible: true })).toBeVisible();
 	await page.getByRole('button', { name: 'Reset example', exact: true }).click();
 	await expect(page.getByText('Human', { exact: true })).toHaveCount(0);
-	await page.getByRole('button', { name: 'View Max HP', exact: true }).click();
+	await page.getByRole('button', { name: 'View Max HP details', exact: true }).click();
 	await page.getByRole('button', { name: 'Edit Max HP', exact: true }).click();
 	await expect(page.getByRole('spinbutton', { name: 'Max HP', exact: true })).toHaveValue('');
 });

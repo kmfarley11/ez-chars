@@ -1,7 +1,14 @@
 <script lang="ts">
+	import { hoverHint } from '$lib/ui/atoms/hover-hint';
 	import { tick } from 'svelte';
+	import WrappingTextInput from '../atoms/wrapping-text-input.svelte';
 	import { getSmallEditAccess, usesDetailLabels } from '$lib/ui/organisms/small-edit-context';
 	const smallEdit = getSmallEditAccess();
+	import {
+		activateReading,
+		detailValueHint,
+		supportsRuntimeFieldActivation
+	} from '$lib/ui/field-activation';
 	import Badge from '$lib/ui/atoms/badge.svelte';
 	import DetailLabelButton from '$lib/ui/atoms/detail-label-button.svelte';
 	import { FieldDraft, commitFieldDraft } from '$lib/utils/fieldDraftHelpers';
@@ -78,6 +85,12 @@
 	let draftValue = $state('');
 	let error = $state<string | undefined>(undefined);
 	let inputEl = $state<HTMLInputElement | HTMLTextAreaElement>();
+	const registerInput = (element: HTMLInputElement | HTMLTextAreaElement) => {
+		inputEl = element;
+		return () => {
+			if (inputEl === element) inputEl = undefined;
+		};
+	};
 	const controlId = $props.id();
 	let editButtonEl = $state<HTMLButtonElement>();
 	let detailButtonEl = $state<HTMLButtonElement>();
@@ -107,6 +120,16 @@
 		field.inputKind ?? (typeof field.value === 'number' ? 'number' : 'text')
 	);
 	const isRuntimeField = $derived(field.interaction?.tier === 'runtime');
+	const booleanSurface = $derived(inputKind === 'boolean');
+	const surfaceEdit = $derived(
+		supportsRuntimeFieldActivation(
+			inputKind,
+			!!onSavePatch &&
+				!!effectiveJsonPatchPath &&
+				field.capabilities?.canEditValue !== false &&
+				!field.capabilities?.isDerived
+		)
+	);
 	const annotationAffordance = $derived(
 		field.interaction?.annotationAffordance ?? (isRuntimeField ? 'persistent' : 'badge')
 	);
@@ -313,6 +336,10 @@
 
 {#if isRuntimeField}
 	<div
+		{@attach surfaceEdit && !draft ? activateReading(() => void beginEdit()) : undefined}
+		class:cursor-pointer={surfaceEdit && !draft}
+		class:field-edit-surface={(surfaceEdit && !draft) || booleanSurface}
+		class:boolean-surface={booleanSurface}
 		class={surfaceVariant === 'nested'
 			? 'grid min-h-12 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-1'
 			: 'theme-panel grid min-h-16 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border p-2'}
@@ -349,29 +376,17 @@
 					>{fieldLabel}</span
 				>
 				{#if inputKind === 'text' && field.multiline}
-					<div class="runtime-multiline-editor mt-1">
-						<!-- Same geometry as reading; the hidden mirror sizes wrapped/trailing
-						     lines without per-keystroke DOM measurement or resize observers. -->
-						<span class="runtime-multiline-content runtime-multiline-mirror" aria-hidden="true"
-							>{draftValue}&#8203;</span
-						>
-						<textarea
-							bind:this={inputEl}
-							class="theme-input runtime-multiline-content"
-							rows="1"
+					<div class="mt-1">
+						<WrappingTextInput
+							label={actionLabel}
 							value={draftValue}
-							aria-label={actionLabel}
-							oninput={onInput}
+							inputRef={registerInput}
+							onchange={(value) => (draftValue = value)}
 							onkeydown={onKeydown}
-						></textarea>
+						/>
 					</div>
 				{:else}<input
-						{@attach (element) => {
-							inputEl = element;
-							return () => {
-								if (inputEl === element) inputEl = undefined;
-							};
-						}}
+						{@attach registerInput}
 						class={[
 							'theme-input touch-target mt-1 h-8 w-full rounded-md border px-2 py-1 text-base',
 							inputKind === 'number' && 'max-w-24 font-bold',
@@ -402,7 +417,14 @@
 				/>
 			</div>
 		{:else}
-			<div class={['min-w-0', displayAlign === 'center' ? 'text-center' : 'text-left']}>
+			<div
+				class={[
+					'min-w-0',
+					surfaceEdit && 'cursor-pointer select-text',
+					displayAlign === 'center' ? 'text-center' : 'text-left'
+				]}
+				{@attach hoverHint(surfaceEdit ? `Edit ${actionLabel}` : undefined)}
+			>
 				<span class="theme-text-muted block text-xs font-semibold tracking-wide uppercase"
 					>{fieldLabel}</span
 				>
@@ -412,7 +434,7 @@
 						inputKind === 'number'
 							? 'runtime-field-value mt-1 flex h-8 items-center text-2xl font-bold tabular-nums'
 							: field.multiline
-								? 'runtime-multiline-content mt-1 block'
+								? 'wrapping-text-content mt-1 block'
 								: 'runtime-field-value mt-1 block min-h-8 whitespace-pre-wrap break-words text-base [overflow-wrap:anywhere]',
 						displayAlign === 'center' && 'justify-center'
 					]}
@@ -426,13 +448,15 @@
 				{/if}
 			</div>
 			<div class="runtime-field-actions flex min-w-[3.75rem] items-center justify-end gap-1">
-				<IconButton
-					bind:buttonEl={editButtonEl}
-					variant="edit"
-					size="sm"
-					ariaLabel={`Edit ${actionLabel}`}
-					onclick={beginEdit}
-				/>
+				{#if surfaceEdit}
+					<IconButton
+						bind:buttonEl={editButtonEl}
+						variant="edit"
+						size="sm"
+						ariaLabel={`Edit ${actionLabel}`}
+						onclick={beginEdit}
+					/>
+				{/if}
 				{#if shouldRenderAnnotationControl}
 					<FieldAnnotationControl
 						{annotations}
@@ -484,7 +508,11 @@
 					displayAlign === 'center' && 'justify-center'
 				]}
 			>
-				<span class="min-w-0 truncate font-semibold">{displayValue}</span>
+				<span
+					class="min-w-0 truncate font-semibold"
+					{@attach hoverHint(detailValueHint(labelEntry ? fieldLabel : undefined))}
+					>{displayValue}</span
+				>
 				{#if annotations.length > 0}<Badge label={noteCountLabel} />{/if}
 			</div>
 		</div>
@@ -567,47 +595,24 @@
 {/if}
 
 <style>
-	.runtime-multiline-content {
-		box-sizing: border-box;
-		inline-size: 100%;
-		min-inline-size: 0;
-		min-block-size: 2rem;
-		max-block-size: 12rem;
-		border: 1px solid transparent;
-		border-radius: 0.375rem;
-		padding: 0.25rem 0.5rem;
-		font-size: 1rem;
-		line-height: 1.5rem;
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
-		overflow-y: auto;
-		/* Keep the text width identical when either state starts scrolling. */
-		scrollbar-gutter: stable;
+	.boolean-surface {
+		position: relative;
+		isolation: isolate;
 	}
-	.runtime-multiline-editor {
-		display: grid;
-		min-inline-size: 0;
+	/* Extend the native label behind its siblings so Notes keeps its own hit target. */
+	.boolean-surface > label::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
 	}
-	.runtime-multiline-editor > * {
-		grid-area: 1 / 1;
-	}
-	.runtime-multiline-mirror {
-		visibility: hidden;
-	}
-	.runtime-multiline-editor textarea {
-		block-size: 100%;
-		resize: none;
-		border-color: var(--color-surface-border);
-	}
-
 	@media (pointer: coarse), (max-width: 767px) {
 		.runtime-field-actions {
 			/* Reserve two 44px controls plus their gap in both read and edit states. */
 			min-inline-size: 92px;
 		}
 
-		.runtime-field-value,
-		.runtime-multiline-content {
+		.runtime-field-value {
 			min-block-size: 44px;
 		}
 	}

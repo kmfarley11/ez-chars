@@ -271,11 +271,12 @@ test.describe('Mobile typography and zoom', () => {
 
 		// 3. Shared scalar input inside the independently saved rich-detail editor
 		const identityDetail = page.getByRole('button', {
-			name: 'View Name'
+			name: 'View Name details',
+			exact: true
 		});
 		await identityDetail.click();
 		const editDialog = page.getByRole('dialog', {
-			name: 'Character identity',
+			name: 'Name',
 			exact: true
 		});
 		await editDialog.getByRole('button', { name: 'Edit Name', exact: true }).click();

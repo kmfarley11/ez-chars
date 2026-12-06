@@ -1,5 +1,6 @@
 <script lang="ts">
 	import BaseButton from '$lib/ui/atoms/base-button.svelte';
+
 	interface Props {
 		id?: string;
 		label: string;
@@ -8,7 +9,13 @@
 		// eslint-disable-next-line no-unused-vars
 		onclick: (event: MouseEvent) => void;
 	}
-	let { id, label, ariaLabel = `View ${label}`, presentation = 'label', onclick }: Props = $props();
+	let {
+		id,
+		label,
+		ariaLabel = `View ${label} details`,
+		presentation = 'label',
+		onclick
+	}: Props = $props();
 </script>
 
 <BaseButton

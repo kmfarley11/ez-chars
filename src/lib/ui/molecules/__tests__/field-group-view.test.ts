@@ -4,10 +4,16 @@ import FieldGroupView from '../field-group-view.svelte';
 import GridContentListRow from '../grid-content-list-row.svelte';
 import QuickReference from '../../organisms/quick-reference.svelte';
 import ReadonlyCheckbox from '../../atoms/readonly-checkbox.svelte';
-import { getLabeledDisplayParts } from '$lib/utils/gridContentHelpers';
+import { formatFieldValue, getLabeledDisplayParts } from '$lib/utils/gridContentHelpers';
 import type { GridContentField } from '$lib/utils/gridContentTypes';
 
 describe('compact shared read-first presentation', () => {
+	it('prefixes only positive numbers for fields that request a sign', () => {
+		expect(
+			[3, 0, -1, ''].map((value) => formatFieldValue({ value, showPositiveSign: true }, '—'))
+		).toEqual(['+3', '0', '-1', '—']);
+		expect(formatFieldValue({ value: 3 })).toBe('3');
+	});
 	it.each([undefined, 'indicators'] as const)(
 		'avoids repeating identical parent/leaf checkbox labels in %s presentation',
 		(displayLayout) => {
@@ -53,7 +59,7 @@ describe('compact shared read-first presentation', () => {
 		});
 		expect(body).toContain('aria-label="Access: Reserved"');
 		expect(body).toContain('aria-label="Training: Expert"');
-		expect(body).toContain('8 Bonus');
+		expect(body).toContain('Bonus: 8');
 		expect(body).not.toContain('type="checkbox"');
 	});
 	it('puts indicator tooltips on a hoverable wrapper instead of the disabled input', () => {

@@ -120,11 +120,15 @@ test('opens each bounded non-runtime field group through one focused Detail and 
 		{ title: 'Additional character notes', field: 'Other Background/History' }
 	]) {
 		await expect(
-			page.getByRole('button', { name: `View ${group.title}`, exact: true })
+			page
+				.getByRole('button', { name: `View ${group.title}`, exact: true })
+				.and(page.getByTitle(`View ${group.title}`, { exact: true }))
 		).toHaveCount(0);
-		const detail = page.getByRole('button', { name: `View ${group.field}`, exact: true }).last();
+		const detail = page
+			.getByRole('button', { name: `View ${group.field} details`, exact: true })
+			.last();
 		await detail.click();
-		const dialog = page.getByRole('dialog', { name: group.title, exact: true });
+		const dialog = page.getByRole('dialog', { name: group.field, exact: true });
 		await dialog.getByRole('button', { name: `Edit ${group.field}`, exact: true }).click();
 		await expect(dialog.getByRole('textbox', { name: group.field, exact: true })).toBeVisible();
 		await dialog.getByRole('button', { name: `Cancel ${group.field} edit`, exact: true }).click();
@@ -134,8 +138,12 @@ test('opens each bounded non-runtime field group through one focused Detail and 
 
 	await expect(page.getByRole('button', { name: 'View Treasure' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Edit GP' })).toBeVisible();
-	await expect(page.getByRole('button', { name: 'View Prof. Bonus details' })).toHaveCount(0);
-	await expect(page.getByRole('button', { name: 'View Prof. Bonus', exact: true })).toBeVisible();
+	await expect(
+		page.getByRole('button', { name: 'View Prof. Bonus details', exact: true })
+	).toHaveCount(1);
+	await expect(
+		page.getByRole('button', { name: 'View Prof. Bonus details', exact: true })
+	).toBeVisible();
 	await expect(page.getByRole('region', { name: 'Reference stats' })).toContainText('Speeds');
 });
 
@@ -149,10 +157,14 @@ test('starts an empty Spells section expanded and adds a previously absent spell
 
 	await expect(page.getByRole('region', { name: 'Spellcasting summary' })).toBeVisible();
 	const slots = page.getByRole('region', { name: 'Spell slots', exact: true });
-	await expect(slots.getByRole('button', { name: 'View Used', exact: true })).toHaveCount(9);
-	await expect(slots.getByRole('button', { name: 'View Max', exact: true }).last()).toBeVisible();
+	await expect(slots.getByRole('button', { name: 'View Used details', exact: true })).toHaveCount(
+		9
+	);
+	await expect(
+		slots.getByRole('button', { name: 'View Max details', exact: true }).last()
+	).toBeVisible();
 	await expect(slots.getByRole('button', { name: 'View Spell slots' })).toHaveCount(0);
-	await slots.getByRole('button', { name: 'View Max', exact: true }).nth(2).click();
+	await slots.getByRole('button', { name: 'View Max details', exact: true }).nth(2).click();
 	const dialog = page.getByRole('dialog').filter({ visible: true });
 	await dialog.getByRole('button', { name: 'Edit Max', exact: true }).click();
 	await expect(dialog.getByRole('spinbutton', { name: 'Used', exact: true })).toHaveCount(0);

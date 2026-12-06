@@ -6,6 +6,7 @@ import {
 } from '../../../schema/fields-5e2024';
 import type { GridContentBindPath } from '$lib/utils/gridContentTypes';
 import type { SmallEditField } from '$lib/utils/smallEdit';
+import { rollModifier } from '../dnd5e-roll-modifier';
 
 export const inventoryCategories = {
 	weapons: 'Weapons',
@@ -40,6 +41,8 @@ export type SheetFieldDefinition = FieldDefinition & {
 	path: GridContentBindPath;
 	runtime?: boolean;
 	detailLabel?: string;
+	showPositiveSign?: boolean;
+	hint?: string;
 };
 const field = (
 	key: string,
@@ -81,21 +84,30 @@ export const sheetFields: readonly SheetFieldDefinition[] = [
 		field(`movement.${key}`, titleCase(key), 'number', ['combat', 'movement', key])
 	),
 	...abilityKeys2024.flatMap((key) =>
-		['score', 'modifier'].map((leaf) =>
-			field(`abilities.${key}.${leaf}`, titleCase(leaf), 'number', ['abilities', key, leaf])
-		)
+		['score', 'modifier'].map((leaf) => ({
+			...field(`abilities.${key}.${leaf}`, titleCase(leaf), 'number', ['abilities', key, leaf]),
+			showPositiveSign: leaf === 'modifier'
+		}))
 	),
 	...(['saves', 'skills'] as const).flatMap((group) =>
 		(group === 'saves' ? abilityKeys2024 : Object.keys(skillAbilities2024)).flatMap((key) =>
-			['proficient', 'expertise', 'bonus'].map((leaf) => ({
-				...field(
-					`${group}.${key}.${leaf}`,
-					titleCase(leaf),
-					leaf === 'bonus' ? 'number' : 'boolean',
-					[group, key, leaf]
-				),
-				detailLabel: `${group === 'saves' ? `${abilityLabels[key as keyof typeof abilityLabels]} Save` : titleCase(key)}: ${titleCase(leaf)}`
-			}))
+			['proficient', 'expertise', 'bonus'].map((leaf) => {
+				const target =
+					group === 'saves'
+						? `${abilityLabels[key as keyof typeof abilityLabels]} Save`
+						: titleCase(key);
+				const label = leaf === 'bonus' ? rollModifier.label : titleCase(leaf);
+				return {
+					...field(`${group}.${key}.${leaf}`, label, leaf === 'bonus' ? 'number' : 'boolean', [
+						group,
+						key,
+						leaf
+					]),
+					detailLabel: leaf === 'bonus' ? rollModifier.detailLabel(target) : `${target}: ${label}`,
+					showPositiveSign: leaf === 'bonus',
+					hint: leaf === 'bonus' ? rollModifier.hint : undefined
+				};
+			})
 		)
 	),
 	field('proficiencyBonus', 'Prof. Bonus', 'number', ['proficiencyBonus']),

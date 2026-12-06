@@ -102,7 +102,7 @@ The system SHALL present general/manual features together with class and subclas
 
 ### Requirement: Character-sheet editing follows explicit read-first tiers
 
-The system SHALL classify editable character-sheet information as frequently changed runtime state, rich field or record detail, or collection content, and SHALL present each class through a predictable interaction tier. Information without an explicit runtime classification SHALL default to a read-first presentation rather than inheriting persistent inline editing controls.
+The system SHALL classify editable character-sheet information as frequently changed runtime state, rich field or record detail, or collection content, and SHALL present each class through a predictable interaction tier. Information without an explicit runtime classification SHALL default to a read-first presentation rather than inheriting persistent inline editing controls. The reading context for a field SHALL follow its meaningful editing task rather than automatically include every field in its visual sheet section.
 
 #### Scenario: Editing explicitly classified runtime state
 
@@ -120,27 +120,43 @@ The system SHALL classify editable character-sheet information as frequently cha
 
 - **WHEN** a user activates the explicit detail target for a rich field or record
 - **THEN** the system SHALL first present the target's available authored detail, provenance, annotations, and references together
-- **AND** changing that information SHALL require a separately identifiable Edit action for the relevant small edit unit
+- **AND** changing that information SHALL require a separately identifiable Edit action for the relevant small edit unit, which can be offered by its displayed field surface
 
 #### Scenario: Opening a bounded group of rich information
 
 - **WHEN** multiple non-runtime fields share one visually bounded sheet group
-- **THEN** the group SHALL retain explicit access to its complete detail through a displayed field label or a fallback group control
-- **AND** eligible fields SHALL be individually editable within that detail without putting unrelated fields into an edit mode
-- **AND** entry SHALL make the intended field readily reachable without searching unrelated dialog content
+- **THEN** every supported field, note, and command SHALL remain reachable through displayed field labels or a fallback control
+- **AND** each entry SHALL open the intended field's task-focused context without requiring unrelated fields to share that dialog
+- **AND** eligible fields SHALL be individually editable without putting unrelated fields into an edit mode
 - **AND** independent editing SHALL NOT by itself require an additional sheet control beside every leaf
+
+#### Scenario: Saving an optional value as not set
+
+- **WHEN** a user empties a clearable Detail field or chooses Not set and confirms Save
+- **THEN** the system SHALL remove only that value and preserve its notes
+- **AND** Cancel SHALL retain the previously recorded value
+- **AND** a malformed number SHALL remain a validation error, distinct from an empty field
+- **AND** zero and an explicit negative boolean choice SHALL remain distinguishable from absence
 
 #### Scenario: Entering a small coherent group
 
-- **WHEN** a group's detail presentation makes its fields and eligible Edit actions readily apparent together
-- **THEN** a single explicit group entry SHALL be sufficient without requiring additional leaf-level sheet entry controls
-- **AND** the fields SHALL retain their independent save boundaries within Detail
+- **WHEN** related values such as an ability score and modifier are useful together for the selected task
+- **THEN** their detail presentation SHALL retain that coherent context and its eligible Edit actions
+- **AND** the fields SHALL retain their independent save boundaries unless the domain requires one genuinely coupled edit
+- **AND** the sheet SHALL NOT require duplicate group and leaf controls to reach the same context
 
 #### Scenario: Entering a field obscured by a broad group
 
-- **WHEN** group-only entry would require searching unrelated detail content to find an individually displayed field
-- **THEN** the sheet SHALL provide a discoverable targeted path that reveals that field's relevant context and eligible Edit action
-- **AND** it SHALL NOT require an extra dedicated icon beside every other field solely for visual uniformity
+- **WHEN** a user opens an individually displayed skill such as Stealth within a broader proficiency section
+- **THEN** Detail SHALL present that skill's relevant value, proficiency information, and notes without the unrelated skill roster
+- **AND** other skills and their notes SHALL remain reachable through their own supported entries
+- **AND** the system SHALL NOT require an extra dedicated icon beside every other field solely for visual uniformity
+
+#### Scenario: Opening a collection record
+
+- **WHEN** a user opens a spell, equipment item, or other supported collection record
+- **THEN** Detail SHALL retain the record's coherent authored context, notes, references, and eligible record commands
+- **AND** narrower singular-field contexts elsewhere SHALL NOT fragment that record into disconnected dialogs or remove its supported actions
 
 #### Scenario: Presenting an unclassified editable field
 
@@ -150,13 +166,14 @@ The system SHALL classify editable character-sheet information as frequently cha
 
 ### Requirement: Rich-detail entry preserves the reading surface
 
-The system SHALL expose an explicit keyboard-, pointer-, touch-, and assistive-technology-operable target for opening rich detail without making an entire content container behave as an undisclosed activation target. Field-targeted entry SHALL reveal and focus the intended context without automatically starting an edit.
+The system SHALL expose an explicit keyboard-, pointer-, touch-, and assistive-technology-operable target for opening rich detail without making an entire content container behave as an undisclosed activation target. Field-targeted entry SHALL reveal and focus the intended task context without automatically starting an edit.
 
 #### Scenario: Discovering a targeted entry action
 
 - **WHEN** a field offers targeted entry on the read-first sheet
-- **THEN** its affordance SHALL have a visible interaction cue, an accessible name, and keyboard and touch operation
-- **AND** discovering or using it SHALL NOT depend solely on hover or long press
+- **THEN** its affordance SHALL have a compact visible interaction cue, an accessible name identifying its detail-entry purpose, and keyboard and touch operation
+- **AND** discovering or using it SHALL NOT depend solely on hover, long press, or prior knowledge of the interaction tiers
+- **AND** a decorative cue SHALL NOT add another equivalent action or keyboard stop
 - **AND** neighboring displayed values SHALL remain selectable without activating detail
 
 #### Scenario: Showing a note indicator for a rich field
@@ -167,9 +184,9 @@ The system SHALL expose an explicit keyboard-, pointer-, touch-, and assistive-t
 
 #### Scenario: Avoiding redundant detail controls
 
-- **WHEN** visible field labels provide access to the complete containing detail
+- **WHEN** visible field labels provide access to the supported task contexts of the containing group
 - **THEN** the sheet SHALL omit a separate duplicate group or field detail button
-- **AND** label entry SHALL retain the requested field's highlight and the surrounding group's context
+- **AND** label entry SHALL retain the requested field's highlight and its relevant context
 
 #### Scenario: Preserving access without a usable label
 
@@ -191,10 +208,17 @@ The system SHALL expose an explicit keyboard-, pointer-, touch-, and assistive-t
 
 #### Scenario: Reaching a particular field in a long detail view
 
-- **WHEN** a user activates a field-targeted detail action within a compound sheet group
-- **THEN** the focused view SHALL reveal that field and place keyboard focus at its relevant named context or control
-- **AND** the requested field SHALL be visually distinguished from neighboring fields without automatically entering edit mode
-- **AND** the field's eligible Edit action SHALL be available there without scrolling through unrelated fields
+- **WHEN** a user activates a field-targeted detail action and the selected field region fits within the visible dialog body
+- **THEN** the focused view SHALL reveal that field's label, value, and eligible Edit action together, centered where scroll limits permit
+- **AND** keyboard focus SHALL reach its relevant named context or control
+- **AND** the requested field SHALL be visually distinguished without automatically entering edit mode or scrolling the underlying sheet
+
+#### Scenario: Revealing a field taller than the available dialog body
+
+- **WHEN** the selected field's content is taller than the available dialog body
+- **THEN** entry SHALL reveal the field's beginning and a reachable local Edit action without requiring a search through unrelated fields
+- **AND** the selected field SHALL retain its visible highlight
+- **AND** scrolling or editing afterward SHALL NOT repeatedly force the user back to the entry position
 
 #### Scenario: Returning from focused detail
 
@@ -407,3 +431,65 @@ The 2014 sheet SHALL present Inspiration in Live state as an edit-first boolean 
 - **WHEN** a user updates Heroic Inspiration or Conditions on the 2024 sheet
 - **THEN** the selected value SHALL be editable directly in Live state
 - **AND** a valid save SHALL survive reload while preserving the other live-state values and notes
+
+### Requirement: Editable field surfaces provide discoverable direct activation
+
+The system SHALL allow an eligible runtime text or numeric field's displayed surface, and any editable scalar field's displayed surface inside Detail, to activate its existing local editor through click, tap, or keyboard. Activation SHALL remain scoped to that field, visibly discoverable, distinguishable from text selection and neighboring commands, and consistent across supported sheets. The interaction SHALL preserve explicit local Save/Cancel, independent validation, and dirty-work protection; it SHALL NOT make every read-first sheet value inline-editable.
+
+#### Scenario: Starting a runtime text or numeric draft
+
+- **WHEN** a user activates the displayed value surface of an editable runtime text or numeric field
+- **THEN** the existing inline editor SHALL open for that field without requiring a separately targeted pencil or a modal
+- **AND** opening or blurring the editor SHALL NOT commit a value
+- **AND** Save, Cancel, rejected-draft retention, and stable read/edit geometry SHALL remain available
+
+#### Scenario: Editing a value inside Detail
+
+- **WHEN** a user clicks, taps, or keyboard-activates an editable value surface inside Detail, including a boolean or choice
+- **THEN** the field's local editor SHALL be one deliberate activation away from reading
+- **AND** a scalar editor and its Save and Cancel controls SHALL share a row at supported phone and desktop widths
+- **AND** another dirty draft SHALL be resolved through the existing Save, Discard, or Keep editing flow before switching
+- **AND** saving or cancelling SHALL leave Detail open and return focus to that field's activation target or a stable equivalent
+
+#### Scenario: Editing a long text value in Detail
+
+- **WHEN** a displayed text value wraps at the available Detail width and the user starts editing it
+- **THEN** the editor SHALL show those lines at the same wrapping width, grow or shrink with the draft, and allow editing the final word without horizontal scrolling
+- **AND** visual wrapping SHALL preserve the field's single-line or multiline value semantics
+
+#### Scenario: Preserving selection and copy
+
+- **WHEN** a user deliberately selects displayed text by dragging or a supported touch-selection gesture, or invokes native copy on that selection
+- **THEN** that text SHALL remain selectable and copyable
+- **AND** completion of the selection or copy interaction SHALL NOT start editing or open Detail
+
+#### Scenario: Scrolling and cancelled gestures
+
+- **WHEN** a pointer interaction starting over an eligible field becomes scrolling, zooming, selection, or a cancelled activation
+- **THEN** the system SHALL NOT start a field editor or open Detail as a side effect
+- **AND** ordinary page/dialog scrolling and user zoom SHALL remain available
+
+#### Scenario: Operating adjacent controls
+
+- **WHEN** the user activates a field's notes action, a pin, a source link, or another independent neighboring command
+- **THEN** only the requested command SHALL run
+- **AND** the surrounding field activation surface SHALL NOT also start an editor or open another detail context
+
+#### Scenario: Discovering and reaching an editable surface
+
+- **WHEN** an eligible value is displayed outside edit mode
+- **THEN** its activation target SHALL have a visible interaction cue and an accessible name identifying the field and editing action
+- **AND** the target SHALL support keyboard and touch without hover-only explanation or an extra duplicate keyboard stop for a decorative pencil
+- **AND** a small visual cue SHALL NOT reduce the applicable accessible touch target
+
+#### Scenario: Preserving immediate booleans and native choice controls
+
+- **WHEN** a user operates a runtime boolean or an existing checkbox/select within an active editor
+- **THEN** the existing type-specific behavior SHALL remain intact
+- **AND** an enclosing activation surface SHALL NOT toggle twice, replace native selection behavior, or add another confirmation step to the runtime boolean
+
+#### Scenario: Reading derived or unsupported values
+
+- **WHEN** a value is derived or lacks a supported writable target
+- **THEN** it SHALL NOT receive a cue promising direct editing
+- **AND** legitimate context or notes access SHALL remain distinguishable from an unsupported Edit action

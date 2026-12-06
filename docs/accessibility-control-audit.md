@@ -2,7 +2,7 @@
 
 **Status:** Automated implementation resolved; physical-device and screen-reader review retained before external playtesting  
 **Audit date:** 2026-08-02
-**Last reviewed:** 2026-10-03
+**Last reviewed:** 2026-11-29
 **Scope:** Current home-to-character-sheet flow, including dense inventory/spell browsing and 2014 landmark navigation, on the phone-sized, coarse-pointer presentation
 
 This is a bounded audit of control families, not an inventory of every repeated character record. A family is complete only when its accessible name, touch geometry, keyboard order, automated evidence, and any manual-only conclusion are accounted for.
@@ -111,3 +111,7 @@ No critical control family remains unresolved. Human physical-device and screen-
 - The retained 2014 navigation sandbox and the saturated application use the same descriptor-owned labels, icons, and destination controllers. Every rail action has a matching native pointer tooltip and accessible name; the complete outline remains the non-hover teaching and recovery surface.
 - Focused Chromium application coverage verifies ordered landmarks, independent collapse units, direct and hidden jumps, stable fragments, history deduplication, Back/Forward reopening, Rules close-focus precedence, fixed phone targets, labeled-outline dismissal, and absence of document-level horizontal overflow.
 - Cross-browser automation and the physical phone, screen-reader, and headed Firefox/macOS checks remain recorded in the change-local `verify.md` until the final owner gate.
+
+### BL-088 field activation
+
+Read-first labels and adjacent Edit buttons are keyboard targets. The tinted reading row accepts a completed tap and preserves selection, scrolling and independent links. A fast pointer hint supplements the visible controls. Runtime checkbox labels cover the shaded space and keep Notes independent. At phone widths the shared controls retain the 44px minimum. Save/Cancel returns focus to the local Edit button, and closing Detail restores the invoking label. See [the three-tier decision](decisions/2026-09-12-use-three-tier-read-first-sheet-interactions.md).

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { hoverHint } from '$lib/ui/atoms/hover-hint';
 	import FieldAnnotationControl from '$lib/ui/molecules/field-annotation-control.svelte';
 	import GridPrimitiveField from '$lib/ui/molecules/grid-primitive-field.svelte';
 	import GridRuntimeFieldGroup from '$lib/ui/molecules/grid-runtime-field-group.svelte';
@@ -9,6 +10,7 @@
 	import StatusIndicator from '$lib/ui/atoms/status-indicator.svelte';
 	import type { SmallEditEntryStyle } from '$lib/ui/organisms/small-edit-context';
 	import { getSmallEditAccess, usesDetailLabels } from '$lib/ui/organisms/small-edit-context';
+	import { detailValueHint } from '$lib/ui/field-activation';
 	const smallEdit = getSmallEditAccess();
 	import {
 		formatFieldValue,
@@ -113,6 +115,12 @@
 		interactive && isInlineRuntimeFieldGroup(field) && isGridNestedFields(field.value)
 			? Object.entries(field.value)
 			: undefined;
+	const valueHint = (field: GridContentField) =>
+		onTargetField &&
+		field.bindPath &&
+		(targetEntryStyle === 'label' || targetEntryStyle === 'button')
+			? detailValueHint(field.fieldName)
+			: undefined;
 	const hasDetailNoteEntry = (field: GridContentField) =>
 		!!onTargetField &&
 		!!field.bindPath &&
@@ -187,6 +195,7 @@
 											value={typeof field.value === 'boolean' ? field.value : undefined}
 											label={fieldLabel}
 											explanation={field.displayExplanation}
+											actionHint={valueHint(field)}
 										/>
 										{@render fieldHeading(field)}
 									</span>
@@ -196,13 +205,17 @@
 											class="theme-text-muted block text-xs font-semibold tracking-wide uppercase"
 											>{@render fieldHeading(field, false)}</span
 										>
-										<span class="mt-1 block truncate font-semibold">{formatFieldValue(field)}</span>
+										<span
+											class="mt-1 block truncate font-semibold"
+											{@attach hoverHint(valueHint(field))}>{formatFieldValue(field)}</span
+										>
 									</span>
 								{:else if field.displayStatus || (labeledParts && field.displayLayout === 'indicators')}
 									<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
 										{#if field.displayStatus}
 											<StatusIndicator
 												mark={field.displayStatus.mark}
+												actionHint={valueHint(field)}
 												label={`${fieldLabel}: ${field.displayStatus.label}`}
 											/>
 										{:else}
@@ -213,13 +226,17 @@
 														: undefined}
 													label={contextualLabel(fieldLabel, part.field.fieldName ?? part.label)}
 													explanation={part.field.displayExplanation}
+													actionHint={valueHint(field)}
 												/>
 											{/each}
 										{/if}
 										{@render fieldHeading(field, false)}
 										{#each (labeledParts ?? []).filter((part) => typeof part.field.value !== 'boolean' && part.field.displayAs !== 'checkbox') as part, index (`${fieldKey}-context-${index}`)}
-											<span class="theme-text-muted text-xs" title={part.field.fieldName}
-												>{part.value} {part.label}</span
+											<span
+												class="theme-text-muted text-xs"
+												title={part.field.displayExplanation ? undefined : part.field.fieldName}
+												{@attach hoverHint(part.field.displayExplanation)}
+												>{part.label ? `${part.label}: ${part.value}` : part.value}</span
 											>
 										{/each}
 										{#if smallEdit?.enabled}
@@ -249,8 +266,12 @@
 															: undefined}
 														label={contextualLabel(fieldLabel, part.label ?? part.field.fieldName)}
 														explanation={part.field.displayExplanation}
+														actionHint={part.label ? valueHint(part.field) : undefined}
 													/>
-												{:else}{part.value}{/if}
+												{:else}<span
+														{@attach hoverHint(part.label ? valueHint(part.field) : undefined)}
+														>{part.value}</span
+													>{/if}
 												{#if part.label}
 													<span class="theme-text-muted text-xs italic">
 														{#if onTargetField && part.field.bindPath}
@@ -281,7 +302,7 @@
 									</span>
 								{:else}
 									{@render fieldHeading(field)}
-									<span>{formatFieldValue(field)}</span>
+									<span {@attach hoverHint(valueHint(field))}>{formatFieldValue(field)}</span>
 								{/if}
 								{#if field.label}
 									<span class="theme-text-muted text-xs italic"> ({field.label}) </span>

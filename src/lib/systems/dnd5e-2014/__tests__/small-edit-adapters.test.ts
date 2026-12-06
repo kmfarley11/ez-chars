@@ -27,6 +27,31 @@ const fixture = () => {
 };
 
 describe('small-edit proof domain adapters', () => {
+	it('opens only the selected check, preserving independent notes, validation and stale guards', () => {
+		const owner = fixture();
+		const dex = project5eSheet(owner.read()).abilityRuntimeColumns.find(
+			(column) => column.shortLabel === 'DEX'
+		)!.data;
+		const open = (key: string) => create5eSmallGridModel(owner, dex, 'DEX', undefined, key)!;
+		const selected = '/systemData/skills/Stealth/proficient';
+		const skill = open(selected);
+		expect(skill.fields.map((f) => f.label)).toEqual([
+			'Stealth: Proficiency',
+			'Stealth: Expertise',
+			'(Optional) Stealth: Roll modifier'
+		]);
+		const bonus = skill.fields[2];
+		expect(bonus.notes).toBeDefined();
+		const original = bonus.read();
+		expect(bonus.commit!(original, 'not a number').ok).toBe(false);
+		expect(bonus.commit!(original, 7).ok).toBe(true);
+		expect(bonus.commit!(original, 9).ok).toBe(false);
+		const [score, modifier] = open('/systemData/abilities/dex/mod').fields;
+		expect([score.label, modifier.label]).toEqual(['Score', 'Modifier']);
+		expect(score.showPositiveSign).toBeFalsy();
+		expect(modifier.showPositiveSign).toBe(true);
+		expect(open('/unknown').fields.length).toBeGreaterThan(skill.fields.length);
+	});
 	it('edits 2014 coverage leaves independently without fabricating bonuses or losing notes', () => {
 		const owner = fixture();
 		delete owner.read().systemData.combat.senses;
@@ -43,7 +68,7 @@ describe('small-edit proof domain adapters', () => {
 		expect(inspiration.commit!(inspiration.read(), true).ok).toBe(true);
 		expect(inspiration.commit!(true, 'yes').ok).toBe(false);
 		const ability = create5eSmallGridModel(owner, projection.abilityRuntimeColumns[0].data, 'STR')!;
-		const bonus = ability.fields.find((f) => f.label === 'Athletics: Bonus')!;
+		const bonus = ability.fields.find((f) => f.label === '(Optional) Athletics: Roll modifier')!;
 		const expertise = ability.fields.find((f) => f.label === 'Athletics: Expertise')!;
 		expect(bonus.commit!(bonus.read(), -1).ok).toBe(true);
 		const note = {
@@ -60,7 +85,7 @@ describe('small-edit proof domain adapters', () => {
 		).toBe('E');
 		expect(bonus.commit!(-1, undefined).ok).toBe(true);
 		expect(bonus.notes!.read()).toEqual([note]);
-		const saveBonus = ability.fields.find((f) => f.label === 'STR Save: Bonus')!;
+		const saveBonus = ability.fields.find((f) => f.label === '(Optional) STR Save: Roll modifier')!;
 		expect(saveBonus.commit!(saveBonus.read(), 3).ok).toBe(true);
 		const identity = create5eSmallGridModel(
 			owner,

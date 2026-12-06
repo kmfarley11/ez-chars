@@ -273,7 +273,13 @@
 	enabled
 	canTarget={shouldTarget5eSmallGrid}
 	buildGrid={(input) =>
-		create5eSmallGridModel(smallEditOwner, input.data, input.title, input.annotationEditorConfig)}
+		create5eSmallGridModel(
+			smallEditOwner,
+			input.data,
+			input.title,
+			input.annotationEditorConfig,
+			input.selectedKey
+		)}
 	buildRecord={(key) => create5eSmallRecordModel(smallEditOwner, key, annotationEditorConfig)}
 >
 	<div class="sheet-page">

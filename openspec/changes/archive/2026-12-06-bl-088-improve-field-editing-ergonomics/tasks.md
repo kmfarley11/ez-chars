@@ -1,0 +1,59 @@
+Read [proposal.md](proposal.md), [design.md](design.md), [the editing delta](specs/character-sheet-editing/spec.md), and supplemental [verify.md](verify.md) before applying. Keep verify.md current at every handoff. Proposal approval is not approval of either proof or the final rollout. All gates below require explicit owner approval; revisions remain in the preceding batch.
+
+## 1. Proof A — shared activation and discoverability
+
+- [x] 1.1 Audit the existing label, read-field, runtime primitive, scalar input, and SmallEditDialog activation/focus owners. Record the minimum shared reuse seam and baseline behavior in design.md. Add an opt-in proof configuration with ordinary defaults unchanged; do not introduce another draft/save owner or shared RPG rules registry.
+- [x] 1.2 Implement opt-in runtime text/number field activation with keyboard access, selection/cancellation protection, independent notes, and stable read/edit geometry. Use official Svelte tooling. Use Node Vitest for pure activation and absent-value decisions and existing server-rendering checks for initial control markup. Verify actual browser behavior in task 1.4.
+- [x] 1.3 Reuse the activation behavior inside SmallEditDialog through its existing dirty-work guard. Implement both cue treatments with accurately named Detail and Edit actions and one keyboard stop per action. Use Vitest for draft transitions, rejected saves, and edit eligibility. Verify live focus and command handling in task 1.4.
+- [x] 1.4 Extend the existing Tier 1 Default/Annotated Controls and Tier 2 Independent Edits sandbox for comparison, long selectable text, and failed saves. Use catalog Playwright tests under `tests/catalog` to exercise keyboard entry, exactly-once activation, selection/cancellation, activation after a previous selection, dirty switching, independent notes/source controls where present, and Save/Cancel focus return. Reuse existing boolean and absent-value regression coverage. Record proof Controls, direct story links, and physical-phone steps in verify.md.
+- [x] 1.5 Run npm run verify:smoke, the relevant Chromium catalog checks for the new opt-in behavior, and strict change validation. Check the opt-in stories in Firefox and Safari/available WebKit manually, recording any unavailable browser as a gap; automated new-behavior cross-browser coverage follows the app proof in section 3. Record actual outcomes and unavailable-device limits. Present proof A with concise task prompts; do not claim headless coverage proves native touch selection.
+
+## 2. STOP — Human activation proof review and approval
+
+- [x] 2.1 STOP — Owner reviews proof A using verify.md on desktop, keyboard, and phone: discoverability, field-surface activation, selection/copy, scrolling, cues, error handling, and geometry. Obtain explicit approval of the chosen activation/cue contract. If selection or discovery fails, present the bounded alternative and reconcile artifacts before proceeding; do not silently replace the proposed contract. Approval unlocks section 3 only, not normal-sheet rollout.
+
+## 3. Proof B — task-focused contexts and real-sheet density
+
+- [x] 3.1 Inventory the two editions' entry-to-context mappings in verify.md, including note-only entries, optional/derived fields, classes/scratchpad, and lifecycle/source commands. Implement system-owned skill/save-local contexts and coherent paired/singular contexts through existing adapters. Add adapter tests proving retained values/notes/commands, preserved entry-key resolution, independent commits, full-candidate validation, and stale-target protection. Unmapped cases retain their complete model until explicitly resolved.
+- [x] 3.2 Implement whole-field reveal within the dialog body: clamped centering when it fits, start alignment for tall content, focus without a second scroll, and no repeated recentering during editing. Preserve sheet position, dialog Back/reference restoration, and dirty-state behavior. Add browser coverage for a lower-positioned field, tall content, keyboard focus, and closing back to the sheet.
+- [x] 3.3 Wire one temporary Page option through the production-backed canonical story Controls and a required opt-in query parameter on both edition app routes. Use the same shared controls and edition adapters in both hosts. Exercise baseline behavior without the query and proof behavior across reload with the query. Keep the option out of stored data. Use the existing compact proof notice and record exact URLs and fixture setup in verify.md.
+- [x] 3.4 Verify real adapters through focused black-box flows: Stealth, score/modifier, long profile text, a spell/item record, runtime text/number and boolean, and an existing notes/source path. Verify copied text does not activate, cancel leaves earlier saves intact, reload retains accepted edits, and omitted fields/notes remain reachable. Exercise both editions, sparse/absent data, and the existing catalog reset/isolation contract where affected.
+- [x] 3.5 Run npm run verify:smoke, affected Firefox/WebKit/mobile flows and catalog checks, and strict change validation. Update verify.md with before/after reproduction evidence, known limits, proposed context inventory, and the short proof B handoff. Recheck proof A behavior if density feedback changed the activation treatment.
+
+## 4. STOP — Human context and density proof review and approval
+
+- [x] 4.1 STOP — Owner reviews representative and saturated canonical sheets with proof enabled: selected-field placement, Stealth scope, coherent pairs/records, reachable notes/commands, cue density, and phone keyboard behavior. Obtain explicit approval of the context mapping and integrated treatment. Requested revisions remain in section 3; broader redesign findings go to backlog with their trigger. Only this approval unlocks section 5.
+
+## 5. Approved normal-sheet rollout
+
+- [x] 5.1 Enable the approved shared defaults and edition-owned context mappings on ordinary 2014/2024 routes. Complete the entry-family coverage inventory; resolve lost-access risks and preserve intentional record contexts/fallbacks. Do not recategorize fields as Tier 1 or change save, note, source, or persistence ownership.
+- [x] 5.2 Extend normal-route regression coverage for activation, selection/copy, notes, dirty transitions, optional/derived values, target/scroll restoration, and persistence in both editions. Reuse existing semantic adapter tests rather than asserting every label with duplicate tests. Preserve creation/removal and source navigation behavior.
+- [x] 5.3 Remove temporary proof flags, query wiring, comparison-only code, and proof notices; keep useful generic and canonical sandboxes rendering the same accepted behavior as ordinary routes. Update component-maintenance/navigation guidance and the accessibility control audit for the changed control family. Reconcile the proposed ADR refinement to the owner-approved decision, retaining historical rationale.
+- [x] 5.4 Run npm run verify:smoke, npm run build, affected cross-browser/mobile projects, the catalog regression suite when host wiring changed, and the existing Chromium performance baseline. Record commands/results and physical-device gaps in verify.md. If dependencies/build tooling change unexpectedly, run their full required gates from docs/verification.md. Validate the change strictly.
+
+## 6. Final review and explicit rollout approval
+
+- [x] 6.1 Strategically self-review common-component reuse, native gesture/selection behavior, semantic accessibility, all entry/context coverage, cross-edition parity, and unchanged data boundaries. Reconcile implementation/artifact drift and every deferred issue or evidence trigger into docs/backlog.md. Update verify.md with a concise ordinary-route reviewer list and separate observed results from hypotheses.
+- [x] 6.2 STOP — Final post-apply user review and explicit approval. Present scope, verification, material limitations, and reconciled follow-ups. Owner approves the actual normal-sheet rollout; neither passing tests nor either earlier proof approval permits an agent to check this task. Do not archive before approval.
+
+## 7. Backlog Updates & Reconciliation — archive only after final approval
+
+- [x] 7.1 Confirm unresolved triggers are represented in docs/backlog.md, sync the approved delta into the main editing capability, and archive this change while retaining historical delta headings. Validate the affected main spec and run openspec validate --all --strict; do not duplicate delta headings into the main spec or lose unchanged requirement scenarios.
+- [x] 7.2 Remove completed BL-088 from the lightweight priority queue and refined catalog, add a dated Done Recently summary and retain only 3–5 entries, and re-sequence Next Recommended Sequence according to remaining priorities. Update docs/active-goals.md from planned to implemented as appropriate; do not automatically begin BL-087 or another item.
+- [x] 7.3 Repair and validate repo-relative links after archival, preserve the verification evidence and accepted ADR refinement, and provide a commit message containing BL-088. No push or deployment is part of closure.
+
+## Executor Recommendation
+
+Minimum capability tier: **Advanced**, with shared Svelte controls, accessible browser interaction, typed adapter, and browser-test capability. Execute directly; this recommendation does not authorize delegation or automatic model changes.
+
+| Working phase                     | Task/gate boundary                     | Default reasoning | Complexity | Rationale                                                                                                         |
+| --------------------------------- | -------------------------------------- | ----------------- | ---------- | ----------------------------------------------------------------------------------------------------------------- |
+| Initial apply to activation proof | 1.1–1.5, stop at 2.1                   | High              | Complex    | Native text selection, touch cancellation, keyboard semantics, and shared activation require careful composition. |
+| Evaluate proof feedback           | Discussions at 2.1 and 4.1             | Medium            | Moderate   | Separate cue/density preferences from actual changes to selection, context, or save contracts.                    |
+| Ordinary proof revisions          | Revisit section 1 or 3 before its gate | Medium            | Moderate   | Bounded styling/layout adjustments reuse already-tested interaction ownership.                                    |
+| Resume to context proof           | 3.1–3.5, stop at 4.1                   | High              | Complex    | Narrowing models can hide notes or commands; focus/scroll ownership spans dialog and sheet.                       |
+| Resume approved rollout           | 5.1–5.4                                | Medium            | Moderate   | Apply the reviewed mapping and shared controls, remove proof scaffolding, and verify parity.                      |
+| Final strategic review            | 6.1, then stop at 6.2                  | High              | Complex    | Check selection/accessibility regressions and access/ownership gaps across both systems.                          |
+| Approved cleanup and archival     | Section 7                              | Low               | Simple     | Mechanical sync, link repair, backlog reconciliation, and validation.                                             |
+
+Escalate ordinary feedback/revisions to High when selection or long-press behavior differs across browsers, focus/scroll bugs resist isolation, the context map loses access, or an edit/identity/notes/source boundary would change. Reconcile changed behavior in artifacts before implementation. Ordinary visual feedback alone does not require High. Reopened implementation is not archival cleanup; recommendations are advisory, not quota or quality guarantees.

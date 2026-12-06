@@ -61,7 +61,8 @@ export type GridContentField = {
 	inputKind?: 'text' | 'number' | 'boolean';
 	// Display intent preserves an unset boolean without inventing a false value.
 	displayAs?: 'checkbox';
-	// Domain-owned meaning for read-only indicators; also disclose it in the focused editor.
+	showPositiveSign?: boolean;
+	// Domain-owned meaning for read-only indicators and their compact values; also disclose it in Detail.
 	displayExplanation?: string;
 	// Compact boolean indicators precede the group label; full leaf labels remain in Detail.
 	displayLayout?: 'indicators';

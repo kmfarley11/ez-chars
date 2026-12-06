@@ -194,10 +194,8 @@ const createCanonicalGridModel = (
 								? 'number'
 								: 'text',
 			options: field.options,
-			hint:
-				['saves', 'skills'].includes(String(path[1])) && path[3] === 'bonus'
-					? 'Manually entered; proficiency changes do not recalculate this bonus.'
-					: undefined,
+			hint: field.displayExplanation,
+			showPositiveSign: field.showPositiveSign,
 			read,
 			display: () => read() ?? (typeof field.value === 'boolean' ? false : undefined),
 			canClear,
@@ -246,11 +244,36 @@ const createCanonicalGridModel = (
 	return { title, fields, annotationEditorConfig };
 };
 
+// Class and scratchpad models own live fields and lifecycle commands. Only
+// ordinary projected grids enter this selection step.
+const contextForEntry = (model: SmallEditModel | undefined, selectedKey?: string) => {
+	if (!model || !selectedKey) return model;
+	const selected = model.fields.find((field) => field.key === selectedKey);
+	if (!selected) return model;
+	const group = selectedKey.match(
+		/^\/systemData\/(?:skills|saves|abilities)\/[^/]+\/|^\/systemData\/spellcasting\/slots\/[^/]+\//
+	)?.[0];
+	if (group) {
+		const title = /^\/systemData\/(skills|saves)\//.test(group)
+			? selected.label.split(':')[0]
+			: model.title;
+		return { ...model, title, fields: model.fields.filter((field) => field.key.startsWith(group)) };
+	}
+	if (
+		selectedKey.startsWith('/' + roleplayFieldPathPrefix + '/') ||
+		/^\/systemData\/(identity|background|combat)\//.test(selectedKey)
+	) {
+		return { ...model, title: selected.label, fields: [selected] };
+	}
+	return model;
+};
+
 export const create5eSmallGridModel = (
 	owner: SmallEditOwner,
 	data: GridContentData,
 	title: string,
-	annotationEditorConfig?: GridAnnotationEditorConfig
+	annotationEditorConfig?: GridAnnotationEditorConfig,
+	selectedKey?: string
 ): SmallEditModel | undefined => {
 	if (!shouldTarget5eSmallGrid(data)) return undefined;
 	if (Object.values(data).some((field) => field.bindPath?.[0] === scratchpadNotesPathPrefix))
@@ -410,9 +433,12 @@ export const create5eSmallGridModel = (
 					}
 				};
 			});
-		return model;
+		return contextForEntry(model, selectedKey);
 	}
-	return createCanonicalGridModel(owner, data, title, annotationEditorConfig);
+	return contextForEntry(
+		createCanonicalGridModel(owner, data, title, annotationEditorConfig),
+		selectedKey
+	);
 };
 
 export const create5eSmallSpellModel = (
