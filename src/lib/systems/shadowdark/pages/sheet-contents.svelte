@@ -110,12 +110,12 @@
 <div class="flex min-w-0 items-start gap-2 py-2 pr-2">
 	<SheetNavigation landmarks={sheetLandmarks} homeHref={navigation.homeHref} />
 	<main
-		class="mx-auto flex min-w-0 max-w-7xl flex-1 flex-col gap-3"
+		class="@container/sheet flex min-w-0 flex-1 flex-col gap-3"
 		aria-label="Shadowdark character sheet"
 	>
 		<SheetHeading systemLabel="Shadowdark" name={sheet.identity.name} />
 		<NavigableRegion landmark={region}>
-			<div class="grid min-w-0 gap-2 md:grid-cols-2">
+			<div class="grid min-w-0 gap-2 @2xl/sheet:grid-cols-2 @6xl/sheet:grid-cols-3">
 				<NavigablePanel landmark={landmark('identity')}>
 					{#snippet headerActions()}{@render reference('Characters')}{/snippet}
 					<GridContentCard
@@ -145,7 +145,7 @@
 							return guard?.op === 'test' && session.setHP(guard.value, edits[0]?.value);
 						}}
 					/>
-					<div class="mb-2 border-b border-[var(--color-surface-border)] pb-1">
+					<div class="mb-2 border-b border-(--color-surface-border) pb-1">
 						<GridContentCard
 							data={project(session.vitalFields)}
 							detailTitle="Vitals"
@@ -204,7 +204,7 @@
 				</NavigablePanel>
 				<NavigablePanel landmark={landmark('gear')}>
 					{#snippet headerActions()}{@render reference('Gear')}{/snippet}
-					<div class="mb-2 border-b border-[var(--color-surface-border)] pb-1">
+					<div class="mb-2 border-b border-(--color-surface-border) pb-1">
 						<GridContentCard
 							data={project(session.coinFields)}
 							detailTitle="Coins"

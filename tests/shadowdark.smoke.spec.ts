@@ -38,6 +38,43 @@ test('the outline and visible panels follow the same order across sheet sizes', 
 	}
 });
 
+test('panel subcontainers scale from one to two to three columns as the sheet widens', async ({
+	page
+}) => {
+	await page.goto(path('crawler'));
+	const sheet = page.getByRole('main', { name: 'Shadowdark character sheet' });
+	const panels = sheet.getByRole('button', { name: /^Collapse / });
+	const box = async (index: number) => (await panels.nth(index).boundingBox())!;
+	const expectSameRow = (left: { x: number; y: number }, right: { x: number; y: number }) => {
+		expect(Math.abs(right.y - left.y)).toBeLessThanOrEqual(2);
+		expect(right.x).toBeGreaterThan(left.x);
+	};
+
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(panels).toHaveCount(6);
+	expect((await box(1)).y).toBeGreaterThan((await box(0)).y);
+	expect((await box(2)).y).toBeGreaterThan((await box(1)).y);
+
+	await page.setViewportSize({ width: 1280, height: 900 });
+	const desktopRow1 = [await box(0), await box(1)];
+	expectSameRow(desktopRow1[0], desktopRow1[1]);
+	expect((await box(2)).y).toBeGreaterThan(desktopRow1[0].y);
+
+	await page.setViewportSize({ width: 1600, height: 900 });
+	const wideWidth1600 = (await sheet.boundingBox())!.width;
+	const wideRow1 = [await box(0), await box(1), await box(2)];
+	expectSameRow(wideRow1[0], wideRow1[1]);
+	expectSameRow(wideRow1[1], wideRow1[2]);
+	const wideRow2 = [await box(3), await box(4), await box(5)];
+	expect(wideRow2[0].y).toBeGreaterThan(wideRow1[0].y);
+	expectSameRow(wideRow2[0], wideRow2[1]);
+	expectSameRow(wideRow2[1], wideRow2[2]);
+
+	await page.setViewportSize({ width: 1920, height: 1080 });
+	const wideWidth1920 = (await sheet.boundingBox())!.width;
+	expect(wideWidth1920).toBeGreaterThan(wideWidth1600 + 250);
+});
+
 test('identity labels isolate their own field while an ability keeps its score and modifier', async ({
 	page
 }) => {
@@ -311,10 +348,11 @@ test('a dense collection keeps an individual spell note after keyboard edit and 
 	const talents = page.getByRole('region', { name: 'Talents', exact: true });
 	const talentBox = (await talents.boundingBox())!;
 	const spellBox = (await collection.boundingBox())!;
-	if (page.viewportSize()!.width >= 1280) {
+	const width = page.viewportSize()!.width;
+	if ((width >= 1280 && width < 1424) || width >= 1680) {
 		expect(spellBox.y).toBeCloseTo(talentBox.y, 0);
 		expect(spellBox.x).toBeGreaterThan(talentBox.x);
-	} else if (page.viewportSize()!.width <= 480) {
+	} else if (width <= 480) {
 		expect(spellBox.y).toBeGreaterThan(talentBox.y);
 	}
 	const browse = collection.getByRole('button', { name: 'Browse all 18 items' });

@@ -12,6 +12,7 @@ node_modules
 /test-results
 /playwright-report
 /performance-results
+*.log
 
 # OS
 .DS_Store
