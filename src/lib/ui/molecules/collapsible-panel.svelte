@@ -49,7 +49,7 @@
 				bind:this={headingEl}
 				id={resolvedHeadingId}
 				type="button"
-				class="collapsible-panel-heading touch-target btn inline-flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-center text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]"
+				class="collapsible-panel-heading touch-target btn inline-flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-center text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand)"
 				aria-expanded={!isCollapsed}
 				aria-controls={contentId}
 				aria-label={isCollapsed ? `Expand ${heading}` : `Collapse ${heading}`}
@@ -90,6 +90,7 @@
 	}
 
 	.collapsible-panel-heading {
+		scroll-margin-block-start: 1.5rem;
 		border-color: transparent;
 		background-color: transparent;
 		color: var(--color-surface-text);
@@ -97,6 +98,21 @@
 
 	.collapsible-panel-heading:hover {
 		background-color: color-mix(in oklab, var(--color-surface) 70%, var(--color-muted-surface) 30%);
+	}
+
+	:global(.theme-grid-layer):has(> .collapsible-panel-header .collapsible-panel-heading:focus) {
+		border-color: var(--color-brand);
+	}
+
+	.collapsible-panel-header:has(.collapsible-panel-heading:focus) {
+		border-color: var(--color-brand);
+		background-color: color-mix(in oklab, var(--color-brand) 16%, var(--color-surface));
+		box-shadow: inset 4px 0 var(--color-brand);
+	}
+
+	.collapsible-panel-heading:focus {
+		background-color: transparent;
+		font-weight: bold;
 	}
 
 	@supports not (color: color-mix(in oklab, black 50%, white 50%)) {

@@ -33,7 +33,7 @@
 		bind:this={headingEl}
 		id={landmark.fragmentId}
 		type="button"
-		class="theme-btn-dark touch-target btn flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-md border px-3 py-2 text-left font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]"
+		class="theme-btn-dark touch-target btn flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-md border px-3 py-2 text-left font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand)"
 		aria-expanded={!isCollapsed}
 		onclick={() => {
 			isCollapsed = !isCollapsed;
@@ -48,3 +48,18 @@
 		</div>
 	{/if}
 </section>
+
+<style>
+	section:has(> button:focus) {
+		border-color: var(--color-brand);
+	}
+
+	button {
+		scroll-margin-block-start: 1.5rem;
+	}
+
+	button:focus {
+		background-color: var(--color-brand-hover);
+		box-shadow: inset 4px 0 var(--color-brand-text);
+	}
+</style>
