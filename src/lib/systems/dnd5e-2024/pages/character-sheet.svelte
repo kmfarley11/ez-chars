@@ -11,6 +11,7 @@
 	import NavigablePanel from '$lib/ui/molecules/navigable-panel.svelte';
 	import NavigableRegion from '$lib/ui/molecules/navigable-region.svelte';
 	import SheetNavigation from '$lib/ui/organisms/sheet-navigation.svelte';
+	import SheetHeading from '$lib/ui/molecules/sheet-heading.svelte';
 	import SheetReferenceController from '$lib/ui/organisms/sheet-reference-controller.svelte';
 	import SheetRulesShortcut from '$lib/ui/molecules/sheet-rules-shortcut.svelte';
 	import BaseButton from '$lib/ui/atoms/base-button.svelte';
@@ -66,13 +67,7 @@
 	};
 </script>
 
-<div class="min-w-0 space-y-3 py-2">
-	<header>
-		<h1 class="text-2xl font-bold">
-			{character.systemData.identity.name || 'Unnamed character'}
-			<span class="theme-text-muted text-base">D&D 5e (2024)</span>
-		</h1>
-	</header>
+<div class="min-w-0 py-2">
 	<SmallEditScope
 		enabled
 		canTarget={session.canTarget}
@@ -89,8 +84,9 @@
 			onOpen={() => navigation.openReference(DND5E_2024_GENERAL_LOCATOR_ID, 'sheet-rules-trigger')}
 		/>
 		<div class="flex min-w-0 items-start gap-2 pr-2">
-			<SheetNavigation landmarks={sheetLandmarks} />
+			<SheetNavigation landmarks={sheetLandmarks} homeHref={navigation.homeHref} />
 			<main class="flex min-w-0 flex-1 flex-col gap-3" aria-label="2024 character sheet">
+				<SheetHeading systemLabel="D&D 5e (2024)" name={character.systemData.identity.name} />
 				<NavigableRegion landmark={landmark('sheet-overview-heading')}>
 					<NavigablePanel landmark={landmark('sheet-origin-heading')}>
 						{#snippet headerActions()}{@render referenceButton(

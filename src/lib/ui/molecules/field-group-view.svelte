@@ -36,6 +36,7 @@
 		onTargetField?: (field: GridContentField, invoker: HTMLElement) => void;
 		targetEntryStyle?: SmallEditEntryStyle;
 		displayMaxCols?: number;
+		compactColumns?: boolean;
 		displayAlign?: 'left' | 'center';
 		displayArrayMode?: 'inline' | 'stack';
 		displayPrimitiveMode?: 'inline' | 'stacked';
@@ -66,6 +67,7 @@
 		onTargetField,
 		targetEntryStyle = 'label',
 		displayMaxCols = 3,
+		compactColumns = false,
 		displayAlign = 'left',
 		displayArrayMode = 'inline',
 		displayPrimitiveMode = 'inline',
@@ -132,15 +134,22 @@
 	{#if displayEntries.length > 0}
 		<div class="@container/gridcontent">
 			<div
-				class={displayMaxCols === 1
-					? 'grid grid-cols-1 gap-2'
-					: displayMaxCols === 2
-						? 'grid grid-cols-1 @[400px]/gridcontent:grid-cols-2 gap-2'
-						: 'grid grid-cols-1 @[400px]/gridcontent:grid-cols-2 @[600px]/gridcontent:grid-cols-3 gap-2'}
+				class={[
+					'grid grid-cols-1 gap-2',
+					compactColumns && 'wrap-anywhere',
+					displayMaxCols >= 2 &&
+						(compactColumns
+							? '@[6.5rem]/gridcontent:grid-cols-2'
+							: '@[400px]/gridcontent:grid-cols-2'),
+					displayMaxCols >= 3 &&
+						(compactColumns
+							? '@[10rem]/gridcontent:grid-cols-3'
+							: '@[600px]/gridcontent:grid-cols-3')
+				]}
 			>
 				{#each displayEntries as [fieldKey, field] (fieldKey)}
 					{#if fieldKey === displaySectionBreakBefore}
-						<div class="col-span-full border-t border-[var(--color-surface-border)] pt-2">
+						<div class="col-span-full border-t border-(--color-surface-border) pt-2">
 							{#if displaySectionBreakLabel}
 								<p class="theme-text-muted text-xs font-semibold tracking-wide uppercase">
 									{displaySectionBreakLabel}
@@ -353,12 +362,10 @@
 		{#if targetEntryStyle === 'label' || targetEntryStyle === 'button'}
 			<DetailLabelButton
 				label={field.fieldName ?? ''}
+				colon={colon && typeof field.value !== 'boolean' && field.displayAs !== 'checkbox'}
 				presentation={targetEntryStyle}
 				onclick={(event) => onTargetField?.(field, event.currentTarget as HTMLElement)}
 			/>
-			{#if colon && typeof field.value !== 'boolean' && field.displayAs !== 'checkbox'}<span
-					>:
-				</span>{/if}
 		{:else}
 			<span class="inline-flex items-center gap-1"
 				><span class="font-medium">{field.fieldName}</span><IconButton

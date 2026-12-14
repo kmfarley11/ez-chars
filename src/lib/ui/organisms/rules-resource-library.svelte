@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolveAssetUrl } from '$lib/resources/asset-url';
+	import ExternalResourceLink from '$lib/ui/molecules/external-resource-link.svelte';
 	import BaseButton from '$lib/ui/atoms/base-button.svelte';
 	import PanelSurface from '$lib/ui/molecules/panel-surface.svelte';
 	import {
@@ -148,15 +149,7 @@
 				>
 			{/if}
 		{:else if disposition.kind === 'external'}
-			<p class="text-sm">
-				{disposition.resource.accessGuidance ?? 'Source not included; opens at the publisher.'}
-			</p>
-			<a
-				class="theme-link touch-target inline-flex items-center underline"
-				href={disposition.externalHref}
-				target="_blank"
-				rel="external noopener noreferrer">Open at publisher (external)</a
-			>
+			<ExternalResourceLink {disposition} />
 		{:else if disposition.kind === 'stale'}
 			<p class="text-sm" role="status">
 				Exact location needs review; the app will not guess a replacement.

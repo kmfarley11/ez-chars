@@ -6,7 +6,7 @@
 
 This repository is intentionally scoped to a narrow MVP:
 
-- D&D 5e 2014 and the owner-approved authored 2024 sheet (BL-070 completed)
+- D&D 5e 2014, D&D 5e 2024 and Shadowdark character sheets
 - editable, mobile-friendly character sheets
 - local-first persistence
 - JSON import/export for backup
@@ -16,9 +16,9 @@ Use [active goals](docs/active-goals.md) for the approved playtest boundary and 
 
 ## Current State
 
-- strict 2014/2024 v0 schemas validate edition-owned data in a common lifecycle envelope; earlier incompatible experiments and unknown versions are rejected rather than migrated
-- the home page lists locally stored or seeded characters
-- `/charsheets/5e` and `/charsheets/5e2024` mount production compositions also used by isolated Storybook Pages; shared controls live in `src/lib/ui`
+- each system validates its own pre-playtest v0 character data inside a shared backup envelope
+- the home page lists locally stored characters. **Reset example characters** restores the complete default set across all three systems and keeps separately created characters.
+- `/charsheets/5e`, `/charsheets/5e2024` and `/charsheets/shadowdark` mount the same sheets as their isolated Storybook Pages. Shared controls live in `src/lib/ui`.
 - validated localStorage persistence, write-protected raw-data recovery, mixed-system JSON backup/restore, contract tests, and browser smoke coverage exist; CI remains deferred
 
 ## Docs

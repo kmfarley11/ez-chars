@@ -11,17 +11,19 @@
 	import type { GridContentData } from '$lib/utils/gridContentTypes';
 	interface Props {
 		enabled?: boolean;
+		removeInFooter?: boolean;
 		entryStyle?: SmallEditEntryStyle;
 		// eslint-disable-next-line no-unused-vars
 		canTarget?: (data: GridContentData) => boolean;
 		// eslint-disable-next-line no-unused-vars
-		buildGrid: (request: SmallGridRequest) => SmallEditModel | undefined;
+		buildGrid?: (request: SmallGridRequest) => SmallEditModel | undefined;
 		// eslint-disable-next-line no-unused-vars
 		buildRecord: (key: string) => SmallEditModel | undefined;
 		children: Snippet;
 	}
 	let {
 		enabled = false,
+		removeInFooter = false,
 		entryStyle = 'label',
 		canTarget = () => false,
 		buildGrid,
@@ -29,7 +31,8 @@
 		children
 	}: Props = $props();
 	let request = $state.raw<SmallEditRequest>();
-	const targeted = (data: GridContentData) => enabled && entryStyle !== 'group' && canTarget(data);
+	const targeted = (data: GridContentData) =>
+		enabled && !!buildGrid && entryStyle !== 'group' && canTarget(data);
 	setSmallEditAccess({
 		get enabled() {
 			return enabled;
@@ -40,7 +43,7 @@
 		targeted,
 		openGrid: (input) => {
 			if (!enabled) return false;
-			const model = buildGrid(input);
+			const model = buildGrid?.(input);
 			if (!model) return false;
 			request = {
 				model,
@@ -67,6 +70,7 @@
 {#if request}
 	<SmallEditDialog
 		{request}
+		{removeInFooter}
 		onClosed={() => {
 			const callback = request?.onClosed;
 			request = undefined;

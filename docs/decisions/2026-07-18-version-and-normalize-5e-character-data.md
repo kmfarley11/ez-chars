@@ -3,8 +3,8 @@
 - **Status:** Approved
 - **Author:** Codex with project owner direction
 - **Date:** 2026-07-18
-- **Last reviewed:** 2026-10-24
-- **Latest refinement:** `BL-070` rebases 2014 v0 into a minimal envelope and adds strict 2024 v0 parsing with protected rejected-storage recovery, without an automatic migration promise.
+- **Last reviewed:** 2026-12-13
+- **Latest refinement:** BL-071 adds a distinct unstable Shadowdark v0 to the existing storage and backup envelope.
 
 ## Context & Problem Statement
 
@@ -132,3 +132,7 @@ This is a prioritization trigger, not a change in canonical storage: external PD
 `BL-075` requires Languages and Tools to carry opaque, unique character-record identities so rename, duplicate authored names, sorting, and filtering do not change mutation targets. Their authored names and sources remain non-identifying content; a future canonical catalog identity would be a separate concept. The strict v0 shape also validates system-owned collection-priority identity sets against the records in their corresponding collection and rejects duplicate, dangling, ambiguous, or cross-collection references.
 
 This is an allowed in-place change to the explicitly unstable pre-playtest `dnd5e-2014.schema.v0` epoch. Previously saved v0 documents without the required identities or with invalid priority references may be rejected and preserved for recovery; `BL-075` does not introduce an automatic v0 migration. Rename retains identity and priority, while deliberate deletion prunes affected priority membership in the same validated transaction.
+
+### 2026-12-13 · BL-071 Shadowdark rollout
+
+Shadowdark validates its own rules and schema identifiers before use. Optional gameplay values stay absent, zero is an authored value, and record-owned notes follow stable IDs. Used slots are derived from committed gear. D&D documents retain their layouts. Unknown versions or invalid entries reject the complete collection and retain the existing recovery path.

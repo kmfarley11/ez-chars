@@ -59,6 +59,8 @@ export type GridContentField = {
 	hidden?: boolean;
 	options?: string[];
 	inputKind?: 'text' | 'number' | 'boolean';
+	// The owning adapter maps an empty numeric draft to an absent value.
+	allowBlankNumber?: boolean;
 	// Display intent preserves an unset boolean without inventing a false value.
 	displayAs?: 'checkbox';
 	showPositiveSign?: boolean;

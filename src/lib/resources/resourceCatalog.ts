@@ -47,7 +47,9 @@ export const resourceLocatorSchema = z
 		label: z.string().min(1),
 		description: z.string().min(1),
 		kind: locatorKindSchema,
+		// One-based PDF position; printed numbering may differ from that position.
 		page: z.number().int().min(1).optional(),
+		printedPage: z.number().int().min(1).optional(),
 		href: absoluteUrlSchema.optional(),
 		health: locatorHealthSchema.default('verified')
 	})
@@ -126,8 +128,26 @@ export const resourceCatalogSchema = resourceCatalogShapeSchema.superRefine((cat
 	});
 
 	catalog.locators.forEach((locator, index) => {
+		if (locator.printedPage !== undefined && locator.page === undefined) {
+			context.addIssue({
+				code: 'custom',
+				message: 'A printed page requires a one-based PDF position',
+				path: ['locators', index, 'printedPage']
+			});
+		}
 		const resource = resourcesById.get(locator.resourceId);
 		const topic = topicsById.get(locator.topicId);
+		if (
+			resource?.pageBasis === 'pdf-and-printed-one-based' &&
+			locator.printedPage !== undefined &&
+			locator.printedPage !== locator.page
+		) {
+			context.addIssue({
+				code: 'custom',
+				message: 'Printed numbering must match the declared aligned page basis',
+				path: ['locators', index, 'printedPage']
+			});
+		}
 		if (!resource) {
 			context.addIssue({
 				code: 'custom',
@@ -202,6 +222,16 @@ export type RulesResource = z.infer<typeof rulesResourceSchema>;
 export type ResourceTopic = z.infer<typeof resourceTopicSchema>;
 export type ResourceLocator = z.infer<typeof resourceLocatorSchema>;
 export type ResourceCatalog = z.infer<typeof resourceCatalogSchema>;
+
+export const formatResourcePage = ({
+	page,
+	printedPage
+}: Pick<ResourceLocator, 'page' | 'printedPage'>): string | undefined => {
+	if (page === undefined) return undefined;
+	return printedPage !== undefined && printedPage !== page
+		? `page ${printedPage} (PDF ${page})`
+		: `page ${page}`;
+};
 
 export const createResourceCatalog = (input: unknown): ResourceCatalog =>
 	resourceCatalogSchema.parse(input);

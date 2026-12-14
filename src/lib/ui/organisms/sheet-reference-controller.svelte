@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { resolveAssetUrl } from '$lib/resources/asset-url';
+	import ExternalResourceLink from '$lib/ui/molecules/external-resource-link.svelte';
+	import DocumentOutline from '$lib/ui/molecules/document-outline.svelte';
+	import { sourceNoticesHref } from '$lib/resources/source-notices';
 	import type { SheetNavigationHost } from '$lib/navigation/sheet-navigation-host';
 	import { tick } from 'svelte';
 	import BaseButton from '$lib/ui/atoms/base-button.svelte';
@@ -11,7 +14,11 @@
 		type CuratedPdfSection
 	} from '$lib/ui/organisms/reference-pdf-viewer.svelte';
 	import { clampResizablePaneSize } from '$lib/ui/molecules/horizontal-resize';
-	import { resolveResourceLocator, type ResourceCatalog } from '$lib/resources/resourceCatalog';
+	import {
+		resolveResourceLocator,
+		resolveTopicSources,
+		type ResourceCatalog
+	} from '$lib/resources/resourceCatalog';
 	const {
 		navigation,
 		catalog,
@@ -23,6 +30,7 @@
 	let wasOpen = $state(false);
 	let returnFocusId = $state<string>();
 	let isLibraryOpen = $state(false);
+	let otherSourcesExpanded = $state(false);
 	let resourceQuery = $state('');
 	let viewportWidth = $state(1280);
 	let requestedPanelWidth = $state<number>();
@@ -65,20 +73,31 @@
 		}
 		return undefined;
 	});
+	const otherSources = $derived.by(() => {
+		if (!disposition) return [];
+		const sources = resolveTopicSources(catalog, disposition.topic.id);
+		return sources
+			? [sources.preferred, ...sources.alternates].filter(
+					(entry) => entry.locator.id !== activeLocatorId
+				)
+			: [];
+	});
 	const curatedSections = $derived(
-		internalViewerConfig && disposition
+		disposition
 			? catalog.locators
 					.filter(
 						(entry) =>
 							entry.resourceId === disposition.resource.id &&
-							entry.kind === 'pdf-page' &&
+							entry.kind === disposition.locator.kind &&
 							entry.health === 'verified' &&
 							entry.page !== undefined
 					)
 					.map((entry): CuratedPdfSection => ({
 						label: entry.label,
-						page: entry.page!
+						page: entry.page!,
+						printedPage: entry.printedPage
 					}))
+					.sort((left, right) => left.page - right.page)
 			: []
 	);
 
@@ -97,6 +116,7 @@
 	const openLibraryReference = async (locatorId: string) => {
 		navigation.selectReference(locatorId);
 		isLibraryOpen = false;
+		otherSourcesExpanded = false;
 		await tick();
 		headingEl?.focus();
 	};
@@ -151,7 +171,12 @@
 		>
 			<header class="mb-2 flex shrink-0 items-center gap-2 border-b pb-2">
 				<div class="min-w-0 flex-1">
-					<h2 bind:this={headingEl} tabindex="-1" class="truncate text-lg font-bold outline-none">
+					<h2
+						bind:this={headingEl}
+						tabindex="-1"
+						class="text-lg font-bold outline-none"
+						class:truncate={disposition?.resource.delivery !== 'link-only'}
+					>
 						{isLibraryOpen
 							? 'Resource library'
 							: (disposition?.resource.title ?? 'Reference unavailable')}
@@ -198,6 +223,51 @@
 						initialPage={internalViewerConfig.initialPage}
 						{curatedSections}
 					/>
+				{:else if disposition?.resource.delivery === 'link-only'}
+					<div class="min-h-0 space-y-3 overflow-y-auto">
+						<ExternalResourceLink {disposition}>
+							{#snippet outline()}
+								{#if curatedSections.length}
+									<DocumentOutline
+										sections={curatedSections}
+										currentPage={disposition.locator.health === 'verified'
+											? disposition.locator.page
+											: undefined}
+									/>
+								{/if}
+							{/snippet}
+						</ExternalResourceLink>
+						<p class="theme-text-muted text-sm">
+							{disposition.resource.rulesVersion} · Published by {disposition.resource.publisher}
+						</p>
+						{#if otherSources.length}
+							<details bind:open={otherSourcesExpanded}>
+								<summary class="touch-target cursor-pointer text-sm font-semibold underline">
+									Other sources ({otherSources.length})
+								</summary>
+								<ul class="mt-2 space-y-2" aria-label="Other sources">
+									{#each otherSources as source (source.locator.id)}
+										<li class="space-y-1">
+											<p class="theme-text-muted text-xs">
+												{source.resource.rulesVersion} · {source.resource.access ===
+												'ownership-required'
+													? 'Requires your copy'
+													: source.resource.access === 'included'
+														? 'Included with app'
+														: 'Free external source'}
+											</p>
+											<BaseButton
+												size="sm"
+												onclick={() => void openLibraryReference(source.locator.id)}
+											>
+												{source.resource.title}
+											</BaseButton>
+										</li>
+									{/each}
+								</ul>
+							</details>
+						{/if}
+					</div>
 				{:else}
 					<div class="space-y-3" role="alert">
 						<p class="font-semibold">This reference cannot open in the in-app viewer.</p>
@@ -214,6 +284,18 @@
 					</div>
 				{/if}
 			</div>
+			<footer class="mt-2 shrink-0 border-t pt-1">
+				<a
+					class="theme-link touch-target inline-flex items-center rounded-sm text-xs underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand)"
+					href={sourceNoticesHref(
+						isLibraryOpen ? undefined : disposition?.resource.attributionReference
+					)}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Source notices<span class="sr-only"> (opens in a new tab)</span>
+				</a>
+			</footer>
 		</PanelSurface>
 	</aside>
 {/snippet}

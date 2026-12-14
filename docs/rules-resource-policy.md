@@ -1,7 +1,7 @@
 # Rules-Resource Policy and Source Register
 
 - **Status:** Approved product-risk policy
-- **Last reviewed:** 2026-09-07 during `BL-069` reference-navigation rollout
+- **Last reviewed:** 2026-12-14 for the `BL-071` Shadowdark outline
 
 This maintainer document governs how ez-chars plans, bundles, processes, indexes, and links tabletop rules resources. It is a product-risk and provenance policy, not legal advice. Unclear or high-impact cases require written permission or qualified legal review.
 
@@ -116,41 +116,60 @@ Arbitrary ingestion, user uploads, OCR, scan/image recognition, and automated ex
 ### Shadowdark — Quickstart and official character sheet
 
 - **Publisher:** The Arcane Library, LLC
-- **Candidate sources:** [free Shadowdark RPG Quickstart Set](https://www.thearcanelibrary.com/products/shadowdark-rpg-quickstart-set-pdf) and [official free form-fillable character sheet](https://www.thearcanelibrary.com/blogs/shadowdark-blog/shadowdark-rpg-character-sheet)
+- **Published notice and acquisition link:** [Shadowdark RPG Player Quickstart Guide](../THIRD_PARTY_NOTICES.md#shadowdark-rpg-player-quickstart-guide). The [official free form-fillable character sheet](https://www.thearcanelibrary.com/blogs/shadowdark-blog/shadowdark-rpg-character-sheet) remains a candidate only.
 - **Reviewed locator source:** _Shadowdark RPG Player Quickstart Guide_, 68 PDF pages, SHA-256 `25b1a35120dc1ca2ac5518add82c919daa8accfb141d5042cb5c02ce8848d7cb`; owner-supplied local artifact reviewed 2026-08-01 and intentionally uncommitted
 - **Current classification:** Link-only for the public playtest baseline
-- **Rights evidence:** The quickstart is offered free, but no redistribution grant has been verified. The official [third-party-license FAQ](https://www.thearcanelibrary.com/blogs/shadowdark-blog/faq-on-the-shadowdark-rpg-third-party-license), reverified 2026-08-01, permits general page/name references while stating that character-building applications are outside that license and that the FAQ is not legal advice or an amendment to it.
+- **Rights evidence:** The quickstart is offered free, but no redistribution grant has been verified. The official [third-party-license FAQ](https://www.thearcanelibrary.com/blogs/shadowdark-blog/faq-on-the-shadowdark-rpg-third-party-license), rechecked 2026-12-14, permits general page/name references and excludes character-building apps from the license. The notice credits the publisher without asserting publication under that license.
 - **Approved planning baseline:** A system-native sheet containing user-authored Shadowdark data plus authoritative acquisition links and conservative bibliographic page/name locators. The app must not reproduce rules text, claim official status, imply that the third-party license authorizes a character builder, or bundle/ingest the quickstart or sheet under the current evidence.
 - **Approved public presentation:** Identify the factual title and The Arcane Library as publisher/source, link to the authoritative acquisition page, state “Source not included” and “Unofficial; not affiliated with The Arcane Library,” and avoid compatibility logos, third-party-license claims, restricted trade dress, or other affiliation implications.
 - **Page basis:** Printed labels and one-based PDF pages align in the reviewed quickstart; zero-based indexes are one less than the displayed page.
-- **Approved first locator set:**
+- **Curated printed-page references:**
 
   | Project topic      | Cited source heading | Printed/PDF page | Zero-based index | Independently authored purpose              |
   | ------------------ | -------------------- | ---------------: | ---------------: | ------------------------------------------- |
+  | Quick lookup       | Quick reference      |                2 |                1 | Check the quick reference during play.      |
+  | Further topics     | Table of contents    |                6 |                5 | Locate another topic in your copy.          |
   | Character creation | Characters           |               11 |               10 | Start creating or reviewing a character.    |
   | Equipment          | Gear                 |               32 |               31 | Find the general equipment listing.         |
   | Game rules         | Gameplay             |               39 |               38 | Begin reviewing the rules used during play. |
+  | Spell use          | Casting spells       |               52 |               51 | Look up casting while reviewing spells.     |
 
-  These three broad citations are the complete initial set. Narrower headings or additional topics require a concrete contextual-navigation need and the same review; do not mirror the full contents hierarchy.
+  The August review covered Characters, Gear and Gameplay. On 2026-12-14 the owner supplied pages 2, 6 and 52 for quick lookup, finding other topics and spell use. These labels are navigation aids. The contents entry points to page 6 without reproducing its entries. Confirm the added destinations against the registered copy during owner review.
 
 - **Expansion gate:** Written permission or qualified review is required before bundling, redistributing, excerpting, full-text ingest/indexing, official-form interoperability, use of restricted branding/assets, or other behavior outside the conservative baseline. Free availability is insufficient.
 - **Locator-authoring audit:** Human review verifies the exact source hash, page basis, destination, allowed fields, independently authored wording, review date, unresolved constraints, and source-drift procedure. Reject copied or close-paraphrased prose, mechanics summaries, tables, examples, stat blocks, exhaustive heading sequences, keyword indexes, embeddings, and temporary processing artifacts.
 - **Scope consequence:** Shadowdark implementation is not blocked by the owner's decision not to seek permission, provided the proposal stays within the baseline. Qualified review becomes a gate if final presentation broadens that factual citation-only use. Cairn v1 or another fourth system requires an explicit PRD amendment after the owner documents a first-playtest architecture or resource hypothesis that the approved Shadowdark baseline cannot test; it is not an automatic substitute.
+
+### Shadowdark — Core rulebook alternate
+
+The owner authorized review of the full book’s edition metadata and six page references on 2026-12-14. Its acquisition link, reviewed copy identity, hash, page count and public notice are centralized in [Third-Party Notices](../THIRD_PARTY_NOTICES.md#shadowdark-rpg-core-rulebook). The publisher’s FAQ above permits general page/name references. This source uses the same link-only baseline, with ownership-required guidance. Local viewer connection remains BL-080 work.
+
+| Project topic      | Curated label     |       Printed page | PDF page |
+| ------------------ | ----------------- | -----------------: | -------: |
+| Quick lookup       | Quick reference   | Inside front cover |        2 |
+| Further topics     | Table of contents |                  2 |        6 |
+| Character creation | Characters        |                 11 |       15 |
+| Equipment          | Gear              |                 34 |       38 |
+| Spell use          | Casting spells    |                 44 |       48 |
+| Game rules         | Gameplay          |                 75 |       79 |
+
+These destinations were checked against the selected PDF’s bookmarks and printed numbering. Keep Quickstart preferred and disclose the book under Other sources for the same topic. The outline follows each source’s page order, which places Casting spells before Gameplay in the book. Changing source must retain topic identity and select that source’s own locator. Do not apply the Quickstart’s page map to the book or assume that a future publisher download matches the reviewed copy.
 
 ## Downstream Handoff
 
 `BL-069` owns the durable source/locator representation and reference UX. It receives:
 
 - the two adopted local D&D artifacts, hashes, aligned page bases, exact attribution statements, base-path-safe locations, and modification-review requirements above;
-- the Shadowdark link-only source identity, three approved locator records, allowed bibliographic fields, factual public notice, and expansion gates; and
+- the Shadowdark link-only source identity, curated locator records, allowed bibliographic fields, factual public notice, and expansion gates; and
 - a fail-closed drift rule: if a source URL, artifact hash, or locator cannot be verified, mark the source unavailable or the locator stale, keep character editing usable, explain that the source is not included or currently unavailable, and never silently mirror, substitute, or remap it.
 
-`BL-071` owns the system-native Shadowdark sheet. It may store user-authored character data and expose the approved acquisition link and three citations. Before shipping, it must recheck the actual title, notice, branding, and locator presentation against this baseline; it may not infer source ingestion, rules summaries, official-form interoperability, or third-party-license authorization.
+`BL-071` owns the system-native Shadowdark sheet. It may store user-authored character data and expose the approved acquisition link and curated page references. Before shipping, it must recheck the actual title, notice, branding, and locator presentation against this baseline; it may not infer source ingestion, rules summaries, official-form interoperability, or third-party-license authorization.
 
 ## Attribution and Repository Hygiene
 
 - Keep bundled third-party assets under `docs/ext/` or another clearly designated asset boundary.
 - Record each included asset in `THIRD_PARTY_NOTICES.md`, including source, license, modifications, and required attribution.
+- For each link-only rules resource, record the publisher and acquisition URL under [External links](../THIRD_PARTY_NOTICES.md#external-links-not-redistributed-in-repo) and point the catalog attribution to its notice.
 - Use repo-relative paths in repository documentation and authoritative external HTTPS links for source evidence.
 - Do not copy a source's legal notice from memory. Copy it exactly from the adopted artifact during implementation and verify it in review.
 - Do not describe unresolved permission as licensed, approved, or legally safe.

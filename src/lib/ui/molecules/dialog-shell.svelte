@@ -9,6 +9,7 @@
 		actions?: Snippet<[() => void]>;
 		children?: Snippet;
 		closeText?: string;
+		splitFooter?: boolean;
 		fullHeightMobile?: boolean;
 		wide?: boolean;
 		scrollAffordance?: boolean;
@@ -36,6 +37,7 @@
 		actions,
 		children,
 		closeText = 'Close',
+		splitFooter = false,
 		fullHeightMobile = false,
 		wide = false,
 		scrollAffordance = false,
@@ -62,6 +64,7 @@
 
 	export const focusHeading = () => {
 		headingEl?.focus();
+		return !!headingEl && headingEl.ownerDocument.activeElement === headingEl;
 	};
 
 	// Step transitions retain one scroll owner; restore after the new content has rendered.
@@ -131,7 +134,7 @@
 	let mobileClasses = $derived(
 		`${
 			fullHeightMobile
-				? 'dialog-shell-full-height-mobile max-sm:w-full max-sm:rounded-none max-sm:border-0'
+				? 'dialog-shell-full-height-mobile max-sm:w-full max-sm:max-w-full max-sm:rounded-none max-sm:border-0'
 				: ''
 		} m-auto ${wide ? 'w-[min(96vw,72rem)]' : 'w-[min(92vw,34rem)]'} rounded-md border p-0`
 	);
@@ -233,6 +236,8 @@
 				<button
 					type="button"
 					class="theme-btn-light touch-target btn cursor-pointer rounded-md border px-3 py-1"
+					class:me-auto={splitFooter}
+					class:self-center={splitFooter}
 					onclick={handleCloseAction}
 				>
 					{closeText}
@@ -272,6 +277,20 @@
 		height: 100%;
 		overflow-y: auto;
 		padding-bottom: 1rem;
+	}
+
+	/* An auto-height form can outgrow a percentage-height viewport. Let its body
+	   shrink and scroll inside the available space above the fixed action row. */
+	.dialog-shell-layout:not(.dialog-shell-scroll-layout, .dialog-shell-fill-layout)
+		> .dialog-shell-scroll-region {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+	}
+	.dialog-shell-layout:not(.dialog-shell-scroll-layout, .dialog-shell-fill-layout)
+		.dialog-shell-scroll-viewport {
+		height: auto;
+		min-height: 0;
 	}
 
 	.dialog-shell-separated-footer {

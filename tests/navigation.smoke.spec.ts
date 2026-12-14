@@ -27,7 +27,7 @@ test('serves adopted SRDs locally without exposing local-only sources', async ({
 test('links third-party notices to the deployed Git revision', async ({ page }, testInfo) => {
 	test.skip(
 		testInfo.project.name === 'Mobile Chrome',
-		'The notices link currently belongs to the desktop About dialog.'
+		'This check covers the desktop About dialog; reference-panel notices have separate coverage.'
 	);
 	await page.goto('/ez-chars/');
 
@@ -37,6 +37,55 @@ test('links third-party notices to the deployed Git revision', async ({ page }, 
 		/^https:\/\/github\.com\/kmfarley11\/ez-chars\/blob\/[0-9a-f]{7,40}\/THIRD_PARTY_NOTICES\.md$/
 	);
 });
+
+for (const [system, route, section] of [
+	['2014', '5e?id=char-bryltin', 'system-reference-document-51'],
+	['2024', '5e2024?id=char-5e-2024-representative', 'system-reference-document-521'],
+	['Shadowdark', 'shadowdark?id=char-shadowdark-crawler', 'shadowdark-rpg-player-quickstart-guide']
+] as const) {
+	test(`${system} reference panel opens source notices without closing the reader`, async ({
+		page,
+		context
+	}, testInfo) => {
+		await context.route(
+			'https://github.com/kmfarley11/ez-chars/blob/**/THIRD_PARTY_NOTICES.md*',
+			(route) => route.fulfill({ contentType: 'text/html', body: '<h1>Source notices</h1>' })
+		);
+		await page.goto('/ez-chars/charsheets/' + route);
+		await page.getByRole('button', { name: 'Rules', exact: true }).click();
+		const reference = page.getByRole('complementary', { name: 'Rules reference' });
+		const notices = reference.getByRole('link', {
+			name: 'Source notices (opens in a new tab)',
+			exact: true
+		});
+		await expect(notices).toBeInViewport();
+		await expect(notices).toHaveAttribute(
+			'href',
+			new RegExp(
+				'^https://github\\.com/kmfarley11/ez-chars/blob/[0-9a-f]{7,40}/THIRD_PARTY_NOTICES\\.md#' +
+					section +
+					'$'
+			)
+		);
+		await expect(notices).toHaveAttribute('rel', /noopener/);
+		if (testInfo.project.name === 'Mobile Chrome') {
+			const bounds = (await notices.boundingBox())!;
+			expect(bounds.width).toBeGreaterThanOrEqual(44);
+			expect(bounds.height).toBeGreaterThanOrEqual(44);
+		}
+		const href = await notices.getAttribute('href');
+		const originalUrl = page.url();
+		const popupPromise = page.waitForEvent('popup');
+		await notices.click();
+		const popup = await popupPromise;
+		await expect(popup).toHaveURL(href!);
+		await popup.close();
+		await expect(page).toHaveURL(originalUrl);
+		await expect(reference).toBeVisible();
+		await reference.getByRole('button', { name: 'Close rules reference', exact: true }).click();
+		await expect(page.getByRole('button', { name: 'Rules', exact: true })).toBeFocused();
+	});
+}
 
 test('serves PDF.js support assets without returning an HTML fallback', async ({ request }) => {
 	for (const path of [

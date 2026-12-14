@@ -2,16 +2,22 @@
 	import BaseButton from '$lib/ui/atoms/base-button.svelte';
 
 	interface Props {
+		buttonEl?: HTMLButtonElement;
 		id?: string;
 		label: string;
+		colon?: boolean;
+		truncate?: boolean;
 		ariaLabel?: string;
 		presentation?: 'label' | 'button';
 		// eslint-disable-next-line no-unused-vars
 		onclick: (event: MouseEvent) => void;
 	}
 	let {
+		buttonEl = $bindable<HTMLButtonElement>(),
 		id,
 		label,
+		colon = false,
+		truncate = false,
 		ariaLabel = `View ${label} details`,
 		presentation = 'label',
 		onclick
@@ -19,6 +25,7 @@
 </script>
 
 <BaseButton
+	bind:buttonEl
 	{id}
 	size="sm"
 	{ariaLabel}
@@ -30,5 +37,7 @@
 			: ''
 	}`}
 >
-	{label}
+	{#if truncate}<span class="min-w-0 truncate">{label}</span>{:else}{colon
+			? `${label}:`
+			: label}{/if}
 </BaseButton>

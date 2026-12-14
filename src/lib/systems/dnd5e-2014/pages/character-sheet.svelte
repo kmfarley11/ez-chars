@@ -63,6 +63,7 @@
 	import NavigablePanel from '$lib/ui/molecules/navigable-panel.svelte';
 	import NavigableRegion from '$lib/ui/molecules/navigable-region.svelte';
 	import SheetNavigation from '$lib/ui/organisms/sheet-navigation.svelte';
+	import SheetHeading from '$lib/ui/molecules/sheet-heading.svelte';
 
 	import {
 		dnd5e2014SheetLandmarks,
@@ -293,8 +294,9 @@
 			onOpen={() => openSheetReference(DND5E_2014_GENERAL_LOCATOR_ID, rulesTriggerId)}
 		/>
 		<div class="sheet-layout">
-			<SheetNavigation landmarks={dnd5e2014SheetLandmarks} />
+			<SheetNavigation landmarks={dnd5e2014SheetLandmarks} homeHref={navigation.homeHref} />
 			<main class="sheet-content" aria-label="2014 character sheet">
+				<SheetHeading systemLabel="D&D 5e (2014)" name={char.systemData.identity.name} />
 				<NavigableRegion landmark={landmark('sheet-overview-heading')}>
 					<NavigablePanel landmark={landmark('sheet-meta-heading')}>
 						{#snippet headerActions()}

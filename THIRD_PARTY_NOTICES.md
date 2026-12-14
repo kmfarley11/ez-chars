@@ -39,3 +39,21 @@ Required attribution:
 
 - App link target: <https://media.wizards.com/2016/dnd/downloads/5E_CharacterSheet_Fillable.pdf>
 - This file is linked from the app but not redistributed in this repository.
+
+### D&D Beyond Basic Rules (2014)
+
+The app links to the [2014 Basic Rules on D&D Beyond](https://www.dndbeyond.com/sources/dnd/basic-rules-2014), published by Wizards of the Coast LLC. The linked website content is separate from the included SRDs.
+
+### Shadowdark RPG Player Quickstart Guide
+
+Shadowdark RPG © 2023 The Arcane Library, LLC. The app cites section names and page numbers from the Player Quickstart Guide and links to the publisher’s [free Shadowdark RPG Quickstart Set](https://www.thearcanelibrary.com/products/shadowdark-rpg-quickstart-set-pdf). The PDFs are not included.
+
+ez-chars is unofficial and is not affiliated with or endorsed by The Arcane Library, LLC.
+
+### Shadowdark RPG Core Rulebook
+
+Shadowdark RPG © 2023 The Arcane Library, LLC. The app cites six general sections and links to the publisher’s [Shadowdark RPG PDF](https://www.thearcanelibrary.com/products/shadowdark-rpg-pdf). A user must obtain their own copy. The book is not included.
+
+The owner authorized a limited metadata review on 2026-12-14 of the local copy named **Shadowdark RPG - V4-8.pdf**. That filename identifies the reviewed copy; it does not establish the version currently sold by the publisher. The 332-page file has SHA-256 `b3b2bfa3b279b74ac8014cdb769e9641d6c734935bfa099acada361481242adf`. Printed numbering restarts after the four opening PDF pages. The front quick reference is on PDF page 2 without a printed page number. For the other five citations, the PDF position is the printed number plus four. No source bytes, excerpts or full document outline are included.
+
+ez-chars is unofficial and is not affiliated with or endorsed by The Arcane Library, LLC.

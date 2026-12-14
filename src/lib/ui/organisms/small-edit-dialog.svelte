@@ -38,7 +38,11 @@
 	import type { Annotation } from '../../../schema/index';
 	import { createId } from '../../../schema/helpers';
 
-	let { request, onClosed }: { request: SmallEditRequest; onClosed: () => void } = $props();
+	let {
+		request,
+		onClosed,
+		removeInFooter = false
+	}: { request: SmallEditRequest; onClosed: () => void; removeInFooter?: boolean } = $props();
 	type Payload = { raw: string | boolean; clear: boolean; note?: Annotation; remove: boolean };
 	type Editor = {
 		field: SmallEditField;
@@ -294,9 +298,10 @@
 			highlightedKey = undefined;
 			notesKey = undefined;
 			if (restoreFocus)
-				void tick().then(() =>
-					current.invoker.isConnected ? restore(current.invoker) : shell?.focusHeading()
-				);
+				void tick().then(() => {
+					if (current.invoker.isConnected) return restore(current.invoker);
+					shell?.focusHeading();
+				});
 			return true;
 		}
 		if (!editor) return true;
@@ -340,6 +345,14 @@
 	const close = () => {
 		open = false;
 	};
+	async function showRemoval(confirm: boolean) {
+		recordError = '';
+		removingRecord = confirm;
+		await tick();
+		root.ownerDocument
+			.getElementById(editId + (confirm ? '-keep-record' : '-remove-record'))
+			?.focus();
+	}
 	const handleCancel = () => {
 		if (reference) leaveReference();
 		else navigate(close);
@@ -351,6 +364,7 @@
 	bind:this={shell}
 	bind:open
 	bind:scrollTop
+	splitFooter={removeInFooter}
 	title={reference?.resource.title ?? model.title}
 	fullHeightMobile
 	wide={!!reference}
@@ -427,6 +441,9 @@
 							class={[
 								'min-w-0 whitespace-pre-wrap break-words',
 								surfaceEdit && 'grow select-text',
+								surfaceEdit &&
+									field.kind === 'number' &&
+									'border border-transparent px-2 py-1 text-base',
 								wraps && 'wrapping-text-content'
 							]}
 							{@attach hoverHint(surfaceEdit ? `Edit ${field.label}` : undefined)}
@@ -579,25 +596,8 @@
 				<button class={buttonClass} onclick={cancel}>Cancel</button>
 			</div>
 		{/if}
-		{#if request.onRemove && !trail.length}
-			{#if removingRecord}
-				<p>Remove this record? This cannot be undone.</p>
-				<button
-					class={buttonClass}
-					onclick={() => {
-						if (request.onRemove?.() !== false) close();
-						else recordError = 'Unable to remove this record.';
-					}}>Confirm removal</button
-				>
-				<button class={buttonClass} onclick={() => (removingRecord = false)}>Keep record</button>
-				{#if recordError}<p role="alert">{recordError}</p>{/if}
-			{:else}<button
-					class={buttonClass}
-					onclick={() =>
-						navigate(() => {
-							removingRecord = true;
-						})}>{request.removeLabel ?? 'Remove record'}</button
-				>{/if}
+		{#if !removeInFooter && request.onRemove && !trail.length}
+			{@render recordRemoval()}
 		{/if}
 	</div>
 	{#if reference}
@@ -635,9 +635,44 @@
 					}}>Keep editing</button
 				>
 			</div>
+		{:else if removeInFooter && request.onRemove && !reference && !trail.length}
+			{@render recordRemoval()}
 		{/if}
 	{/snippet}
 </DialogShell>
+
+{#snippet recordRemoval()}
+	{#if removingRecord}
+		<div
+			role="group"
+			aria-label="Confirm record removal"
+			class="flex min-w-0 flex-wrap items-center gap-2"
+			class:justify-end={removeInFooter}
+		>
+			{#if !removeInFooter}
+				<p class="w-full text-sm">Remove this record? This cannot be undone.</p>
+			{/if}
+			<button id={editId + '-keep-record'} class={buttonClass} onclick={() => showRemoval(false)}>
+				{removeInFooter ? 'Cancel' : 'Keep record'}
+			</button>
+			<button
+				class={buttonClass}
+				onclick={() => {
+					if (request.onRemove?.() !== false) close();
+					else recordError = 'Unable to remove this record.';
+				}}>{removeInFooter ? 'Confirm' : 'Confirm removal'}</button
+			>
+			{#if recordError}<p role="alert">{recordError}</p>{/if}
+		</div>
+	{:else}
+		<button
+			id={editId + '-remove-record'}
+			class={buttonClass}
+			onclick={() => navigate(() => void showRemoval(true))}
+			>{request.removeLabel ?? (removeInFooter ? 'Remove' : 'Remove record')}</button
+		>
+	{/if}
+{/snippet}
 
 {#snippet editBody()}
 	{#if editor}

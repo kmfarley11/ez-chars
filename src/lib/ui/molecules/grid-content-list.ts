@@ -5,6 +5,7 @@ export const GRID_CONTENT_LIST_PREVIEW_LIMIT = 5;
 export type GridContentListRow = {
 	key: string;
 	label: string;
+	truncateLabel?: boolean;
 	detail?: string;
 	context?: string;
 	groupLabel?: string;

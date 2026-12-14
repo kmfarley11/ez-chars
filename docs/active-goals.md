@@ -6,7 +6,7 @@ This document defines the active delivery boundary and records what is actually 
 
 Prepare a local-first, mobile-friendly character-data companion for a first external playtest across D&D 5e 2014, D&D 5e 2024, and Shadowdark. A user should be able to create, open, edit, reopen, use at the table, annotate, export, and import system-native characters without needing an account.
 
-The current application preserves the D&D 5e 2014 baseline and includes the BL-070 authored 2024 sheet, owner-approved on 2026-10-26 and archived on 2026-10-28 with the explicitly accepted tooling-audit exception recorded below. It has not begun real external playtesting. Shadowdark remains planned, not implemented; the approved PRD v1 target does not freeze schemas.
+The current application preserves the D&D 5e 2014 baseline and includes the BL-070 authored 2024 sheet, owner-approved on 2026-10-26 and archived on 2026-10-28 with the explicitly accepted tooling-audit exception recorded below. The owner approved the Shadowdark rollout on 2026-12-14. All three sheets are available for rehearsal. External playtesting and durable schema decisions remain ahead.
 
 The backlog also tracks **preferred before playtest, time-permitting** improvements separately from P0 prerequisites. The owner may select or defer these as session scheduling becomes concrete; completing every preferred improvement is not a condition for invitations. Any selected changes belong in the final readiness rehearsal, and BL-081 remains the final required feedback-path gate. Explainable skill and save totals (BL-090) and contextual rules inside editing (BL-087) are in that optional group. The owner-selected BL-089 improvement was approved and archived on 2026-11-06: shared boolean/text controls serve both editions' live-state Inspiration and 2024 Conditions on ordinary sheets, with optional-value protection and consistent mobile sizing. 2014 Conditions remains deferred.
 
@@ -18,7 +18,7 @@ Character data created during this phase is experimental and is not guaranteed t
 
 - preserve and polish the implemented D&D 5e 2014 sheet as the first system proof;
 - maintain explicit D&D 5e 2024 support for the adopted SRD 5.2.1 release, with provenance rechecked before public handoff and any later-version upgrade requiring an explicit owner decision;
-- add a system-native Shadowdark sheet using user-authored data and the conservative external-source locator baseline; separately gate any bundled, excerpted, ingested, transformed, branded, or official-form behavior;
+- maintain the system-native Shadowdark sheet using user-authored data and the conservative external-source locator baseline; separately gate any bundled, excerpted, ingested, transformed, branded, or official-form behavior;
 - maintain a local character list with authoritative system selection, creation, opening, deletion, and recovery;
 - keep scene-relevant runtime sections and flexible quick notes useful across exploration, roleplay, and combat for both representative player characters and intentionally sparse sidekick/NPC records;
 - provide system-native schemas and sheets without forcing 5e root fields onto other systems;
@@ -55,7 +55,9 @@ Character data created during this phase is experimental and is not guaranteed t
 
 ### Done
 
-This is a capability summary for the completed 2014/2024 baseline, not a chronological changelog. Recent implementation history remains in the backlog, archived OpenSpec changes, and Git history.
+This summary covers the three implemented systems. The backlog, archived OpenSpec changes and Git history record delivery dates and verification details.
+
+- Completed `BL-071` (2026-12-14). Shadowdark supports equipped crawlers and sparse hirelings on one sheet with authored capabilities, quick notes and carried-slot totals. All three systems share example reset, mixed JSON backup and access to source notices. See the [archived verification](../openspec/changes/archive/2026-12-14-bl-071-add-shadowdark-sheet/verify.md).
 
 - completed `BL-070` (2026-10-28): minimal system-owned lifecycle/dispatch, protected rejected-storage recovery, mixed-edition JSON workflows and the authored 2024 sheet now use shared interaction, navigation and source-detail controls. Both unstable v0 schemas support sparse and detailed characters; deliberate source refresh is not a rules engine. The [paired official-sheet coverage decision](decisions/2026-10-26-bound-2024-character-sheet-coverage.md) records intentional omissions and follow-ups.
 
@@ -71,7 +73,7 @@ This is a capability summary for the completed 2014/2024 baseline, not a chronol
 - Inventory, spells, Features, Traits, Languages, and Tools support stable first-class row-level Pin/Unpin priority with deterministic priority-first alphabetical presentation, reload and JSON round trips, and durable Language/Tool identities. The familiar presentation and mutation boundary are reusable while identity, validation, mutation, and persistence remain system-owned; the reusable batch manager is dormant. Completed BL-078 extends that priority boundary to Runtime Actions with independent source commands and timing/name order for unpinned matches.
 - Focused field-group, structured-form, annotation, dialog, responsive-layout, panel, collapsible-panel, dense-list, and domain-owned card boundaries support the implemented sheet without claiming a universal cross-system rendering contract.
 - The home-to-sheet accessibility and verification baseline includes keyboard, touch, modal/popover context, mobile geometry, unit/component coverage, and black-box browser checks.
-- Official SRD 5.1 and SRD 5.2.1 PDFs are self-hosted with centralized attribution and provenance; the conservative Shadowdark citation baseline and protected maintainer review boundary are established for later resource-navigation and system-sheet work.
+- Official SRD 5.1 and SRD 5.2.1 PDFs are self-hosted with centralized attribution and provenance. Shadowdark offers publisher links and six curated topics in the free Quickstart and the reviewed core book, with independent page references and ownership guidance.
 - Rights-classified resource discovery, an app-controlled self-hosted SRD viewer, persistent general Rules access, class/equipment/spell locators, explicit external source states, and annotation reference routing are complete for the 2014 sheet. The accepted playtest baseline carries a temporary Firefox/macOS rapid-scroll compatibility notice; `BL-072` owns cross-platform classification, completed `BL-082` adds the shared compact reader and stream-text compatibility correction, while `BL-080` retains user-local PDF connection.
 - The 2014 sheet now provides an owner-approved, system-owned landmark hierarchy through a responsive expanded outline and compact icon rail. Explicit jumps reopen collapsed ancestors, focus visible headings, participate in deduplicated Back/Forward history, coexist with Rules navigation, and keep Abilities & Proficiencies separate from Features & Traits without imposing 2014 vocabulary on later systems.
 - Core mobile viability is established across the application: the home route adapts cleanly between a desktop data table and touch-friendly mobile card list with formatted summary projections and 44px touch targets; menu popovers use a centralized close seam that immediately resets trigger disclosure before dialog display; and a 16px mobile input typography baseline prevents involuntary iOS Safari focus zoom while preserving user pinch-to-zoom.
@@ -86,7 +88,7 @@ This is a capability summary for the completed 2014/2024 baseline, not a chronol
 ### Missing
 
 - polished empty states
-- Shadowdark system schemas, creation choices, routes, sheets, and fixtures; the 2024 equivalents and explicit dispatch/computed-summary boundary are completed under BL-070
+- BL-072 three-system readiness rehearsal, including physical-device and assistive-technology checks, plus a durable schema decision for each system.
 - BL-072 follow-up on the owner-accepted development advisory exception (reassess by 2026-11-09 or before external playtest), monitored automated WebKit scroll reset/startup timeout, and unavailable physical Android coverage. BL-070 maintenance fixed its original advisories, but the October 28 full audit reports a new unpatched low-severity deepmerge advisory; the owner explicitly accepted its bounded tooling exception on October 28, with the same November 9/pre-playtest reassessment deadline. No clean current aggregate, scroll fix, or physical Android pass is claimed.
 - an owner-approved external-playtest question set and verified in-app feedback path; the final P0 `BL-081` gate owns delivery before invitations are sent
 - continued owner solo-play rehearsals and external evidence across the PRD matrix; saturated 2014 rehearsal validated the revised spell, inventory, Runtime Action, supporting-collection, and whole-sheet navigation surfaces, while completed `BL-084` and `BL-077` resolved core mobile viability and the read-first interaction baseline, completed `BL-085` resolved the compound-editor follow-up, and completed `BL-082` resolved the reviewed rules-reader issues with explicitly accepted follow-ups under `BL-072`.

@@ -19,9 +19,9 @@ For current product scope, in/out-of-scope decisions, and success criteria, use 
 
 ## Current State
 
-- [src/schema/](src/schema/) contains strict edition-owned 2014 and 2024 schemas under a minimal `meta`/`system`/`systemData` envelope. Both pre-playtest v0 layouts are unstable; unsupported systems and old/future layouts are rejected, not cast or silently migrated.
+- [src/schema/](src/schema/) contains strict, system-owned v0 schemas for D&D 2014, D&D 2024 and Shadowdark under the shared `meta`/`system`/`systemData` envelope. Unsupported systems and incompatible layouts enter rejected-data recovery.
 - [`src/routes/+page.svelte`](src/routes/+page.svelte) is the home/list view
-- [`src/routes/charsheets/5e/+page.svelte`](src/routes/charsheets/5e/+page.svelte) and [`src/routes/charsheets/5e2024/+page.svelte`](src/routes/charsheets/5e2024/+page.svelte) guard edition identity and mount system-owned production Pages.
+- The [character sheet routes](src/routes/charsheets/) guard system identity before mounting their [system-owned production Pages](src/lib/systems/README.md).
 - [src/lib/storage/](src/lib/storage/) owns persistence and protected rejected-data recovery; [src/fixtures/](src/fixtures/) owns maintained examples. [store.ts](src/lib/storage/store.ts) is the application store entry point.
 - [src/lib/](src/lib/) contains the reusable grid display/editing primitives
 - The 2024 authored sheet is completed under BL-070; it shares interaction primitives, not 2014 rules calculations or a universal sheet renderer.
@@ -306,3 +306,4 @@ For Svelte component, route, reactivity, lifecycle, accessibility, or performanc
   - Svelte LLM docs: [svelte.dev/llms.txt](https://svelte.dev/llms.txt)
   - Svelte Kit LLM docs: [svelte.dev/docs/kit/llms.txt](https://svelte.dev/docs/kit/llms.txt)
 - **Local Validation:** Always pair Svelte-tool findings with this repo's local gates (`npm run check` for Svelte diagnostics and `npm run lint` for formatting/ESLint). Keep Svelte MCP as a dev-only tool; do not move it to runtime dependencies.
+- **Tailwind cleanup:** Before handing off edits to a `.svelte` file, check that file for Tailwind IntelliSense `suggestCanonicalClasses` diagnostics. If editor diagnostics are unavailable, use the installed Tailwind compiler’s `canonicalizeCandidates` with `src/app.css`. Apply equivalent suggestions (e.g. `border-(--color-surface-border)`) and explain any retained exceptions. Check generated CSS when the utility type or theme behavior is ambiguous. The standard check and lint commands do not cover this diagnostic.

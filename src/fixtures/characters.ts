@@ -4,6 +4,7 @@ import {
 	create5e2014Character
 } from '../schema';
 import { saturatedCharacter5e2014 } from './saturatedCharacter.5e2014';
+import { shadowdarkExamples } from './characters-shadowdark';
 import {
 	representativeCharacter5e2024,
 	sparseCharacter5e2024,
@@ -325,5 +326,6 @@ export const seedChars: CharacterWithSystemData[] = [
 	saturatedCharacter5e2014,
 	representativeCharacter5e2024,
 	sparseCharacter5e2024,
-	saturatedCharacter5e2024
+	saturatedCharacter5e2024,
+	...shadowdarkExamples
 ];

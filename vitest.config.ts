@@ -36,6 +36,8 @@ export default defineConfig({
 			),
 			{
 				extends: true,
+				// Canonical Pages share app metadata, including revision-pinned notice links.
+				define: viteConfig.define,
 				resolve: viteConfig.resolve,
 				plugins: [
 					sveltekit(kitConfig),

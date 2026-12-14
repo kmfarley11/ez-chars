@@ -1,5 +1,7 @@
 # System-Owned Presentation
 
+[Shadowdark](shadowdark/) owns carried-slot accounting and the [edit session](shadowdark/sheet-session.ts). Its [Crawler, Hireling and Saturated Pages](shadowdark/pages/) share their layout and commands with `src/routes/charsheets/shadowdark/`. The strict document is in [system-shadowdark.ts](../../schema/system-shadowdark.ts). Identity, gameplay and gear open reviewed external quickstart citations.
+
 [D&D 2014](dnd5e-2014/) remains the full implemented baseline:
 
 - [components](dnd5e-2014/components/): system-owned sections and controls, with colocated **Systems / D&D 2014** stories.

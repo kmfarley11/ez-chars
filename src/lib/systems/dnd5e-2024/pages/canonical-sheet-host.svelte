@@ -2,7 +2,7 @@
 	import StorySurface from '$lib/storybook/story-surface.svelte';
 	import BaseButton from '$lib/ui/atoms/base-button.svelte';
 	import { createCanonicalSheetState } from '$lib/storybook/canonical-sheet-state';
-	import type { SheetNavigationHost } from '$lib/navigation/sheet-navigation-host';
+	import { createStoryNavigationHost } from '$lib/storybook/story-navigation-host.svelte';
 	import type { CharacterDocument5e2024 } from '../../../../schema/system-5e2024';
 	import CharacterSheet from './character-sheet.svelte';
 	let { fixture }: { fixture: CharacterDocument5e2024 } = $props();
@@ -10,9 +10,7 @@
 	let revision = $state(0);
 	let generation = $state(0);
 	let rejectSaves = $state(false);
-	let referenceId = $state<string>();
-	let returnFocusId = $state<string>();
-	let fragment = '';
+	const navigation = createStoryNavigationHost();
 	const owner = {
 		read: () => {
 			revision;
@@ -24,35 +22,11 @@
 		},
 		reject: () => rejectSaves
 	};
-	const navigation: SheetNavigationHost = {
-		readFragment: () => fragment,
-		pushFragment: (id) => {
-			fragment = id;
-		},
-		subscribe: () => () => {},
-		get activeReferenceId() {
-			return referenceId;
-		},
-		get referenceReturnFocusId() {
-			return returnFocusId;
-		},
-		openReference: (id, focusId) => {
-			if (!referenceId) returnFocusId = focusId;
-			referenceId = id;
-		},
-		selectReference: (id) => {
-			referenceId = id;
-		},
-		closeReference: () => {
-			referenceId = undefined;
-		}
-	};
+
 	const reset = () => {
 		sandbox.reset();
 		rejectSaves = false;
-		referenceId = undefined;
-		returnFocusId = undefined;
-		fragment = '';
+		navigation.reset();
 		revision += 1;
 		generation += 1;
 	};

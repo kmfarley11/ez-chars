@@ -84,7 +84,7 @@ The system SHALL prompt the user with a confirmation dialog before generating an
 
 ### Requirement: Mixed-system backups preserve validated independent characters
 
-JSON export and reviewed import SHALL support collections containing both current 2014 and current 2024 characters, preserving each character's system, rules release, schema version, authored information, record identities, notes, priority, and source relationships. Every character SHALL validate against its declared supported system before import can be applied. An invalid or unsupported entry SHALL reject the entire import without altering stored characters. Existing confirmation, cancellation, and focus behavior SHALL remain intact.
+JSON export and reviewed import SHALL support collections containing current D&D 2014, D&D 2024 and Shadowdark characters together, preserving each character's system, rules release, schema version, authored information, record identities, notes, priority, and source relationships. Every character SHALL validate against its declared supported system before import can be applied. An invalid or unsupported entry SHALL reject the entire import without altering stored characters. Existing confirmation, cancellation, and focus behavior SHALL remain intact.
 
 #### Scenario: Exporting and restoring both editions
 
@@ -114,3 +114,8 @@ JSON export and reviewed import SHALL support collections containing both curren
 - **WHEN** the imported list repeats a document identity, including across editions
 - **THEN** Replace All SHALL reject it without changing local characters and explain that Merge New can skip duplicates
 - **AND** Merge New SHALL retain its existing skip-and-report policy, producing only distinct identities
+
+#### Scenario: Restoring a three-system collection
+
+- **WHEN** a user backs up and restores both D&D editions alongside a Shadowdark character with gear and notes
+- **THEN** each character opens in its own sheet, the Shadowdark entries retain their identities, authored slot costs, capacity and notes, and the displayed slot total agrees with the restored entries

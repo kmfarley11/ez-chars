@@ -5,6 +5,23 @@ import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { describe, expect, it } from 'vitest';
 import { DND5E_2014_SRD_RESOURCE_ID, dnd5e2014ResourceCatalog } from '../dnd5e2014ResourceCatalog';
 import { dnd5e2024ResourceCatalog } from '../dnd5e2024-resource-catalog';
+import { shadowdarkCatalog } from '../shadowdark-resource-catalog';
+
+const externalResources = [dnd5e2014ResourceCatalog, dnd5e2024ResourceCatalog, shadowdarkCatalog]
+	.flatMap((catalog) => catalog.resources)
+	.filter((resource) => resource.delivery === 'link-only');
+
+it.each(externalResources)('links $title to its external source notice', async (resource) => {
+	const notices = await readFile(resolve(process.cwd(), 'THIRD_PARTY_NOTICES.md'), 'utf8');
+	const external = notices.split('## External links (not redistributed in-repo)')[1];
+	const entry = external
+		?.split('### ')
+		.find((section) => section.startsWith(resource.title + '\n'));
+	expect(entry).toContain(resource.authoritativeHref);
+	expect(entry).toContain(resource.publisher);
+	const anchor = resource.title.toLowerCase().replace(/[&()]/g, '').replaceAll(' ', '-');
+	expect(resource.attributionReference).toBe(`THIRD_PARTY_NOTICES.md#${anchor}`);
+});
 
 const getSrdNoticeInventory = async () => {
 	const notices = await readFile(resolve(process.cwd(), 'THIRD_PARTY_NOTICES.md'), 'utf8');

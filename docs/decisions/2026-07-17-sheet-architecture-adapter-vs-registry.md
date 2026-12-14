@@ -3,8 +3,8 @@
 - **Status:** Approved
 - **Author:** Codex with project owner direction
 - **Date:** 2026-07-17
-- **Last reviewed:** 2026-10-24
-- **Latest refinement:** `BL-070` adds explicit two-system dispatch and shared interaction/navigation contracts while retaining edition-owned projections and validated writes.
+- **Last reviewed:** 2026-12-13
+- **Latest refinement:** BL-071 uses explicit three-system dispatch and shared controls for a Shadowdark-owned sheet.
 
 ## Context & Problem Statement
 
@@ -95,3 +95,7 @@ Each playtest system retains an explicit system ID, rules version, validated sch
 System-owned layouts do not imply unrelated page monoliths. `BL-070` must audit the existing grid/card, binding, focused-edit, annotation, dialog, and navigation primitives against both D&D systems and the repository's rough system-sheet sketches. Reuse or adapt a primitive when its interaction contract fits; record why a new system-specific presentation is necessary when it does not. Shadowdark then tests whether those presentation mechanisms are genuinely reusable or merely 5e-family conventions.
 
 This does not approve a universal rendering-description schema, generic field registry, or repo-wide component reorganization. A focused atom/molecule/organism and route-composition audit is now timely because the second sheet is concrete, but extraction remains evidence-driven and bounded to the systems being implemented.
+
+### 2026-12-13 · BL-071 Shadowdark rollout
+
+Creation choices and sheet paths dispatch by system identity. Shadowdark supplies its own field groups, validators, landmarks, carried-slot accounting and external-only citation catalog. The app route and the isolated canonical stories share the same Page and edit session. A third system needed no universal renderer.

@@ -42,7 +42,7 @@ export const dnd5e2014ResourceCatalog = createResourceCatalog({
 			access: 'free-external',
 			accessGuidance: 'Source not included; opens on D&D Beyond.',
 			authoritativeHref: DND_BEYOND_HREF,
-			attributionReference: 'THIRD_PARTY_NOTICES.md#external-links-not-redistributed-in-repo',
+			attributionReference: 'THIRD_PARTY_NOTICES.md#dd-beyond-basic-rules-2014',
 			availability: 'available'
 		}
 	],

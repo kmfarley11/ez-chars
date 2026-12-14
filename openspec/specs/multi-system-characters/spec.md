@@ -8,13 +8,18 @@ Provide explicit system selection and authoritative lifecycle dispatch so suppor
 
 ### Requirement: Creation explicitly selects a supported rules system
 
-The application SHALL offer distinct D&D 5e 2014 and D&D 5e 2024 creation choices and create a character belonging to the selected system and adopted rules release. System identity SHALL remain visible in the character list and sheet. Selecting a system SHALL NOT convert or alter another character.
+The application SHALL offer distinct D&D 5e 2014, D&D 5e 2024 and Shadowdark creation choices and create a character belonging to the selected system and adopted rules release. System identity SHALL remain visible in the character list and sheet. Selecting a system SHALL NOT convert or alter another character.
 
 #### Scenario: Creating a 2024 character
 
 - **WHEN** a user selects the 2024 creation choice
 - **THEN** the new character belongs to the adopted SRD 5.2.1 rules release and opens in the 2024 sheet
 - **AND** existing 2014 characters remain unchanged
+
+#### Scenario: Creating a Shadowdark character
+
+- **WHEN** a user selects Shadowdark
+- **THEN** the character list and sheet identify the new character as Shadowdark and its sheet accepts sparse system-native information
 
 #### Scenario: Creating a 2014 character
 
@@ -27,12 +32,12 @@ Opening a supported character SHALL select its own system sheet. An incorrect-sy
 
 #### Scenario: Opening from a mixed list
 
-- **WHEN** a user opens either edition from a list containing both
-- **THEN** the corresponding sheet and edition label are displayed with that character's data
+- **WHEN** a user opens a character from a list containing both D&D editions and Shadowdark
+- **THEN** the corresponding sheet and system label are displayed with that character's data
 
 #### Scenario: Following a wrong-edition sheet link
 
-- **WHEN** a valid 2024 character is requested through a 2014 sheet destination or vice versa
+- **WHEN** a valid character is requested through another supported system’s sheet destination
 - **THEN** the application explains the mismatch and offers the correct sheet
 - **AND** no wrong-edition editor is exposed and the document is unchanged
 
@@ -66,3 +71,18 @@ Supported systems SHALL share creation, listing, persistence, and backup workflo
 - **THEN** these facts SHALL be reachable through focused editing and survive storage and supported backup/restore
 - **AND** changing proficiency or expertise SHALL NOT recalculate authored bonuses or overwrite unrelated notes
 - **AND** Inspiration SHALL retain its 2014 label without applying 2024 rules effects
+
+### Requirement: Restore the default example characters
+
+The home character list SHALL offer a confirmed reset of the same examples supplied on first use across all supported systems.
+
+#### Scenario: Reviewing examples from an existing character list
+
+- **WHEN** a user confirms the example reset in a healthy local collection
+- **THEN** missing examples are added and edited examples return to their default values under their original IDs
+- **AND** other characters remain available after reload
+
+#### Scenario: Cancelling or failing a reset
+
+- **WHEN** the user cancels the reset or the browser cannot save it
+- **THEN** the current list and the stored collection remain intact

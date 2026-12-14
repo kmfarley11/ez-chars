@@ -39,11 +39,15 @@ for (const { route, character, sheetName, characterName } of [
 		await page.goto(path);
 		const sheet = page.getByRole('main', { name: sheetName, exact: true });
 		await expect(sheet).toBeVisible();
-		await expect(sheet.getByText(characterName, { exact: true })).toBeVisible();
+		const heading = sheet.getByRole('heading', { level: 1, name: characterName, exact: true });
+		await expect(heading).toBeVisible();
+		await expect(
+			sheet.getByText(route === '5e' ? 'D&D 5e (2014)' : 'D&D 5e (2024)', { exact: true })
+		).toBeVisible();
 		await page.reload();
 		await expect(page).toHaveURL(new RegExp(`${path.replace('?', '\\?')}$`));
 		await expect(sheet).toBeVisible();
-		await expect(sheet.getByText(characterName, { exact: true })).toBeVisible();
+		await expect(heading).toBeVisible();
 	});
 }
 

@@ -196,3 +196,27 @@ test('switches at the approved viewport threshold and preserves manual minificat
 	).toBeVisible();
 	await expect(navigation.getByRole('button', { name: 'Quick Reference' })).toBeVisible();
 });
+
+test('Home returns to the character list from the labeled outline after a sheet jump', async ({
+	page
+}, testInfo) => {
+	const phone = testInfo.project.name === 'Mobile Chrome';
+	if (!phone) await page.setViewportSize({ width: 1440, height: 900 });
+	await openCharacter(page);
+	const navigation = page.getByRole('navigation', { name: 'Character sheet navigation' });
+	await navigation.getByRole('button', { name: 'Inventory / Equipment', exact: true }).click();
+	await expect(page).toHaveURL(/#sheet-inventory-heading$/);
+	if (phone) {
+		await expect(navigation.getByRole('link', { name: 'Home' })).toHaveCount(0);
+		await navigation.getByRole('button', { name: 'Show labeled sheet outline' }).click();
+	}
+	const outline = phone ? page.getByRole('dialog', { name: 'Sheet outline' }) : navigation;
+	const home = outline.getByRole('link', { name: 'Home', exact: true });
+	await expect(home).toBeInViewport();
+	if (phone) await home.tap();
+	else await home.press('Enter');
+	await expect(page).toHaveURL(/\/ez-chars\/$/);
+	await expect(
+		page.getByRole('button', { name: `Open ${e2eCharacter.systemData.identity.name}` })
+	).toBeVisible();
+});

@@ -22,6 +22,7 @@
 	interface Props {
 		data: GridContentData;
 		displayMaxCols?: number;
+		compactColumns?: boolean;
 		displayAlign?: 'left' | 'center';
 		displayArrayMode?: 'inline' | 'stack';
 		displayPrimitiveMode?: 'inline' | 'stacked';
@@ -44,6 +45,7 @@
 	let {
 		data,
 		displayMaxCols = 3,
+		compactColumns = false,
 		displayAlign = 'left',
 		displayArrayMode = 'inline',
 		displayPrimitiveMode = 'inline',
@@ -151,6 +153,7 @@
 		<FieldGroupView
 			{data}
 			{displayMaxCols}
+			{compactColumns}
 			{displayAlign}
 			{displayArrayMode}
 			{displayPrimitiveMode}

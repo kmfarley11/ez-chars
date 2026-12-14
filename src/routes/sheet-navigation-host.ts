@@ -1,4 +1,5 @@
 import { page } from '$app/state';
+import { resolve } from '$app/paths';
 import type { SheetNavigationHost } from '$lib/navigation/sheet-navigation-host';
 import {
 	closeSheetReference,
@@ -8,6 +9,7 @@ import {
 } from '$lib/resources/sheetReferenceNavigation';
 
 export const createAppSheetNavigationHost = (): SheetNavigationHost => ({
+	homeHref: resolve('/'),
 	readFragment: () => window.location.hash.slice(1),
 	pushFragment: navigateSheetLandmark,
 	subscribe(onTraversal) {

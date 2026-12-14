@@ -63,7 +63,7 @@ The current character representation SHALL accept a runtime-action source link o
 
 ### Requirement: Supported character data hydrates to one current model
 
-The system SHALL validate each supported character against its own current pre-playtest representation before exposing it to application features. D&D 5e 2014 and D&D 5e 2024 SHALL have distinct system and character-layout identities. Unsupported systems, earlier incompatible experimental shapes, and unsupported future versions SHALL be rejected without guessing or rewriting their source data. No automatic migration from earlier experimental 2014 v0 shapes is promised.
+The system SHALL validate each supported character against its own current pre-playtest representation before exposing it to application features. D&D 5e 2014, D&D 5e 2024 and Shadowdark SHALL have distinct system and character-layout identities. Unsupported systems, earlier incompatible experimental shapes, and unsupported future versions SHALL be rejected without guessing or rewriting their source data. No automatic migration from earlier experimental 2014 v0 shapes is promised.
 
 #### Scenario: Current v0 character is loaded
 
@@ -89,7 +89,12 @@ The system SHALL validate each supported character against its own current pre-p
 #### Scenario: Unknown system or mismatched version is encountered
 
 - **WHEN** a document declares an unsupported system or another system's character-schema version
-- **THEN** it SHALL NOT be accepted as a generic playable character or coerced into either supported D&D edition
+- **THEN** it SHALL NOT be accepted as a generic playable character or coerced into another system
+
+#### Scenario: Loading a sparse Shadowdark document
+
+- **WHEN** a current Shadowdark character has no class, spells or gear capacity
+- **THEN** hydration preserves the omissions and serialization retains the character’s own system and schema identities
 
 ### Requirement: Current serialization is versioned and repeatable
 
@@ -98,7 +103,7 @@ The system SHALL save and export only current validated character data for each 
 #### Scenario: Current character is saved
 
 - **WHEN** a valid current character is persisted or exported
-- **THEN** the saved character SHALL declare its system's current schema version, using `dnd5e-2014.schema.v0` for 2014 or `dnd5e-2024.schema.v0` for 2024
+- **THEN** the saved character SHALL declare its system's current schema version, using `dnd5e-2014.schema.v0` for 2014, `dnd5e-2024.schema.v0` for 2024 or `shadowdark.schema.v0` for Shadowdark
 - **AND** it SHALL retain the selected rules release and only current canonical properties
 
 #### Scenario: Current character round-trips

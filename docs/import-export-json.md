@@ -26,7 +26,7 @@ Fields:
 - `app`: optional producer metadata; MVP uses `{ "name": "ez-chars" }`.
 - `characters`: all locally stored character documents, serialized through each system's current typed character schema. D&D 5e 2014 exports currently use the explicitly unstable pre-playtest character layout `dnd5e-2014.schema.v0`.
 
-The export envelope `version` and each character's `meta.schemaVersion` have separate responsibilities. Envelope version `1` identifies this backup container. Character schema versions identify the data layout inside each character and can advance without changing the envelope.
+A single version `1` backup can contain 2014, 2024 and Shadowdark characters. Each character carries its own `meta.schemaVersion`. If any character fails its system’s validation, the import leaves the entire local list intact.
 
 ## Import Semantics
 

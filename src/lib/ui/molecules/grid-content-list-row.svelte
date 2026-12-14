@@ -3,6 +3,7 @@
 	import IconPin from '$lib/ui/atoms/icon-pin.svelte';
 	import IconButton from '$lib/ui/atoms/icon-button.svelte';
 	import DetailLabelButton from '$lib/ui/atoms/detail-label-button.svelte';
+	import { activateReading } from '$lib/ui/field-activation';
 	import { getSmallEditAccess, usesDetailLabels } from '$lib/ui/organisms/small-edit-context';
 	const smallEdit = getSmallEditAccess();
 	import type {
@@ -20,6 +21,7 @@
 
 	let { row, compact = false, presentation = 'cards', onOpenRow, onTogglePinRow }: Props = $props();
 	const labelEntry = $derived(!!onOpenRow && usesDetailLabels(smallEdit));
+	const openableCard = $derived(presentation === 'cards' && !!onOpenRow);
 	let detailTriggerEl = $state<HTMLButtonElement>();
 	let pinTriggerEl = $state<HTMLButtonElement>();
 
@@ -49,7 +51,12 @@
 </script>
 
 <li
-	class={presentation === 'compact' ? 'min-w-0 max-w-full' : 'rounded-md border px-3 py-2'}
+	class={[
+		presentation === 'compact' ? 'min-w-0 max-w-full' : 'rounded-md border px-3 py-2',
+		openableCard &&
+			'cursor-pointer hover:bg-[var(--color-surface-hover)] has-focus-visible:outline-2 has-focus-visible:outline-[var(--color-brand)]'
+	]}
+	{@attach openableCard ? activateReading(() => runCommand(onOpenRow, detailTriggerEl)) : undefined}
 	data-row-key={row.key}
 >
 	<div
@@ -76,13 +83,15 @@
 					{/if}
 					{#if labelEntry}
 						<DetailLabelButton
+							bind:buttonEl={detailTriggerEl}
 							id={`${row.key}-detail-action`}
 							label={row.label}
+							truncate={row.truncateLabel}
 							ariaLabel={`Open ${accessibleRowLabel}`}
 							presentation={smallEdit?.entryStyle === 'button' ? 'button' : 'label'}
 							onclick={(event) => runCommand(onOpenRow, event.currentTarget as HTMLButtonElement)}
 						/>
-					{:else}<span>{row.label}</span>{/if}
+					{:else}<span class:truncate={row.truncateLabel}>{row.label}</span>{/if}
 				</span>
 				{#if row.detail && presentation !== 'compact'}
 					<span aria-hidden="true" class="shrink-0">:</span>

@@ -29,6 +29,34 @@ test.afterEach(({ page }) => {
 	expectNoBrowserErrors(page);
 });
 
+test('resets example characters in an existing browser collection', async ({ page }) => {
+	await page.goto('/');
+	const reset = page.getByRole('button', { name: 'Reset example characters', exact: true });
+	const dialog = page.getByRole('dialog', { name: 'Reset example characters?' });
+	await reset.click();
+	await dialog.getByRole('button', { name: 'Cancel' }).click();
+	await expect(reset).toBeFocused();
+	await expect(page.getByRole('button', { name: 'Open Vale Flint' })).toHaveCount(0);
+	await reset.click();
+	await dialog.getByRole('button', { name: 'Reset examples', exact: true }).click();
+	await expect(
+		page.getByRole('status').filter({ hasText: 'Example characters restored.' })
+	).toBeVisible();
+	await page.reload();
+	for (const name of [
+		e2eCharacter.systemData.identity.name,
+		'Bryltin Brewhammer',
+		'Mira — 2024 Representative',
+		'Vale Flint',
+		'Nell Reed',
+		'Ira Cairn'
+	]) {
+		await expect(page.getByRole('button', { name: 'Open ' + name, exact: true })).toBeVisible();
+	}
+	await page.getByRole('button', { name: 'Open Vale Flint', exact: true }).click();
+	await expect(page).toHaveURL(/shadowdark\?id=char-shadowdark-crawler$/);
+});
+
 async function openSeededCharacter(page: Page) {
 	await page.goto('/');
 	await page

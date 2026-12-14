@@ -56,7 +56,6 @@ These lightweight queues record priority membership only. Detailed definitions l
 
 ### P0 — Product Prerequisites
 
-- [`BL-071` — Deliver a minimal system-native Shadowdark sheet](#deliver-a-minimal-system-native-shadowdark-sheet)
 - [`BL-072` — Harden the three-system external-playtest matrix](#harden-the-three-system-external-playtest-matrix)
 - [`BL-081` — Prepare playtest feedback collection](#prepare-playtest-feedback-collection) _(final prerequisite before external invitations)_
 
@@ -84,14 +83,11 @@ _Goal: First External Playtest_
 
 The queues above record strategic priority membership; this list records the dependency-aware action order and may omit blocked or trigger-deferred items.
 
-1. `BL-071`: Add the minimal Shadowdark sheet and its system-owned navigation and collection behavior within the conservative baseline, using the completed BL-070 dispatch boundary
-2. **Optional owner-selected improvement pass:** If time permits, take up `BL-090` for explainable skill and save totals, followed by `BL-087` for contextual rules alongside editing. Either may be pulled forward before Shadowdark.
-3. `BL-072`: Rehearse and harden the full three-system representative, sparse-GM, and saturated-sheet matrix after required interaction work and any selected optional improvements are present
-4. `BL-081`: Finalize the survey questions and verify the voluntary in-app feedback path immediately before inviting external playtesters
+1. If time permits, choose `BL-090` for explainable skill and save totals, followed by `BL-087` for contextual rules alongside editing. Both are optional.
+2. `BL-072` is the next required step. Rehearse representative, sparse and saturated characters across all three systems, including any selected improvements. Resolve readiness gaps before external handoff.
+3. `BL-081` closes the invitation prerequisites. Finalize the survey questions and verify the voluntary in-app feedback path.
 
-Completed `BL-086` (2026-10-16) supplies shared production composition, isolated canonical examples, and explicit component ownership. Completed `BL-070` (2026-10-28) adds the authored 2024 sheet and explicit multi-system lifecycle using that foundation; no universal sheet contract is prescribed.
-
-The completed `BL-064` proof established the inventory and spell baseline, `BL-074` established the focused list, field, form, dialog, layout, panel, and domain-orchestration seams, `BL-076` added proportionate density behavior for Runtime Actions and supporting collections without flattening their distinct interaction grammars, `BL-075` added a reusable player-facing pinning grammar while keeping identity, persistence, and system nuance domain-owned, `BL-073` established sheet-scale navigation, `BL-084` resolved core mobile viability, and `BL-077` established the three-tier read-first interaction language across runtime values, rich detail, and collections. Completed `BL-085` extended that baseline with label-targeted detail, independently saved field/note edits, and compact read-first spell slots. Completed `BL-078` adds shared collection quickfilters and persisted Runtime Action priority with system-owned semantics. Completed `BL-082` establishes the shared compact reader and text compatibility correction; completed `BL-070` supplies the boundary for the next system, `BL-071`. Later system changes must audit, adopt, adapt, or decline those patterns using system-native landmarks and categories rather than inheriting 2014 semantics. This ordering does not make arbitrary UI polish a prerequisite; it advances known physical-phone blockers and the remaining known P0 retrieval problems with existing representative proofs. `BL-066` remains an early P1, export-only interoperability proof gated by exact-template processing/output rights, not a first-playtest prerequisite; its bounded 2014 scope does not technically depend on `BL-070`. `BL-072` rehearses the resulting interaction and system matrix and gathers any evidence that could trigger the separate, P1 `BL-083` scene-aware investigation. `BL-081` remains the final readiness gate before external invitations.
+The three sheets now share navigation, focused editing, collection controls and reference access. Each system owns its data and vocabulary. Use rehearsal evidence to decide whether to open the scene-aware investigation (`BL-083`). The separate 2014 PDF export proof (`BL-066`) remains P1 and depends on exact-template processing and output rights.
 
 ## Refined Backlog Catalog
 
@@ -130,7 +126,7 @@ ID:
 
 Sequencing context:
 
-- The three-system form audit is complete in `docs/fillable-pdf-interoperability-audit.md`. The proposed [export-first change](../openspec/changes/bl-066-export-supported-character-pdf/proposal.md) targets the existing 2014 schema after exact-template processing/output rights are resolved. BL-070 is not a technical prerequisite for that bounded proof; coordinate mapping changes if system expansion lands first. This remains P1, not a first-playtest readiness gate or a replacement for BL-071 at the head of the P0 sequence.
+- The three-system form audit is complete in `docs/fillable-pdf-interoperability-audit.md`. The proposed [export-first change](../openspec/changes/bl-066-export-supported-character-pdf/proposal.md) targets the existing 2014 schema after exact-template processing/output rights are resolved. This P1 proof can proceed independently of playtest readiness.
 
 Refinement outputs:
 
@@ -173,6 +169,8 @@ Refinement outputs:
 - **Included behavior:**
   - Add a user-local source connection workflow for an explicitly supported registered source and edition, using plain language such as `Connect your PDF`, `Connected on this device`, and `Reconnect your copy` rather than implying a server upload.
   - Show `Requires your copy · not connected` before activation, then offer a just-in-time connection action plus a proactive Manage Local Sources path; once connected, reuse the `BL-069` in-app viewer and locator experience.
+  - From the Shadowdark sheet’s right-edge Rules button, keep the publisher link and reviewed Player Quickstart page references available without a file. After the source review, offer **Connect your PDF** there for supported copies. Open a verified copy in the reader with page navigation and Find. Distinguish the Quickstart from the full rulebook and use only the matching edition’s page map. Coordinate saved locations and player notes with the viewer bookmark exploration in the Ideation Sandbox.
+  - BL-071 registers the owner’s reviewed V4-8 core-book copy as a link-only alternate for six topics. Its [source record](../THIRD_PARTY_NOTICES.md#shadowdark-rpg-core-rulebook) identifies the copy and page basis. Reuse those identities if it becomes a supported local source; preserve printed/PDF differences and recheck the selected file before enabling page jumps.
   - Read only a file the user deliberately selects, keep its bytes on the current device/browser profile, and state accurately whether the source is session-only or remembered locally. Never include source bytes in character persistence, JSON backup/export, telemetry, or network requests.
   - Verify the selected document against the supported source/edition before enabling curated exact-page locators. A mismatch must not inherit another edition's page map silently; retain source guidance and a safe reconnect or limited-view path.
   - Make remembering a source explicit and optional, use a storage boundary suitable for PDF-sized blobs rather than `localStorage`, report quota/persistence/eviction limitations, and recover through a non-destructive Reconnect flow when bytes or permissions disappear.
@@ -196,39 +194,6 @@ Refinement outputs:
   - No connected PDF bytes or extracted source content enter application exports, source control, server requests, logs, or another user's/browser's storage.
 - **Recommended workflow:** Full OpenSpec change after `BL-069` because this adds durable source-connection behavior plus substantial local file identity, PDF security, privacy, quota, persistence, eviction, removal, and cross-browser architecture. An ADR is triggered for the selected device-storage/file-handle boundary and its privacy/retention guarantees; qualified rights review may be a separate gate depending on the first proof source.
 
-### Deliver a minimal system-native Shadowdark sheet
-
-ID:
-
-- `BL-071`
-
-Sequencing context:
-
-- Depends on `BL-070` for the minimum dispatch/computed-view boundary and on `BL-068` to confirm the conservative locator contract; it does not depend on the owner seeking permission for broader source use. Verify, adapt, or deliberately decline the accepted `BL-073`, `BL-084`, `BL-077`, `BL-078`, and `BL-082` interaction patterns using Shadowdark-native landmarks, categories, and source behavior.
-
-Refinement outputs:
-
-- **Purpose:** Prove that ez-chars can serve a compact non-5e system without inheriting D&D persistence or sheet assumptions.
-- **Included behavior:**
-  - Define an explicit Shadowdark system/rules identity, validated schema, factory, hydration/serialization, list summary, sheet destination, and contextual-reference topics.
-  - Deliver the PRD's sparse-friendly core: identity, ability values, HP/armor class, attacks or capabilities, talents/spells where applicable, gear/currency, progression, and flexible quick notes.
-  - Support both the representative crawler and intentionally sparse hireling/companion/NPC scenario.
-  - Audit the rough Shadowdark design before finalizing runtime priorities, visual anchors, and responsive grouping.
-  - Stay within user-authored data, authoritative acquisition links, and conservative bibliographic page/name locators confirmed by `BL-068`; exclude self-hosting, excerpts, full-text ingest, official-form interoperability, and restricted branding unless a later gate clears them.
-  - Review the 2024-era shared lifecycle/computed-view seams and either validate, narrow, or revise them with tests.
-- **Excluded behavior:**
-  - A full Shadowdark character builder, automated random generation, rules legality, reproduced premium content, or source behavior outside the conservative baseline.
-  - Forcing Shadowdark talents/spells, gear, identity, or annotations into 5e root collections for reuse.
-- **Ambiguities:**
-  - Which fields from the official form and quickstart are necessary for table use versus useful later detail?
-  - Does the sparse regular sheet satisfy the GM job, or does evidence justify a focused lite presentation?
-  - Which shared 5e-family components can be reused without carrying D&D labels or assumptions?
-- **Success:**
-  - Both Shadowdark scenarios create, persist, restore, and remain practical at phone width with deliberately omitted data.
-  - The sheet exposes only conservative external locators, does not reproduce source expression, and does not claim unsupported licensing or official status.
-  - Architectural fallout from the first non-5e system is reconciled into schemas, computed views, tests, and ADRs before hardening.
-- **Recommended workflow:** Full OpenSpec change because it adds a new system, schema, persistence behavior, sheet, and rights-constrained reference experience. Refine existing architecture/rights ADRs when implementation evidence changes them; add a new ADR only for a distinct durable trade-off.
-
 ### Harden the three-system external-playtest matrix
 
 ID:
@@ -237,7 +202,9 @@ ID:
 
 Sequencing context:
 
-- Execute after `BL-064`, `BL-069`, `BL-084`, `BL-070`, and `BL-071` deliver their proofs. This item closes readiness gaps; it must not become an umbrella for missing product epics.
+- BL-071 completed the third sheet on 2026-12-14. Use the existing fixtures across all three systems for rehearsal and address readiness gaps here. Keep new product features separate.
+- **Shadowdark rehearsal:** Check swipe scrolling on a gear row, short-screen dialog footers, source switching and the Source notices link on a physical phone and with assistive technology. Confirm the published build opens the correct notice sections. On the saturated sheet, rename a filtered record so it stops matching, then repeat with a viewport change while Detail is open. Check that focus returns to a visible row or the active list heading, including Browse. Retain the 2014 focused-list checks if changes are needed.
+- **Browser timing watch:** Several BL-071 Chromium checks timed out during setup or on D&D journeys and passed unchanged on rerun. If failures recur, capture traces and compare worker counts before attributing a cause or adjusting timeouts.
 - **Physical-phone field editing:** During rehearsal, try selecting and copying text inside a long Appearance entry, then editing it with the native keyboard open. Check for accidental edit activation or a scroll jump when the keyboard opens or closes. Record the device and browser. The [BL-088 verification record](../openspec/changes/archive/2026-12-06-bl-088-improve-field-editing-ergonomics/verify.md) distinguishes automated checks from physical-device observations.
 - **Production packaging regression guard (resolved 2026-10-30):** Both asset plugins now copy into the client bundle before SvelteKit adaptation. Final `build/` files match the adopted SRDs and PDF.js support sources; local-only documents remain excluded. All focused production-preview checks pass, including reader/search and both system routes. Retain [production routing and final-artifact checks](verification.md#static-deployment-routing) during release/toolchain verification: dev-server success alone previously hid missing deployment assets. Reopen if these checks fail or a deployed Rules reader cannot fetch its PDF/support files. Live GitHub Pages confirmation remains part of the next deployment smoke check, not a claim made by local preview.
 - **Reader readiness watch (2026-10-23, BL-070 proof revision):** One Chromium smoke run timed out waiting for page-1 selectable text immediately after opening Rules in `tests/referenceReaderProof.smoke.spec.ts`; the same check passed on the unchanged rerun. This failed before any Close/Back assertion, so it is not evidence of the separate WebKit scroll-reset issue. If it recurs, capture the trace and reader/worker readiness under serial versus normal suite execution before attributing a cause or changing timeouts. Keep the assertion enabled.
@@ -276,7 +243,7 @@ Refinement outputs:
   - Is the rapid-scroll black-region artifact specific to Firefox on macOS, reproducible in Firefox elsewhere, or evidence of application paint pressure shared by other browser/platform combinations?
   - Does any sparse-GM scenario justify a lite mode before external handoff, or should that remain a playtest question?
     - BL-070's 2026-10-16 refinement keeps one canonical document that can grow from sparse to detailed. If owner rehearsal shows repeated overload or demand for a simpler presentation, evaluate a reversible compact/full view of that same data, not destructive simplification or a second format; coordinate with BL-083 only if scene-aware focus is implicated.
-  - After the `BL-073` navigation baseline and `BL-078` quickfilters exist, does saturation evidence still justify whole-sheet search, tabs, or another retrieval aid before handoff?
+  - With the `BL-073` outline and `BL-078` quick filters available, where do players still struggle to find something? Record the words they try and whether they know which section to open. Use that evidence to revisit [whole-sheet search](#raw-human-ideation-unsorted) or other navigation aids.
   - Which curated rules landmarks are necessary for each playtest scenario, and which lower-value sections should remain reachable through document outline or Find instead of becoming maintained application metadata?
   - Which optional final-v0 migration, if any, is worth supporting for the owner/test fixtures?
 - **Success:**
@@ -295,7 +262,7 @@ ID:
 
 Sequencing context:
 
-- Split from `BL-073` and keep P1, trigger-deferred, and outside the next recommended sequence. Revisit only after `BL-070`, `BL-071`, and owner or external rehearsal show what friction remains with the minimum viable navigation baseline across materially different systems.
+- Split from `BL-073` and keep P1, trigger-deferred, and outside the next recommended sequence. Revisit if owner or external rehearsal across the three systems reveals persistent navigation friction.
 
 Refinement outputs:
 
@@ -403,6 +370,10 @@ This content is a work in progress to dump rough thoughts, brainstorms, and refa
 
 ### Roughly Prioritized and Vaguely Refined
 
+- Explore importing a player’s ShadowDarklings JSON into a new Shadowdark character. Its [resources page](https://shadowdarklings.net/resources) lists several consumers. A [January 2025 export example](https://github.com/Muttley/foundryvtt-shadowdark/issues/995) shows a useful overlap in identity, abilities, HP/AC, coins, gear slots and spell names, alongside generator-specific data such as language choices, item quantities and bonus history.
+  - _Trigger_: A player wants to bring an existing character, or the owner supplies a current export for a mapping proof. Preview mapped and skipped fields before creating a character. Check bundle costs against the exported slot total and preserve unknown values. Keep ez-chars JSON as the lossless backup.
+  - _Outbound follow-up_: Identify a receiving tool and verify its current accepted format with an import test before offering compatible export. Use player-provided files and original test fixtures within the existing source policy. Scope a compact OpenSpec change once the supported mapping is known. No ADR is needed for this exploration.
+
 - Revisit the read-first/edit-first boundary only if focused contexts and clearer activation still impede real editing tasks.
   - _Evidence and direction (2026-11-06)_: The owner wonders whether all fields could eventually become edit-first, with compact/large/priority variants and explicit copy support. For now the owner accepts the tier distinction and wants BL-088's bounded proofs to expose remaining friction rather than force a full redesign.
   - _Constraints_: Retain existing piecewise validation, independent saves/notes, text selection, and system-owned semantic groups. Do not turn every field inline-editable, add clipboard infrastructure, or adopt custom long-press menus as incidental BL-088 work. The existing quick-action/gesture sandbox entry owns optional gesture acceleration.
@@ -424,6 +395,15 @@ This content is a work in progress to dump rough thoughts, brainstorms, and refa
   - _Critical Question_: Will introducing a third-party form helper conflict with our "platform-native first" preference or cause unnecessary bundle size increases, given we only have local-first state storage?
 
 ### Raw Human Ideation, Unsorted
+
+- Explore **whole-sheet search** for players who know what they want but don’t know where it lives.
+  - _Direction_: Try a search box centered beside the character name in the title area, with a compact phone layout. Match partial text, ignoring case, across headings, labels and displayed values on the current sheet. Show each match with its contents and parent headings, hiding unrelated branches. For example, “gear” could show the whole Carried gear section, while “rope” could show just that item under Carried gear.
+  - _Questions for a proof_: Can players find a match inside a collapsed section or beyond a collection preview? What if a local filter hides it, or editing it removes the match? Make filtering obvious, offer a clear way back even with zero results, and preserve drafts, local filters and prior expansion state. Keep ordinary browsing and editing available without search.
+  - _Refinement trigger_: During [BL-072](#harden-the-three-system-external-playtest-matrix), watch for newcomers hunting across sections or missing entries on dense sheets. Compare filtering in place with jumping to a match on a saturated phone sheet. Measure time to find and edit a value, typing responsiveness and layout shifts, including when clearing the query. Test whether players know enough of the sheet’s vocabulary for partial matching to help.
+
+- Explore **optional character and rules Q&A** separately from whole-sheet search.
+  - _Direction_: A player might ask “What can I do as a reaction?” and follow the answer back to their own entries or a relevant rules citation. Search could supply named fields and destinations if useful. Keep ordinary search local and independently useful. Preserve the player’s and GM’s role in deciding how to play.
+  - _Refinement trigger_: Revisit if players repeatedly ask questions that keyword lookup cannot answer. First compare simpler vocabulary aids, then assess answer accuracy, source permissions, privacy and explicit consent before sending any character data to a service. Distinguish recorded facts from rules guidance and make missing evidence clear.
 
 - Preserve a recoverable Runtime Action creation/resync draft when the host rejects a write.
   - _Evidence (BL-086, 2026-10-11)_: The canonical rejection sandbox exposes an existing callback mismatch: ordinary focused/collection edits return a save result, but RuntimeActionDialog creation and source resync use void callbacks. A rejected create can close without adding an action; resync reports failure only through the host diagnostic. All rejected writes leave the character unchanged.
@@ -450,6 +430,7 @@ This content is a work in progress to dump rough thoughts, brainstorms, and refa
   - _Execution recommendation_: Backlog capture only now. Explore before implementation; a selected auto-collapse/navigation policy would likely modify durable sheet-navigation requirements and merits a full OpenSpec change with proof before rollout. No ADR is triggered yet; reassess if the accepted direction changes durable navigation or preference-persistence policy.
 
 - Explore responsive sheet density from narrow phones to wide desktop windows.
+  - _Shadowdark (2026-12-13)_: The saturated sheet stacked two long lists beside Abilities. BL-071 gives Talents and Spells separate columns when space permits and keeps one outline entry. Revisit separate landmarks if players need to jump straight to Spells or independently collapse either list. Coins lead Carried gear so players can see funds and equipment together. Revisit Live state placement if frequent spending interrupts play.
   - _Evidence (2026-10-02, BL-085 final review)_: The owner finds large vertical gaps around ability/skill checkboxes on the narrowest layout, despite comfortable desktop spacing; on 2K/4K displays, ability and spell-slot columns feel unnecessarily far apart. These are separate density concerns, not evidence that touch targets should shrink. The current shared field grid adds an 8px row gap while clickable labels grow to at least 44px on coarse pointers or widths below 768px; ability/slot compositions stop at three columns. Actual available CSS/container width and browser zoom matter, not physical display resolution alone.
   - _Explore_: Measure label hit areas separately from inter-row gaps, nested panel padding, and text wrapping. Compare tighter non-interactive spacing on phones, container-aware column counts/minimum track widths, and bounded content widths or additional columns on roomy layouts. Use real Abilities/Skills, slots, currency, and mixed prose/collections at sparse and saturated data sizes, with navigation expanded/minified and Rules open/closed. Keep the BL-085 selective centered-stat presentation independently reversible; alignment is not a density solution.
   - _Constraints_: Preserve the 44px touch-owner policy, non-overlapping targets, visible labels/focus, reading/tab order, default-expanded content, text zoom, stable read/edit geometry, and system-native grouping. Do not solve whitespace by adding undisclosed activation, hiding fields, or spreading global breakpoint overrides through the route.
@@ -500,6 +481,7 @@ This content is a work in progress to dump rough thoughts, brainstorms, and refa
   - _Refinement trigger_: Promote only if owner or external-playtest use shows repeated need to rediscover character-authored citations while inside a source, or if `BL-077` focused reference editing needs a document-side return path.
 
 - Explore viewer-authored pins/bookmarks as source-aware character annotations.
+  - _Shadowdark request (2026-12-14)_: After connecting a local book through `BL-080`, a player wants to find a passage, bookmark the page with a personal note and reopen it from the sheet’s Rules button. Keep the note and locator readable if the file is disconnected, then offer to reconnect the matching copy.
   - _Why_: During ordinary play, a user may discover a useful rule while browsing or using document Find and want to retain that exact location without the application normalizing the rule into a compendium record. Turning the location into user-authored reference metadata aligns with ez-chars' role as an annotation facilitator.
   - _Current direction_: Offer a viewer action such as `Save reference` or `Pin this location` that captures the verified source identity/version and current supported locator, then lets the user add a short label or note. Reuse the existing annotation model and reference resolver where practical instead of creating a second document-bookmark system.
   - _Explore_: Decide whether a saved location belongs to the active character, a particular character field, a character-level references collection, or a device-wide source library; compare immediate save with a small annotation step; determine how users list, search, rename, unpin, and return to saved locations; and test how this composes with a future `From this character` viewer section and `BL-080` user-local sources.
@@ -613,6 +595,8 @@ Success:
 
 ## Done Recently
 
+- `2026-12-14` completed `BL-071`. The owner approved the Shadowdark sheet for crawlers and sparse hirelings, carried-slot tracking, mixed-system backups, example reset and external rules outlines. All three systems expose Source notices. [Archived verification](../openspec/changes/archive/2026-12-14-bl-071-add-shadowdark-sheet/verify.md) records the proof and rollout. BL-072 owns device and readiness checks.
+
 - `2026-12-06` completed `BL-088`. Both D&D sheets now support direct field activation, focused skill and save dialogs, and signed modifiers. The owner approved the ordinary-sheet rollout. [Archived verification](../openspec/changes/archive/2026-12-06-bl-088-improve-field-editing-ergonomics/verify.md) records both proofs and the final checks. BL-090 owns calculated skill and save totals.
 
 - `2026-11-06` completed `BL-089`: extended shared Tier 1 controls to booleans and text, placed both editions' Inspiration in Live state and made 2024 Conditions editable inline, preserving optional values, notes and validation. Final approval includes mobile short-text geometry and split browser journeys with passing default-concurrency smoke evidence. [Archived verification](../openspec/changes/archive/2026-11-06-bl-089-edit-first-boolean-text-fields/verify.md) retains the proof, reproduction and closure results; BL-088 and the sheet-coverage ideation entry retain broader tap-to-edit and 2014 Conditions follow-ups.
@@ -620,5 +604,3 @@ Success:
 - `2026-10-28` completed `BL-070`: delivered the owner-approved authored 2024 sheet, minimal system lifecycle/dispatch, protected rejected-data recovery and mixed JSON workflows, shared interaction/navigation/source-detail controls, and paired official-sheet coverage decisions. Archived six capability deltas and verified the major toolchain maintenance; the bounded deepmerge audit exception, browser watches and device gaps remain explicitly owned by BL-072.
 
 - `2026-10-16` completed `BL-086`: reorganized shared UI and system-owned compositions, delivered isolated production-backed Bryltin/Zindra/Saturated Pages and generic Tier 1/2/3 sandboxes, retired superseded proofs with mapped evidence, and documented naming, ownership, reuse, and contributor navigation. Final approval and archival preserve accepted verification limitations and backlog-owned follow-ups.
-
-- `2026-10-10` completed `BL-082`: shipped the owner-approved compact rules reader, shared Find/Outline/page tools, highlighted collapsible results, stream-text compatibility correction, and independent desktop sheet scrolling with in-place Close. Archived verification preserves the accepted physical Android gap, monitored WebKit scroll reset, and narrowly approved development advisory exception; BL-072 owns the follow-ups and security recheck deadline.

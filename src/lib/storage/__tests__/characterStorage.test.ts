@@ -47,6 +47,16 @@ describe('character storage adapter', () => {
 		}
 	);
 
+	it('protects the exact mixed collection when a Shadowdark record is invalid', () => {
+		const invalid = { ...seedChars.at(-1), systemData: { gear: { entries: [] } } };
+		const bytes = JSON.stringify({ version: 1, characters: [...seedChars, invalid] });
+		localStorage.setItem(CHARS_STORAGE_KEY, bytes);
+		expect(loadStoredCharacters([])).toEqual({
+			characters: [],
+			issue: { kind: 'invalid_or_outdated', originalData: bytes }
+		});
+		expect(localStorage.getItem(CHARS_STORAGE_KEY)).toBe(bytes);
+	});
 	it('saves and loads a versioned character storage envelope', () => {
 		const characters = cloneCharacters(seedChars);
 

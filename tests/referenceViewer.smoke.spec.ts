@@ -148,6 +148,10 @@ test('keeps general Rules reachable while scrolled and exposes bounded resource 
 	await reference.getByRole('button', { name: 'Browse resources' }).click();
 	const search = reference.getByRole('searchbox', { name: 'Search rules resources' });
 	await expect(search).toBeFocused();
+	await expect(reference.getByRole('link', { name: /^Source notices/ })).toHaveAttribute(
+		'href',
+		/\/THIRD_PARTY_NOTICES\.md$/
+	);
 	await search.fill('equipment');
 	await expect(reference.getByText('1 of 4 topics')).toBeVisible();
 	const equipmentResult = reference.getByRole('listitem').filter({ hasText: 'Equipment' }).first();

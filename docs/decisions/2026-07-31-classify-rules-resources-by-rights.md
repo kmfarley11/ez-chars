@@ -3,8 +3,8 @@
 - **Status:** Approved
 - **Author:** Codex with project owner direction
 - **Date:** 2026-07-31
-- **Last reviewed:** 2026-08-01
-- **Latest refinement:** `BL-068` fixed the adopted SRD artifacts, confirmed the first Shadowdark locator set, and defined the owner-authorized source-review workflow; see the final refinement below.
+- **Last reviewed:** 2026-12-14
+- **Latest refinement:** `BL-071` applies the existing source-plurality decision to the Quickstart and reviewed core rulebook, preserving independent page numbering and ownership guidance.
 
 ## Context & Problem Statement
 
@@ -84,3 +84,11 @@ The first Shadowdark quickstart locator set contains only three broad bibliograp
 Maintainer curation no longer assumes that every drafting tool is offline. When provider controls are unknown, an agent gives one remote-model disclosure and the owner may authorize the scoped review. Only human-reviewed bibliographic metadata and independently authored descriptions enter Git; raw sources and processing artifacts remain ignored. This workflow does not create a public upload capability.
 
 Shadowdark still provides the required non-5e evidence under this boundary. Cairn or another fourth system enters PRD v1 only through an explicit owner-approved amendment that identifies an architecture or resource hypothesis the three-system matrix cannot test.
+
+### 2026-12-14: Shadowdark source choice and page numbering
+
+The owner requested six general topics in both the free Quickstart and a personally owned core-book copy. `BL-071` keeps the Quickstart preferred and exposes the core book through Other sources. Both use the shared document outline and their own publisher links, source identities and locators. Switching source retains the topic and the return target on the sheet. The book’s purchase requirement is visible before selection.
+
+The catalog’s page value remains a one-based PDF position. An optional printedPage records a different verified printed number, and the shared citation formatter shows both. This avoids applying the Quickstart’s page map to the book or treating the book’s four opening PDF pages as part of its printed numbering. The front quick reference has no printed number and uses its PDF position. The exact reviewed copy and source provenance are recorded in [Third-Party Notices](../../THIRD_PARTY_NOTICES.md#shadowdark-rpg-core-rulebook); the [policy](../rules-resource-policy.md#shadowdark--core-rulebook-alternate) lists the six destinations.
+
+This is a citation-only application of the existing decision. `BL-080` retains source matching and future device-local connection; the owner’s maintainer-review authorization does not create a product upload workflow.

@@ -8,6 +8,35 @@ vi.mock('$app/env', () => ({ browser: true }));
 const storageKey = 'ez-chars.characters.v1';
 const original = ' {"version":1,"characters":[{"reviewFixture":"unsupported-original"}]}\n';
 
+describe('resetting examples in a valid collection', () => {
+	it('restores edited and missing examples once, preserves personal records and keeps the old list on write failure', async () => {
+		vi.resetModules();
+		installMemoryLocalStorage();
+		const store = await import('../store');
+		const baseline = get(store.charsArray);
+		const personal = store.createNewCharacter('shadowdark');
+		const example = structuredClone(baseline[0]);
+		example.systemData.identity.name = 'Edited example';
+		store.charsArray.set([personal, example]);
+		const before = localStorage.getItem(storageKey);
+		const write = vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => {
+			throw new Error('quota');
+		});
+		expect(store.resetExampleCharacters()).toBe(false);
+		expect(localStorage.getItem(storageKey)).toBe(before);
+		expect(get(store.charsArray)).toEqual([personal, example]);
+		write.mockClear();
+		expect(store.resetExampleCharacters()).toBe(true);
+		expect(write).toHaveBeenCalledTimes(1);
+		expect(get(store.charsArray)).toEqual([personal, ...baseline]);
+		expect(store.resetExampleCharacters()).toBe(true);
+		expect(JSON.parse(localStorage.getItem(storageKey)!).characters).toEqual(
+			JSON.parse(JSON.stringify([personal, ...baseline]))
+		);
+		write.mockRestore();
+	});
+});
+
 describe('character store recovery owner', () => {
 	beforeEach(() => {
 		vi.resetModules();
@@ -22,6 +51,7 @@ describe('character store recovery owner', () => {
 		const temporary = store.createNewCharacter('dnd5e-2024');
 		store.deleteCharacterById(temporary.meta.id);
 		store.deleteCharacterById(baseline[0].meta.id);
+		expect(store.resetExampleCharacters()).toBe(false);
 		expect(localStorage.getItem(storageKey)).toBe(original);
 		expect(get(store.charsStorageIssue)?.originalData).toBe(original);
 		vi.resetModules();

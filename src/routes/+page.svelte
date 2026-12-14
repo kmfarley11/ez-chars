@@ -7,6 +7,7 @@
 		charsStorageIssue,
 		createNewCharacter,
 		deleteCharacterById,
+		resetExampleCharacters,
 		importCharacters
 	} from '$storage/store.js';
 
@@ -16,6 +17,7 @@
 	import MenuButton from '$lib/ui/molecules/menu-button.svelte';
 	import CharacterImportDialog from './components/CharacterImportDialog.svelte';
 	import CharacterExportDialog from './components/CharacterExportDialog.svelte';
+	import DialogShell from '$lib/ui/molecules/dialog-shell.svelte';
 	import {
 		createCharacterExportEnvelope,
 		safeParseCharacterExportEnvelope,
@@ -42,6 +44,18 @@
 	let importSuccessMessage = $state('');
 	let pendingImportEnvelope = $state<CharacterExportEnvelope>();
 	let importAttemptToken = $state(0);
+
+	let resetOpen = $state(false);
+	let resetError = $state('');
+	let resetMessage = $state('');
+	function confirmExampleReset() {
+		if (!resetExampleCharacters()) {
+			resetError = 'Could not save the examples. Check browser storage and try again.';
+			return;
+		}
+		resetOpen = false;
+		resetMessage = 'Example characters restored.';
+	}
 
 	// Export State
 	let exportDialogOpen = $state(false);
@@ -252,7 +266,31 @@
 		onSelect={handleCharSelect}
 		onDelete={handleCharacterDelete}
 	/>
+	{#if !$charsStorageIssue}
+		<div class="mt-4">
+			<BaseButton
+				size="sm"
+				ariaHaspopup="dialog"
+				onclick={() => {
+					resetMessage = '';
+					resetError = '';
+					resetOpen = true;
+				}}>Reset example characters</BaseButton
+			>
+			<p role="status" class="text-sm">{resetMessage}</p>
+		</div>
+	{/if}
 </div>
+
+<DialogShell bind:open={resetOpen} title="Reset example characters?" closeText="Cancel">
+	<p>
+		This restores all D&D 2014, D&D 2024 and Shadowdark examples, including deleted ones. It
+		replaces edits to these examples. Your other characters are kept.
+	</p>
+	{#if resetError}<p role="alert">{resetError}</p>{/if}
+	{#snippet actions()}<BaseButton onclick={confirmExampleReset}>Reset examples</BaseButton
+		>{/snippet}
+</DialogShell>
 
 <CharacterImportDialog
 	bind:open={importDialogOpen}

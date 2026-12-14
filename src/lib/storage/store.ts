@@ -40,20 +40,43 @@ export const deleteCharacterById = (characterId: string): void => {
 	charsArray.update((entries) => entries.filter((entry) => entry.meta.id !== characterId));
 };
 
+// A confirmed reset writes first so a storage failure leaves the visible list intact.
+let alreadySaved: CharacterWithSystemData[] | undefined;
 if (browser) {
 	charsArray.subscribe((value) => {
 		// Recovery is a session-long write barrier, not a skipped initial subscription.
-		if (get(storageIssue)) return;
+		if (value === alreadySaved || get(storageIssue)) return;
 		saveStoredCharacters(value);
 	});
 }
 
+function saveReset(next: CharacterWithSystemData[]): boolean {
+	if (!saveStoredCharacters(next)) return false;
+	alreadySaved = next;
+	try {
+		charsArray.set(next);
+	} finally {
+		alreadySaved = undefined;
+	}
+	return true;
+}
+
+export const resetExampleCharacters = (): boolean => {
+	if (get(storageIssue)) return false;
+	const examples = structuredClone(seedChars);
+	const byId = new Map(examples.map((example) => [example.meta.id, example]));
+	const next = get(charsArray).map((character) => {
+		const example = byId.get(character.meta.id);
+		if (!example) return character;
+		byId.delete(character.meta.id);
+		return example;
+	});
+	return saveReset([...next, ...byId.values()]);
+};
+
 export const resetRejectedStoredCharacters = (): boolean => {
 	if (!get(storageIssue)) return false;
-	const baseline = structuredClone(seedChars);
-	// One atomic replacement: never delete the original before a potentially failing write.
-	if (!saveStoredCharacters(baseline)) return false;
-	charsArray.set(baseline); // Still guarded: don't perform a second subscription write.
+	if (!saveReset(structuredClone(seedChars))) return false;
 	storageIssue.set(null);
 	return true;
 };

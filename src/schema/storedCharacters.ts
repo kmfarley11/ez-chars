@@ -7,7 +7,17 @@ import { SYSTEM_ID_5E2014 } from './versions.5e2014';
 import { SYSTEM_ID_5E2024 } from './versions-5e2024';
 import { safeParse5e2024CharacterDocument, type CharacterDocument5e2024 } from './system-5e2024';
 
-export type CharacterWithSystemData = CharacterDocument5e2014 | CharacterDocument5e2024;
+import {
+	SHADOWDARK_ID,
+	shadowdarkDocumentSchema,
+	type ShadowdarkDocument
+} from './system-shadowdark';
+
+export type CharacterWithSystemData =
+	CharacterDocument5e2014 | CharacterDocument5e2024 | ShadowdarkDocument;
+export const isShadowdarkCharacter = (
+	character: CharacterWithSystemData
+): character is ShadowdarkDocument => character.system.id === SHADOWDARK_ID;
 
 // Narrow only already validated documents. Untrusted inputs always go through parsing.
 export const is5e2014Character = (
@@ -28,12 +38,17 @@ const getSystemId = (value: unknown): string | undefined => {
 export const safeParseStoredCharacterDocument = (
 	input: unknown
 ): { success: true; data: CharacterWithSystemData } | { success: false } => {
-	if (getSystemId(input) === SYSTEM_ID_5E2014) {
+	const systemId = getSystemId(input);
+	if (systemId === SHADOWDARK_ID) {
+		const parsed = shadowdarkDocumentSchema.safeParse(input);
+		return parsed.success ? parsed : { success: false };
+	}
+	if (systemId === SYSTEM_ID_5E2014) {
 		const hydrated = hydrate5e2014CharacterDocument(input);
 		return hydrated.success ? hydrated : { success: false };
 	}
 
-	if (getSystemId(input) === SYSTEM_ID_5E2024) {
+	if (systemId === SYSTEM_ID_5E2024) {
 		const parsed = safeParse5e2024CharacterDocument(input);
 		return parsed.success ? parsed : { success: false };
 	}

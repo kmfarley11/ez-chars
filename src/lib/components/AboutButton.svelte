@@ -1,5 +1,6 @@
 <script lang="ts">
 	import DialogButton from '$lib/components/DialogButton.svelte';
+	import { sourceNoticesHref } from '$lib/resources/source-notices';
 	interface Props {
 		shadingVariant?: 'light' | 'dark';
 	}
@@ -8,7 +9,7 @@
 	const appVersion = __APP_VERSION__;
 	const gitShortSha = __GIT_SHA__;
 	const aboutText = `ez-chars v${appVersion} (${gitShortSha})`;
-	const noticesHref = `https://github.com/kmfarley11/ez-chars/blob/${gitShortSha}/THIRD_PARTY_NOTICES.md`;
+	const noticesHref = sourceNoticesHref();
 	const ccByHref = 'https://creativecommons.org/licenses/by/4.0/';
 </script>
 

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import BaseButton from '$lib/ui/atoms/base-button.svelte';
+	import HomeIcon from '$lib/ui/atoms/home-icon.svelte';
 	import DialogShell from '$lib/ui/molecules/dialog-shell.svelte';
 	import { getSheetLandmarkCoordinator } from '$lib/navigation/sheet-landmark-navigation';
 	import {
@@ -14,11 +15,17 @@
 
 	interface Props {
 		landmarks: ReadonlyArray<SheetLandmark>;
+		homeHref?: string;
 		compactPresentation?: CompactPresentation;
 		wideBreakpoint?: number;
 	}
 
-	let { landmarks, compactPresentation = 'rail', wideBreakpoint = 1280 }: Props = $props();
+	let {
+		landmarks,
+		homeHref,
+		compactPresentation = 'rail',
+		wideBreakpoint = 1280
+	}: Props = $props();
 	let isWide = $state(false);
 	let userExpanded = $state<boolean>();
 	let isOutlineOpen = $state(false);
@@ -93,6 +100,17 @@
 
 {#snippet completeOutline(fromDialog = false)}
 	<div class="flex flex-col gap-2">
+		{#if homeHref}
+			<div class="border-b pb-1">
+				<a
+					href={homeHref}
+					class="theme-link touch-target flex min-h-9 items-center gap-2 rounded-md px-2 text-sm font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
+				>
+					<HomeIcon />
+					Home
+				</a>
+			</div>
+		{/if}
 		{#each regions as region (region.fragmentId)}
 			<div>
 				<button

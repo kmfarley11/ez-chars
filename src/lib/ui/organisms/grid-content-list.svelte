@@ -22,6 +22,7 @@
 		onOpenRow?: GridContentListRowAction;
 		onTogglePinRow?: GridContentListRowAction;
 		onAdd?: () => void;
+		quietAdd?: boolean;
 		onManagePins?: () => void;
 		onFocusedOpened?: () => void;
 		addTriggerEl?: HTMLButtonElement;
@@ -40,6 +41,7 @@
 		onOpenRow,
 		onTogglePinRow,
 		onAdd,
+		quietAdd = false,
 		onManagePins,
 		onFocusedOpened,
 		addTriggerEl = $bindable(),
@@ -51,6 +53,8 @@
 
 	const uid = $props.id();
 	let browseTriggerEl = $state<HTMLButtonElement>();
+	let browseDialog: ReturnType<typeof DialogShell>;
+	let listHeading: HTMLHeadingElement;
 
 	const preview = $derived(getGridContentListPreview(rows));
 	const isDense = $derived((retrieval?.total ?? rows.length) > GRID_CONTENT_LIST_PREVIEW_LIMIT);
@@ -66,7 +70,18 @@
 
 	const closeFocusedView = () => {
 		focusedOpen = false;
-		browseTriggerEl?.focus();
+		(browseTriggerEl ?? addTriggerEl ?? managePinsTriggerEl ?? listHeading).focus();
+	};
+
+	const openFromBrowse: GridContentListRowAction = (row, restoreRow, trigger) => {
+		onOpenRow?.(
+			row,
+			() => {
+				if (restoreRow()) return true;
+				return focusedOpen && browseDialog.focusHeading();
+			},
+			trigger
+		);
 	};
 </script>
 
@@ -75,12 +90,15 @@
 	aria-labelledby={`${uid}-heading`}
 >
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<h3 id={`${uid}-heading`} class="text-sm font-semibold">{title}</h3>
+		<h3 id={`${uid}-heading`} bind:this={listHeading} tabindex="-1" class="text-sm font-semibold">
+			{title}
+		</h3>
 		{#if onAdd || onManagePins}
 			<div class="flex items-center gap-1">
 				{#if onAdd}
 					<IconButton
 						variant="add"
+						quiet={quietAdd}
 						size="sm"
 						ariaLabel={`Add ${title}`}
 						onclick={onAdd}
@@ -172,6 +190,7 @@
 </section>
 
 <DialogShell
+	bind:this={browseDialog}
 	bind:open={focusedOpen}
 	{title}
 	closeText={`Close ${title}`}
@@ -188,7 +207,7 @@
 		searchEnabled={!controls}
 		bind:query
 		{emptyText}
-		{onOpenRow}
+		onOpenRow={onOpenRow && openFromBrowse}
 		{onTogglePinRow}
 	/>
 </DialogShell>

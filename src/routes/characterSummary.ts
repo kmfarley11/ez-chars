@@ -1,4 +1,8 @@
-import { is5e2014Character, type CharacterWithSystemData } from '../schema/index.js';
+import {
+	is5e2024Character,
+	isShadowdarkCharacter,
+	type CharacterWithSystemData
+} from '../schema/index.js';
 import { SYSTEM_ID_5E2014 } from '../schema/versions.5e2014.js';
 import { SYSTEM_ID_5E2024 } from '../schema/versions-5e2024';
 
@@ -21,6 +25,7 @@ export const formatCharacterName = (name?: string, fallbackId: string = ''): str
 };
 
 export const formatSystemLabel = (systemId?: string): string => {
+	if (systemId === 'shadowdark') return 'Shadowdark';
 	if (systemId === SYSTEM_ID_5E2024) return 'D&D 5e (2024)';
 	if (systemId === SYSTEM_ID_5E2014) {
 		return 'D&D 5e (2014)';
@@ -29,7 +34,14 @@ export const formatSystemLabel = (systemId?: string): string => {
 };
 
 export const formatClassSummary = (character: CharacterWithSystemData): string => {
-	if (!is5e2014Character(character))
+	if (isShadowdarkCharacter(character)) {
+		const { className, level } = character.systemData.identity;
+		return (
+			[className, level === undefined ? undefined : 'Level ' + level].filter(Boolean).join(' · ') ||
+			'—'
+		);
+	}
+	if (is5e2024Character(character))
 		return (
 			character.systemData.classes
 				?.map(

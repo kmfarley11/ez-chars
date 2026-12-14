@@ -7,6 +7,7 @@ const meta = {
 	component: IconButton,
 	args: { variant: 'edit', ariaLabel: 'Edit example', onclick: fn() },
 	argTypes: {
+		quiet: { control: 'boolean' },
 		variant: {
 			control: 'select',
 			options: ['add', 'cancel', 'confirm', 'detail', 'edit', 'notes', 'pin']

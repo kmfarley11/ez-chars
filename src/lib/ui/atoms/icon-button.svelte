@@ -11,6 +11,7 @@
 		// eslint-disable-next-line no-unused-vars
 		onclick?: (event: MouseEvent) => void;
 		shadingVariant?: ButtonShadingVariant;
+		quiet?: boolean;
 		size?: ButtonSize;
 		classes?: string;
 		ariaPressed?: boolean;
@@ -29,6 +30,7 @@
 		type = 'button',
 		onclick = undefined,
 		shadingVariant = 'light',
+		quiet = false,
 		size = 'md',
 		classes = undefined,
 		ariaPressed = undefined,
@@ -50,7 +52,13 @@
 	{shadingVariant}
 	{size}
 	iconOnly
-	{classes}
+	classes={[
+		quiet &&
+			'border-transparent! bg-transparent! text-[var(--color-surface-text)]! shadow-none ring-0 hover:bg-[var(--color-surface-hover)]!',
+		classes
+	]
+		.filter(Boolean)
+		.join(' ')}
 	{ariaLabel}
 	title={title ?? ariaLabel}
 	{ariaPressed}

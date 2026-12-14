@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import ReferenceReaderLayout from '$lib/ui/organisms/reference-reader-layout.svelte';
+	import DocumentOutline from '$lib/ui/molecules/document-outline.svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import BaseButton from '$lib/ui/atoms/base-button.svelte';
 	import PdfPage from '$lib/ui/organisms/pdf-page.svelte';
@@ -19,6 +20,7 @@
 	export type CuratedPdfSection = {
 		label: string;
 		page: number;
+		printedPage?: number;
 	};
 
 	interface Props {
@@ -358,37 +360,23 @@
 {/snippet}
 
 {#snippet outlineControls()}
-	<details class="reference-outline-details" bind:open={outlineExpanded}>
-		<summary class="touch-target cursor-pointer font-semibold">Document outline</summary>
-		<div class="mt-2 space-y-2">
-			{#if curatedSections.length > 0}
-				<p class="theme-text-muted text-xs">Curated sections</p>
-				<ul class="space-y-1">
-					{#each curatedSections as section (`${section.label}-${section.page}`)}
-						<li>
-							<button
-								type="button"
-								class="theme-link touch-target cursor-pointer text-left text-sm underline"
-								onclick={() => goToPage(section.page)}
-							>
-								{section.label} — page {section.page}
-							</button>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-			{#if nativeOutline.length > 0}
-				<details>
-					<summary class="touch-target cursor-pointer text-xs font-semibold"> PDF outline </summary>
-					<div class="mt-2">{@render renderPdfOutline(nativeOutline)}</div>
-				</details>
-			{:else if !loading}
-				<p class="theme-text-muted text-xs">
-					{outlineError ? 'The PDF outline is unavailable.' : 'This PDF has no additional outline.'}
-				</p>
-			{/if}
-		</div>
-	</details>
+	<DocumentOutline
+		sections={curatedSections}
+		{currentPage}
+		bind:expanded={outlineExpanded}
+		onGoToPage={goToPage}
+	>
+		{#if nativeOutline.length > 0}
+			<details>
+				<summary class="touch-target cursor-pointer text-xs font-semibold"> PDF outline </summary>
+				<div class="mt-2">{@render renderPdfOutline(nativeOutline)}</div>
+			</details>
+		{:else if !loading}
+			<p class="theme-text-muted text-xs">
+				{outlineError ? 'The PDF outline is unavailable.' : 'This PDF has no additional outline.'}
+			</p>
+		{/if}
+	</DocumentOutline>
 {/snippet}
 
 {#snippet findResultList()}

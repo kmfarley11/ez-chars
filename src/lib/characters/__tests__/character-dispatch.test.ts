@@ -12,18 +12,23 @@ import {
 } from '../../../schema/importExport';
 import { toCharacterSummary } from '../../../routes/characterSummary';
 
-const create = (id: 'dnd5e-2014' | 'dnd5e-2024', characterId: string) =>
+const create = (id: Parameters<typeof createCharacterForSystem>[0], characterId: string) =>
 	createCharacterForSystem(id, {
 		createId: () => characterId,
 		nowIso: () => '2026-10-16T00:00:00.000Z'
 	});
 describe('explicit application character dispatch', () => {
-	it('creates only the two supported identities and resolves matching destinations', () => {
+	it('creates each supported identity and resolves its matching destination', () => {
 		const characters = characterCreationChoices.map(({ id }, index) => create(id, `test-${index}`));
-		expect(characters.map(characterSheetPath)).toEqual(['/charsheets/5e', '/charsheets/5e2024']);
+		expect(characters.map(characterSheetPath)).toEqual([
+			'/charsheets/5e',
+			'/charsheets/5e2024',
+			'/charsheets/shadowdark'
+		]);
 		expect(characters.map((character) => toCharacterSummary(character).systemLabel)).toEqual([
 			'D&D 5e (2014)',
-			'D&D 5e (2024)'
+			'D&D 5e (2024)',
+			'Shadowdark'
 		]);
 		expect(findCharacterById(characters, ' test-1 ')).toBe(characters[1]);
 		expect(findCharacterById(characters, '')).toBeUndefined();

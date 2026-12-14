@@ -186,6 +186,10 @@
 
 	const readDraftValue = (): PrimitiveFieldValue => {
 		if (inputKind === 'text') return draftValue;
+		if (field.allowBlankNumber && draftValue === '') {
+			if (inputEl?.validity.badInput) throw new Error('Expected a finite number.');
+			return '';
+		}
 
 		const parsedValue = Number(draftValue);
 		if (!Number.isFinite(parsedValue)) {

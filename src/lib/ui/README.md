@@ -1,5 +1,13 @@
 # Shared UI
 
+[SheetHeading](molecules/sheet-heading.svelte) places the system label above the character name. Mount it first in the sheet’s main column, beside the flush-left [SheetNavigation](organisms/sheet-navigation.svelte) rail. Use [SheetRulesShortcut](molecules/sheet-rules-shortcut.svelte) for the right-edge Rules action. The system Page supplies the preferred catalog location. Preview these together in the existing system Page stories.
+
+Pass the navigation host’s `homeHref` to SheetNavigation for the Home link above the labeled sections. The app bar and outline share [HomeIcon](atoms/home-icon.svelte). Isolated story hosts omit the destination so a reviewer stays in Storybook.
+
+[DocumentOutline](molecules/document-outline.svelte) displays curated sections in the Rules panel. Supply a page navigation callback for a hosted PDF or a current page for an external guide. Compare the D&D and Shadowdark system Pages to see both presentations.
+
+[SheetReferenceController](organisms/sheet-reference-controller.svelte) owns the shared reference-panel footer. Its Source notices link and the app’s About dialog use [one destination helper](../resources/source-notices.ts), with optional anchors supplied by source records.
+
 [QuickReference](organisms/quick-reference.svelte) composes live and reference data panels for both 5e editions. It accepts projected fields and save callbacks, not a character or system flag. Its evidence is in the existing system Pages and 2014 section-composition story rather than a duplicate sandbox.
 
 Linked-record Detail uses [DetailSource](molecules/detail-source.svelte) and [SmallEditDialog](organisms/small-edit-dialog.svelte) through the neutral `SmallEditModel.source` contract. Both edition adapters supply live source resolution and refresh ownership; the shared dialog handles dirty decisions, one-dialog navigation, Back/Close and focus. Review this composition in the existing Systems Pages rather than a second story-only implementation.
