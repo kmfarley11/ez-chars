@@ -68,6 +68,7 @@ These lightweight queues record priority membership only. Detailed definitions l
 
 #### Other priority improvements
 
+- [`BL-091` — Shorten local verification while preserving regression coverage](#shorten-local-verification-while-preserving-regression-coverage)
 - [`BL-066` — Prove bounded fillable-PDF interoperability](#prove-bounded-fillable-pdf-interoperability)
 - [`BL-083` — Investigate scene-aware runtime guidance and focus](#investigate-scene-aware-runtime-guidance-and-focus) _(trigger-deferred and omitted from the recommended sequence until multi-system navigation evidence exists)_
 - [`p1-010` — Add GitHub Actions for quality gates](#add-github-actions-for-quality-gates) _(trigger-deferred and omitted from the recommended sequence until CI needs justify it)_
@@ -83,9 +84,11 @@ _Goal: First External Playtest_
 
 The queues above record strategic priority membership; this list records the dependency-aware action order and may omit blocked or trigger-deferred items.
 
-1. If time permits, choose `BL-090` for explainable skill and save totals, followed by `BL-087` for contextual rules alongside editing. Both are optional.
-2. `BL-072` is the next required step. Rehearse representative, sparse and saturated characters across all three systems, including any selected improvements. Resolve readiness gaps before external handoff.
-3. `BL-081` closes the invitation prerequisites. Finalize the survey questions and verify the voluntary in-app feedback path.
+1. Start with [BL-091](#shorten-local-verification-while-preserving-regression-coverage). Timebox the first pass to measure verification time and remove redundant work while preserving coverage. Review the results with the owner before deciding whether broader suite changes are worth pursuing. Those changes can wait until after `BL-090`.
+2. If time permits, tackle `BL-090` for explainable skill and save totals.
+3. Follow with `BL-087` for contextual rules alongside editing if time remains.
+4. `BL-072` is the next required step. Rehearse representative, sparse and saturated characters across all three systems, including any selected improvements. Resolve readiness gaps before external handoff.
+5. `BL-081` closes the invitation prerequisites. Finalize the survey questions and verify the voluntary in-app feedback path.
 
 The three sheets now share navigation, focused editing, collection controls and reference access. Each system owns its data and vocabulary. Use rehearsal evidence to decide whether to open the scene-aware investigation (`BL-083`). The separate 2014 PDF export proof (`BL-066`) remains P1 and depends on exact-template processing and output rights.
 
@@ -363,6 +366,21 @@ ID: `BL-090`
 - **Ambiguities to prove:** How can a player distinguish a manual total and switch back to calculation on a phone? Which missing inputs prevent a reliable total, and how should each edition handle unrecorded or atypical proficiency flags? Use Mira’s Arcana and a sparse character with only a known total. Keep the sheet row compact and put the arithmetic in Detail.
 - **Success:** A player can explain Arcana +6 from Intelligence +4 and proficiency +2, add a standing +1 to get +7, and see +9 on choosing Expertise. A nonproficient save can show its ability modifier without requiring a proficiency bonus. A known manual +6 survives a proficiency edit and round-trip export. A missing required input is apparent, and a known zero displays as 0.
 - **Recommended workflow:** Separate full OpenSpec change after BL-088. The two edition specs currently guarantee that proficiency edits preserve authored totals. The new calculated path, stored adjustment and compatibility behavior need coordinated design and tests. Amend the [paired sheet coverage ADR](decisions/2026-10-26-bound-2024-character-sheet-coverage.md) when the data decision is accepted. Gate rollout on the compact breakdown and manual-total proof.
+
+### Shorten local verification while preserving regression coverage
+
+ID: `BL-091`
+
+- **Purpose:** Reduce the time contributors and coding agents spend waiting for reliable feedback, especially during comprehensive runs.
+- **Evidence (2026-12-14):** Chromium took 1.4 minutes with four workers (125 passed, five skipped). Unit tests took 3.2 seconds, Storybook 12.4 seconds and lint about 13 seconds. The [comprehensive command](../package.json) schedules 520 Playwright cases across four projects on one worker before skips. Its total duration remains unmeasured. The matching Firefox and WebKit binaries were missing locally.
+- **Included behavior:**
+  - Time each stage on a quiet machine. Compare one and two Playwright workers on the same revision with the same browsers and assertions. Record cold and warm runs separately, including failures, skips, retries and traces. Compare with [BL-072’s browser timing watch](#harden-the-three-system-external-playtest-matrix).
+  - Make routine [proof screenshots](../tests/smallEdits.smoke.spec.ts) opt-in. Remove redundant page loads and oversized fixture setup. Check whether the coverage run can replace the duplicate unit pass in `verify:all`. Evaluate formatting and lint caches against clean runs.
+- **Verification performance review:** Show the owner before-and-after timings, reliability and coverage. Stop here if the gains suffice. Require explicit approval before changing which tests run by default or pruning scenarios.
+- **Ambiguities:** Does a second worker save time after reruns? If further work is warranted, which journeys belong in focused, smoke and comprehensive runs? Treat 5–20 seconds, 30–60 seconds and under 10 minutes respectively as planning targets. The [existing five-second requirement](../openspec/specs/browser-interaction-testing/spec.md#requirement-fast-chromium-local-smoke-testing) applies specifically to Chromium against a running server.
+- **Excluded behavior:** Replacing the test stack, introducing CI, relaxing timeouts or performance thresholds, or dropping browser and accessibility coverage.
+- **Success:** Repeated comparable runs show shorter median elapsed time without new failures, skips or missed regressions. Any later consolidation maps each unique assertion to retained coverage. Review Athletics persistence, creation after recovery, Inspiration reloads and request-only asset checks first. Preserve all three systems, backup and recovery, PDF compatibility, WebKit dismissal regressions and isolated performance checks.
+- **Recommended workflow:** Fast-track measurement and coverage-preserving cleanup. No durable requirement change or ADR is expected. If suite selection changes, use a compact OpenSpec change to reconcile the browser testing requirement, command boundaries and [verification guidance](verification.md). Amend the [testing strategy ADR](decisions/2026-07-17-testing-strategy.md) for a lasting policy change.
 
 ## Ideation Sandbox (Raw / Rough Ideas)
 
