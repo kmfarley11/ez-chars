@@ -65,8 +65,8 @@
 
 <DialogShell bind:open {title} closeText="Cancel" splitFooter onClose={onClosed}>
 	<form {id} onsubmit={submit} class="space-y-3">
-		<label class="block"
-			>{label}
+		<label class="block">
+			{label}
 			<ScalarEditInput
 				{label}
 				kind={kind === 'note' ? 'multiline' : 'text'}
@@ -75,8 +75,8 @@
 			/>
 		</label>
 		{#if kind === 'gear'}
-			<label class="block"
-				>Slot cost
+			<label class="block">
+				Slot cost
 				<ScalarEditInput
 					label="Slot cost"
 					kind="number"
@@ -91,8 +91,8 @@
 				Enter the cost of the whole item or bundle. Zero is free. Leave blank if unknown.
 			</p>
 		{:else if kind !== 'note'}
-			<label class="block"
-				>Description (optional)
+			<label class="block">
+				Description (optional)
 				<ScalarEditInput
 					label="Description"
 					kind="multiline"

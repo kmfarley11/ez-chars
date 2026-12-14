@@ -109,20 +109,26 @@
 						iconOnly
 						ariaLabel={`Move ${feature.name} up`}
 						disabled={index === 0}
-						onclick={() => moveFeature(index, -1)}>↑</BaseButton
+						onclick={() => moveFeature(index, -1)}
 					>
+						↑
+					</BaseButton>
 					<BaseButton
 						size="sm"
 						iconOnly
 						ariaLabel={`Move ${feature.name} down`}
 						disabled={index === features.length - 1}
-						onclick={() => moveFeature(index, 1)}>↓</BaseButton
+						onclick={() => moveFeature(index, 1)}
 					>
+						↓
+					</BaseButton>
 					<BaseButton
 						size="sm"
 						ariaLabel={`Remove ${feature.name}`}
-						onclick={() => removeFeature(feature.id)}>Remove</BaseButton
+						onclick={() => removeFeature(feature.id)}
 					>
+						Remove
+					</BaseButton>
 				</li>
 			{/each}
 		</ul>

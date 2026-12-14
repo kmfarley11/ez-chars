@@ -98,8 +98,10 @@
 					<span
 						class={compact
 							? 'theme-text-muted min-w-0 flex-1 truncate italic'
-							: 'theme-text-muted whitespace-pre-line italic'}>{row.detail}</span
+							: 'theme-text-muted whitespace-pre-line italic'}
 					>
+						{row.detail}
+					</span>
 				{/if}
 			</p>
 			{#if row.context || (row.badges?.length ?? 0) > 0 || annotationCount > 0}

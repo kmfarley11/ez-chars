@@ -12,7 +12,9 @@ const externalResources = [dnd5e2014ResourceCatalog, dnd5e2024ResourceCatalog, s
 	.filter((resource) => resource.delivery === 'link-only');
 
 it.each(externalResources)('links $title to its external source notice', async (resource) => {
-	const notices = await readFile(resolve(process.cwd(), 'THIRD_PARTY_NOTICES.md'), 'utf8');
+	const notices = (
+		await readFile(resolve(process.cwd(), 'THIRD_PARTY_NOTICES.md'), 'utf8')
+	).replace(/\r\n/g, '\n');
 	const external = notices.split('## External links (not redistributed in-repo)')[1];
 	const entry = external
 		?.split('### ')
@@ -61,7 +63,7 @@ describe('adopted SRD 5.1 integrity', () => {
 				await expect(document.getPage(locator.page ?? 0)).resolves.toBeDefined();
 			}
 		} finally {
-			await document.destroy();
+			await loadingTask.destroy();
 		}
 	});
 });
@@ -72,7 +74,8 @@ describe('adopted SRD 5.2.1 contextual destinations', () => {
 		const bytes = await readFile(
 			resolve(process.cwd(), resource.localAssetPath!.replace(/^\//, ''))
 		);
-		const document = await getDocument({ data: new Uint8Array(bytes) }).promise;
+		const loadingTask = getDocument({ data: new Uint8Array(bytes) });
+		const document = await loadingTask.promise;
 		try {
 			for (const [page, heading] of [
 				[19, /Character\s*Creation/],
@@ -84,7 +87,7 @@ describe('adopted SRD 5.2.1 contextual destinations', () => {
 				expect(text).toMatch(heading);
 			}
 		} finally {
-			await document.destroy();
+			await loadingTask.destroy();
 		}
 	});
 });

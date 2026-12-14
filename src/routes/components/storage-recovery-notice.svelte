@@ -66,17 +66,19 @@
 			{/if}
 		</div>
 		<div class="mt-3 flex flex-wrap gap-2">
-			<BaseButton onclick={downloadOriginal} disabled={$charsStorageIssue.originalData === null}
-				>Download original data</BaseButton
-			>
+			<BaseButton onclick={downloadOriginal} disabled={$charsStorageIssue.originalData === null}>
+				Download original data
+			</BaseButton>
 			<BaseButton
 				bind:buttonEl={resetButton}
 				onclick={() => {
 					error = '';
 					resetOpen = true;
 				}}
-				ariaHaspopup="dialog">Reset stored data</BaseButton
+				ariaHaspopup="dialog"
 			>
+				Reset stored data
+			</BaseButton>
 		</div>
 	</section>
 {:else if resetSucceeded}

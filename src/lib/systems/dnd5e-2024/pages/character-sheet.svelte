@@ -112,22 +112,22 @@
 									/>
 								</div>
 							</PanelSurface>
-							<PanelSurface
-								><GridContentCard
+							<PanelSurface>
+								<GridContentCard
 									data={data.origin}
 									detailTitle="Identity & Origin"
 									displayMaxCols={1}
 									inlineFieldControls={false}
-								/></PanelSurface
-							>
-							<PanelSurface
-								><GridContentCard
+								/>
+							</PanelSurface>
+							<PanelSurface>
+								<GridContentCard
 									data={data.appearance}
 									detailTitle="Alignment & Appearance"
 									displayMaxCols={1}
 									inlineFieldControls={false}
-								/></PanelSurface
-							>
+								/>
+							</PanelSurface>
 						</ResponsiveGrid>
 					</NavigablePanel>
 				</NavigableRegion>
@@ -146,14 +146,14 @@
 								'actions',
 								DND5E_2024_ACTIONS_LOCATOR_ID
 							)}{/snippet}
-						<PanelSurface
-							><RecordCollection
+						<PanelSurface>
+							<RecordCollection
 								{character}
 								{session}
 								kind="runtimeActions"
 								title="Runtime Actions"
-							/></PanelSurface
-						>
+							/>
+						</PanelSurface>
 					</NavigablePanel>
 					<NavigablePanel landmark={landmark('sheet-abilities-heading')}>
 						{#snippet headerActions()}{@render referenceButton(
@@ -161,8 +161,8 @@
 								DND5E_2024_CREATION_LOCATOR_ID
 							)}{/snippet}
 						<div class="space-y-3">
-							<PanelSurface
-								><GridContentCard
+							<PanelSurface>
+								<GridContentCard
 									data={data.proficiency}
 									detailTitle="Proficiency bonus"
 									displayAlign="center"
@@ -172,45 +172,35 @@
 								<p class="theme-text-muted mt-2 text-center text-xs" aria-label="Proficiency key">
 									<strong>P</strong> = Proficient (×1 bonus) · <strong>E</strong> = Expertise (×2, skills
 									only)
-								</p></PanelSurface
-							>
+								</p>
+							</PanelSurface>
 							<ResponsiveGrid cols={1} colsMd={2} colsLg={3} classes="gap-3">
 								{#each data.abilities as ability (ability.key)}
-									<PanelSurface
-										><GridContentCard
+									<PanelSurface>
+										<GridContentCard
 											data={ability.data}
 											detailTitle={ability.title}
 											displayMaxCols={1}
 											inlineFieldControls={false}
-										/></PanelSurface
-									>
+										/>
+									</PanelSurface>
 								{/each}
 							</ResponsiveGrid>
-							<PanelSurface
-								><GridContentCard
+							<PanelSurface>
+								<GridContentCard
 									data={data.training}
 									detailTitle="Equipment training"
 									displayMaxCols={2}
 									inlineFieldControls={false}
-								/></PanelSurface
-							>
+								/>
+							</PanelSurface>
 							<ResponsiveGrid cols={1} colsMd={2} classes="gap-3">
-								<PanelSurface
-									><RecordCollection
-										{character}
-										{session}
-										kind="languages"
-										title="Languages"
-									/></PanelSurface
-								>
-								<PanelSurface
-									><RecordCollection
-										{character}
-										{session}
-										kind="tools"
-										title="Tools"
-									/></PanelSurface
-								>
+								<PanelSurface>
+									<RecordCollection {character} {session} kind="languages" title="Languages" />
+								</PanelSurface>
+								<PanelSurface>
+									<RecordCollection {character} {session} kind="tools" title="Tools" />
+								</PanelSurface>
 							</ResponsiveGrid>
 						</div>
 					</NavigablePanel>
@@ -221,8 +211,8 @@
 							)}{/snippet}
 						<ResponsiveGrid cols={1} colsMd={3} classes="gap-3">
 							{#each featurePanels as kind (kind)}
-								<PanelSurface
-									><RecordCollection
+								<PanelSurface>
+									<RecordCollection
 										{character}
 										{session}
 										{kind}
@@ -232,8 +222,8 @@
 											: kind === 'features'
 												? 'Features & Feats'
 												: 'Traits'}
-									/></PanelSurface
-								>
+									/>
+								</PanelSurface>
 							{/each}
 						</ResponsiveGrid>
 					</NavigablePanel>
@@ -243,15 +233,15 @@
 								DND5E_2024_SPELLS_LOCATOR_ID
 							)}{/snippet}
 						<div class="space-y-3">
-							<PanelSurface
-								><GridContentCard
+							<PanelSurface>
+								<GridContentCard
 									data={data.casting}
 									detailTitle="Spellcasting summary"
 									displayAlign="center"
 									displayMaxCols={3}
 									inlineFieldControls={false}
-								/></PanelSurface
-							>
+								/>
+							</PanelSurface>
 							<PanelSurface>
 								<ResponsiveGrid cols={1} colsMd={2} colsLg={3} classes="gap-2">
 									{#each data.slots as slot (slot.level)}
@@ -270,14 +260,9 @@
 									{/each}
 								</ResponsiveGrid>
 							</PanelSurface>
-							<PanelSurface
-								><RecordCollection
-									{character}
-									{session}
-									kind="spells"
-									title="Spells"
-								/></PanelSurface
-							>
+							<PanelSurface>
+								<RecordCollection {character} {session} kind="spells" title="Spells" />
+							</PanelSurface>
 						</div>
 					</NavigablePanel>
 				</NavigableRegion>
@@ -288,26 +273,26 @@
 								DND5E_2024_EQUIPMENT_LOCATOR_ID
 							)}{/snippet}
 						<div class="space-y-3">
-							<PanelSurface
-								><GridContentCard
+							<PanelSurface>
+								<GridContentCard
 									data={data.currency}
 									detailTitle="Treasure"
 									displayAlign="center"
 									displayMaxCols={5}
 									handleFieldSavePatch={saveRuntime}
-								/></PanelSurface
-							>
+								/>
+							</PanelSurface>
 							<ResponsiveGrid cols={1} colsMd={3} classes="gap-3">
 								{#each Object.entries(inventoryCategories) as [category, title] (category)}
-									<PanelSurface
-										><RecordCollection
+									<PanelSurface>
+										<RecordCollection
 											{character}
 											{session}
 											kind="inventory"
 											{title}
 											category={category as keyof typeof inventoryCategories}
-										/></PanelSurface
-									>
+										/>
+									</PanelSurface>
 								{/each}
 							</ResponsiveGrid>
 						</div>
@@ -316,24 +301,19 @@
 						<div class="space-y-3">
 							<ResponsiveGrid cols={1} colsMd={3} classes="gap-3">
 								{#each data.roleplay as fields, index (index)}
-									<PanelSurface
-										><GridContentCard
+									<PanelSurface>
+										<GridContentCard
 											data={fields}
 											detailTitle="Roleplay & Notes"
 											displayMaxCols={1}
 											inlineFieldControls={false}
-										/></PanelSurface
-									>
+										/>
+									</PanelSurface>
 								{/each}
 							</ResponsiveGrid>
-							<PanelSurface
-								><RecordCollection
-									{character}
-									{session}
-									kind="notes"
-									title="Quick Notes"
-								/></PanelSurface
-							>
+							<PanelSurface>
+								<RecordCollection {character} {session} kind="notes" title="Quick Notes" />
+							</PanelSurface>
 						</div>
 					</NavigablePanel>
 				</NavigableRegion>
@@ -350,6 +330,7 @@
 		ariaLabel={`References: ${topic}`}
 		title={`References: ${topic}`}
 		onclick={() => navigation.openReference(locatorId, `sheet-${topic}-references-trigger`)}
-		><IconBookOpen classes="h-4 w-4" /></BaseButton
 	>
+		<IconBookOpen classes="h-4 w-4" />
+	</BaseButton>
 {/snippet}

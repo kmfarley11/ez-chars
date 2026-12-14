@@ -54,8 +54,10 @@
 			<span
 				id="name-error-msg"
 				class="text-xs font-semibold text-red-600 dark:text-red-400"
-				role="alert">{error}</span
+				role="alert"
 			>
+				{error}
+			</span>
 		{/if}
 	</label>
 
@@ -114,7 +116,6 @@
 			class="theme-input touch-target rounded-md border px-3 py-1.5 font-mono text-base md:text-sm"
 			rows="3"
 			value={draft.notes ?? ''}
-			oninput={(e) => updateField('notes', e.currentTarget.value || undefined)}
-		></textarea>
+			oninput={(e) => updateField('notes', e.currentTarget.value || undefined)}></textarea>
 	</label>
 </div>

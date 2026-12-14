@@ -37,15 +37,20 @@
 			<p>Source code license: MIT.</p>
 			<p>
 				Included SRD assets are attributed under
-				<a class="theme-link underline" href={ccByHref} target="_blank" rel="noreferrer"
-					>CC BY 4.0</a
-				>.
+				<a class="theme-link underline" href={ccByHref} target="_blank" rel="noreferrer">
+					CC BY 4.0
+				</a>.
 			</p>
 			<p>
 				Full notices:
-				<a class="theme-link underline" href={noticesHref} target="_blank" rel="noreferrer"
-					>THIRD_PARTY_NOTICES.md</a
+				<a
+					class="theme-link underline"
+					href={noticesHref}
+					target="_blank"
+					rel="external noreferrer"
 				>
+					THIRD_PARTY_NOTICES.md
+				</a>
 			</p>
 		</div>
 	{/snippet}

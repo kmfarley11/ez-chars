@@ -110,8 +110,10 @@
 	</p>
 	<button
 		class="theme-btn-light touch-target rounded-md border px-2 py-1"
-		onclick={() => (inspectReadOnly = true)}>Inspect read-only context</button
+		onclick={() => (inspectReadOnly = true)}
 	>
+		Inspect read-only context
+	</button>
 	{#if inspectReadOnly}
 		<SmallEditDialog
 			request={{

@@ -89,8 +89,10 @@
 				<button
 					type="button"
 					class="theme-link cursor-pointer font-semibold underline underline-offset-2"
-					onclick={() => (query = '')}>Clear</button
+					onclick={() => (query = '')}
 				>
+					Clear
+				</button>
 				or revise the search.
 			{/if}
 		</p>

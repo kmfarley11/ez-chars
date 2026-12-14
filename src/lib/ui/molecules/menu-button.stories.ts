@@ -37,7 +37,8 @@ export const CompactIconOnly: Story = {
 export const Chevron: Story = {
 	args: {
 		iconVariant: 'chevron',
-		text: 'Options'
+		text: 'Options',
+		ariaLabel: 'Options menu'
 	}
 };
 

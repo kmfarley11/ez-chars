@@ -10,5 +10,6 @@
 	title={actionHint ? undefined : label}
 	{@attach hoverHint(actionHint && `${label}. ${actionHint}`)}
 	class="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm border border-[var(--color-surface-border)] px-0.5 text-xs leading-none font-semibold"
-	>{mark}</span
 >
+	{mark}
+</span>

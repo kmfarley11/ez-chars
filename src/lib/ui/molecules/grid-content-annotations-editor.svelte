@@ -326,8 +326,10 @@
 												class="theme-link underline"
 												href={templatePreviewHref}
 												target="_blank"
-												rel="external noopener noreferrer">(view here)</a
+												rel="external noopener noreferrer"
 											>
+												(view here)
+											</a>
 										{/if}
 									</div>
 								{/each}

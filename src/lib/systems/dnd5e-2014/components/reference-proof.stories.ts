@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
+import { link } from '@storybook/sveltekit/navigation.mock';
 import ReferenceProofStory from '$lib/systems/dnd5e-2014/components/reference-proof-story.svelte';
 
 const meta = {
@@ -20,14 +21,11 @@ const openStoryHref = (href: string) => {
 
 export const MixedSourceStates: Story = {
 	args: { mode: 'mixed' },
-	parameters: {
-		sveltekit_experimental: {
-			hrefs: {
-				'^(https?://|/docs/ext/)': {
-					callback: openStoryHref,
-					asRegex: true
-				}
+	beforeEach() {
+		link.mockImplementation((href) => {
+			if (/^(https?:\/\/|(\/ez-chars)?\/docs\/ext\/)/.test(href)) {
+				openStoryHref(href);
 			}
-		}
+		});
 	}
 };

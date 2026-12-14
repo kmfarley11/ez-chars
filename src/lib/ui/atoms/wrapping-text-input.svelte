@@ -53,8 +53,7 @@
 			if (singleLine && !event.isComposing && event.key === 'Enter') event.preventDefault();
 			onkeydown?.(event);
 		}}
-		oninput={(event) => acceptInput(event.currentTarget)}
-	></textarea>
+		oninput={(event) => acceptInput(event.currentTarget)}></textarea>
 </div>
 
 <style>

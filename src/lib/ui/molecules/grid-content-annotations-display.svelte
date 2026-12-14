@@ -84,16 +84,20 @@
 									class="theme-link touch-target underline"
 									href={referenceHref}
 									target="_blank"
-									rel="external noopener noreferrer">Open in browser</a
+									rel="external noopener noreferrer"
 								>
+									Open in browser
+								</a>
 							{/if}
 						{:else if referenceHref}
 							<a
 								class="theme-link underline"
 								href={referenceHref}
 								target="_blank"
-								rel="external noopener noreferrer">{formatReference(annotation.ref)}</a
+								rel="external noopener noreferrer"
 							>
+								{formatReference(annotation.ref)}
+							</a>
 						{:else}
 							{formatReference(annotation.ref)}
 						{/if}

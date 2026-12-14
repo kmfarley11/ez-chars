@@ -122,13 +122,13 @@
 {#if displayedViewerRequest}
 	<details class="p-2 text-sm">
 		<summary class="touch-target cursor-pointer">Reviewer setup (not reader UI)</summary>
-		<label
-			>Failure fixture <select class="theme-input touch-target" bind:value={failure}
-				><option value="none">Working document</option><option value="initialization"
-					>Cannot open document</option
-				><option value="text">Page text and Find failure</option></select
-			></label
-		>
+		<label>
+			Failure fixture <select class="theme-input touch-target" bind:value={failure}>
+				<option value="none">Working document</option><option value="initialization">
+					Cannot open document
+				</option><option value="text">Page text and Find failure</option>
+			</select>
+		</label>
 		<p>
 			At a phone viewport, try Find → armor → result, Outline → Equipment, and Page → 100. Return to
 			the document and check position. Widen the viewport to review the resizable sidebar. The

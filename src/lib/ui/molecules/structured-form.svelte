@@ -211,9 +211,9 @@
 													updateAnnotations(leaf.path, leaf.field.annotations ?? [], next)}
 											/>
 											{#if pendingRemoval?.pathKey === pathKey(leaf.path)}
-												<BaseButton size="sm" onclick={undoAnnotationRemoval}
-													>Undo annotation removal</BaseButton
-												>
+												<BaseButton size="sm" onclick={undoAnnotationRemoval}>
+													Undo annotation removal
+												</BaseButton>
 											{/if}
 										{/if}
 									</div>
@@ -275,9 +275,9 @@
 											updateAnnotations(leaf.path, leaf.field.annotations ?? [], next)}
 									/>
 									{#if pendingRemoval?.pathKey === pathKey(leaf.path)}
-										<BaseButton size="sm" onclick={undoAnnotationRemoval}
-											>Undo annotation removal</BaseButton
-										>
+										<BaseButton size="sm" onclick={undoAnnotationRemoval}>
+											Undo annotation removal
+										</BaseButton>
 									{/if}
 								{/if}
 							</div>

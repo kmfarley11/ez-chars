@@ -24,8 +24,9 @@
 				size="sm"
 				disabled={!label}
 				onclick={(event) => onRefresh?.(event.currentTarget as HTMLElement)}
-				>Refresh from source</BaseButton
 			>
+				Refresh from source
+			</BaseButton>
 		{/if}
 	</div>
 </section>

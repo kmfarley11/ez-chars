@@ -52,12 +52,12 @@ export default defineConfig({
 					// fixture measured ~19s locally; do not disable rules to fit the 15s default.
 					testTimeout: 30_000,
 					fileParallelism: false,
+					api: {
+						host: '127.0.0.1'
+					},
 					browser: {
 						enabled: true,
 						headless: true,
-						api: {
-							host: '127.0.0.1'
-						},
 						provider: playwright(),
 						instances: [{ browser: 'chromium' }]
 					}

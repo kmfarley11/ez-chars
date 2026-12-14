@@ -133,8 +133,10 @@
 					class="touch-target inline-flex items-center underline"
 					href={browserHref}
 					target="_blank"
-					rel="external noopener noreferrer">Open page {pageNumber} in browser</a
+					rel="external noopener noreferrer"
 				>
+					Open page {pageNumber} in browser
+				</a>
 			</div>
 		</div>
 	{/if}

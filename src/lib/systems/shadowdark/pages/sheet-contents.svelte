@@ -114,8 +114,8 @@
 		aria-label="Shadowdark character sheet"
 	>
 		<SheetHeading systemLabel="Shadowdark" name={sheet.identity.name} />
-		<NavigableRegion landmark={region}
-			><div class="grid min-w-0 gap-2 md:grid-cols-2">
+		<NavigableRegion landmark={region}>
+			<div class="grid min-w-0 gap-2 md:grid-cols-2">
 				<NavigablePanel landmark={landmark('identity')}>
 					{#snippet headerActions()}{@render reference('Characters')}{/snippet}
 					<GridContentCard
@@ -267,8 +267,8 @@
 						bind:addTriggerEl={noteTrigger}
 					/>
 				</NavigablePanel>
-			</div></NavigableRegion
-		>
+			</div>
+		</NavigableRegion>
 	</main>
 </div>
 

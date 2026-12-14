@@ -38,8 +38,10 @@
 							<BaseButton
 								size="sm"
 								ariaLabel={`Select ${row.name}`}
-								onclick={() => (selected = `Selected ${row.name}.`)}>Select</BaseButton
+								onclick={() => (selected = `Selected ${row.name}.`)}
 							>
+								Select
+							</BaseButton>
 						</TableCell>
 					</TableRow>
 				{/each}

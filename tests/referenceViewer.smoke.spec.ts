@@ -92,18 +92,14 @@ test('scrolls progressively through the full PDF while mounting only nearby page
 		element.scrollTop = element.scrollHeight;
 	});
 	await expect(reference.getByLabel('PDF page 403, current page')).toBeVisible();
-	await expect(reference.getByRole('button', { name: 'Page tools', exact: true })).toHaveText(
-		'403 / 403'
-	);
+	await expect(reference.getByRole('button', { name: /^Page tools,/ })).toHaveText('403 / 403');
 	expect(await reference.getByLabel(/^PDF page \d/).count()).toBeLessThanOrEqual(3);
 
 	await documentRegion.evaluate((element) => {
 		element.scrollTop = 0;
 	});
 	await expect(reference.getByLabel('PDF page 1, current page')).toBeVisible();
-	await expect(reference.getByRole('button', { name: 'Page tools', exact: true })).toHaveText(
-		'1 / 403'
-	);
+	await expect(reference.getByRole('button', { name: /^Page tools,/ })).toHaveText('1 / 403');
 });
 
 test('keeps general Rules reachable while scrolled and exposes bounded resource discovery', async ({
@@ -403,14 +399,16 @@ test('uses a full-screen surface on phone and keeps primary controls touch-sized
 		'Close rules reference',
 		'Find',
 		'Outline',
-		'Page tools',
+		/^Page tools,/,
 		'More reference actions'
 	]) {
-		const bounds = (await reference.getByRole('button', { name, exact: true }).boundingBox())!;
+		const bounds = (await reference
+			.getByRole('button', typeof name === 'string' ? { name, exact: true } : { name })
+			.boundingBox())!;
 		expect(bounds.width).toBeGreaterThanOrEqual(44);
 		expect(bounds.height).toBeGreaterThanOrEqual(44);
 	}
-	await reference.getByRole('button', { name: 'Page tools', exact: true }).click();
+	await reference.getByRole('button', { name: /^Page tools,/ }).click();
 	for (const name of ['Previous PDF page', 'Next PDF page', 'Back to document']) {
 		const bounds = (await reference.getByRole('button', { name, exact: true }).boundingBox())!;
 		expect(bounds.width).toBeGreaterThanOrEqual(44);

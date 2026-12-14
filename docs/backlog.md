@@ -562,6 +562,11 @@ This content is a work in progress to dump rough thoughts, brainstorms, and refa
   - _Explore_: Canonical feature content versus feature grants/references; explicit manual, ancestry, background, class, subclass, and external-provider provenance; duplicate grants; source deletion; and migration from existing top-level and nested records.
   - _Constraints_: Preserve stable identities and annotations, avoid duplicating editable content across canonical records and grants, retain offline ownership, and do not add provider-specific fields to generic core records prematurely.
   - _Refinement trigger_: Refine before background features become action sources or before an external compendium begins adding or enriching character-owned features.
+- Reconcile existing OpenSpec specifications with OpenSpec 2.x `--strict` validation warnings in an isolated spec-hygiene pass.
+  - _Why_: Upgrading `@fission-ai/openspec` to `2.4.1` keeps `openspec validate --all` passing (`22/22`), but `openspec validate --all --strict` now warns on 12 existing specs/changes (requirements exceeding 500 characters and the placeholder `## Purpose` in `openspec/specs/developer-workflow/spec.md`). Rewriting approved normative specs during a dependency upgrade would add unnecessary churn and risk drifting requirement meaning.
+  - _Current direction_: Keep non-strict `openspec validate --all` as the baseline for existing specs until a dedicated, isolated spec-hygiene pass splits overly long requirement statements into focused requirements/scenarios and fills in `developer-workflow`'s Purpose without changing behavior. Keep future new specs concise enough to satisfy `--strict`.
+  - _Constraints_: Perform in isolation from feature work or dependency upgrades; preserve all approved behavioral intent and scenarios without weakening normative coverage.
+  - _Refinement trigger_: Revisit when a clean `--strict` gate becomes valuable for automated spec checks or when touching the affected capabilities during a dedicated documentation/spec-hygiene pass.
 
 ### Consolidate inline SVGs into a unified Icon atom
 

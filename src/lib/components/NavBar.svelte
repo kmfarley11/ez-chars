@@ -50,8 +50,9 @@
 			<a
 				href={homeHref}
 				class="touch-target flex items-center justify-center truncate text-2xl font-bold leading-none tracking-tight md:text-3xl"
-				>ez-chars</a
 			>
+				ez-chars
+			</a>
 		</div>
 		<div class="hidden sm:block" id="navbar-default">
 			<ul class="flex flex-row items-center font-medium">

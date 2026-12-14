@@ -204,7 +204,7 @@
 			try {
 				opened = await loadDocument(request.sourceUrl);
 				if (cancelled) {
-					await opened.document.destroy();
+					await opened.loadingTask.destroy();
 					return;
 				}
 				loaded = opened;
@@ -389,8 +389,10 @@
 					onclick={() => goToPage(result.page)}
 				>
 					Page {result.page} ({result.occurrences}): {#each result.previewParts as part, index (index)}{#if part.match}<mark
-								class="rounded-sm bg-yellow-200 text-slate-950">{part.text}</mark
-							>{:else}{part.text}{/if}{/each}
+								class="rounded-sm bg-yellow-200 text-slate-950"
+							>
+								{part.text}
+							</mark>{:else}{part.text}{/if}{/each}
 				</button>
 			</li>
 		{/each}
@@ -426,8 +428,10 @@
 			class="theme-link touch-target inline-flex items-center underline"
 			href={currentBrowserHref}
 			target="_blank"
-			rel="external noopener noreferrer">Open in browser instead</a
+			rel="external noopener noreferrer"
 		>
+			Open in browser instead
+		</a>
 	{/if}
 	{#if findResults.length > 0}
 		<details bind:open={resultsExpanded}>

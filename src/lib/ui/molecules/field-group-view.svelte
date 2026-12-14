@@ -212,12 +212,15 @@
 									<span class="block min-w-0">
 										<span
 											class="theme-text-muted block text-xs font-semibold tracking-wide uppercase"
-											>{@render fieldHeading(field, false)}</span
 										>
+											{@render fieldHeading(field, false)}
+										</span>
 										<span
 											class="mt-1 block truncate font-semibold"
-											{@attach hoverHint(valueHint(field))}>{formatFieldValue(field)}</span
+											{@attach hoverHint(valueHint(field))}
 										>
+											{formatFieldValue(field)}
+										</span>
 									</span>
 								{:else if field.displayStatus || (labeledParts && field.displayLayout === 'indicators')}
 									<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -245,8 +248,9 @@
 												class="theme-text-muted text-xs"
 												title={part.field.displayExplanation ? undefined : part.field.fieldName}
 												{@attach hoverHint(part.field.displayExplanation)}
-												>{part.label ? `${part.label}: ${part.value}` : part.value}</span
 											>
+												{part.label ? `${part.label}: ${part.value}` : part.value}
+											</span>
 										{/each}
 										{#if smallEdit?.enabled}
 											{#each labeledParts ?? [] as part, index (`${fieldKey}-notes-${index}`)}{@render fieldNotes(
@@ -279,8 +283,9 @@
 													/>
 												{:else}<span
 														{@attach hoverHint(part.label ? valueHint(part.field) : undefined)}
-														>{part.value}</span
-													>{/if}
+													>
+														{part.value}
+													</span>{/if}
 												{#if part.label}
 													<span class="theme-text-muted text-xs italic">
 														{#if onTargetField && part.field.bindPath}
@@ -330,11 +335,11 @@
 {#snippet fieldNotes(field: GridContentField, fieldLabel: string)}
 	{#if hasDetailNoteEntry(field)}
 		{#if field.annotations?.length}
-			<span class="ml-1 inline-flex align-middle"
-				><Badge
+			<span class="ml-1 inline-flex align-middle">
+				<Badge
 					label={`${field.annotations.length} ${field.annotations.length === 1 ? 'note' : 'notes'}`}
-				/></span
-			>
+				/>
+			</span>
 		{/if}
 	{:else if field.annotationBindPath}
 		<span class="ml-1 inline-flex align-middle">
@@ -367,16 +372,16 @@
 				onclick={(event) => onTargetField?.(field, event.currentTarget as HTMLElement)}
 			/>
 		{:else}
-			<span class="inline-flex items-center gap-1"
-				><span class="font-medium">{field.fieldName}</span><IconButton
+			<span class="inline-flex items-center gap-1">
+				<span class="font-medium">{field.fieldName}</span><IconButton
 					variant="detail"
 					size="sm"
 					ariaLabel={`View ${field.fieldName}`}
 					onclick={(event) => onTargetField?.(field, event.currentTarget as HTMLElement)}
-				/></span
-			>
+				/>
+			</span>
 		{/if}
-	{:else}<span class="font-medium"
-			>{field.fieldName}{typeof field.value === 'boolean' || !colon ? '' : ':'}</span
-		>{/if}
+	{:else}<span class="font-medium">
+			{field.fieldName}{typeof field.value === 'boolean' || !colon ? '' : ':'}
+		</span>{/if}
 {/snippet}

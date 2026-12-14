@@ -11,7 +11,7 @@
 		iconVariant?: ButtonIconVariant;
 	}
 	let {
-		text = 'Menu',
+		text,
 		ariaLabel,
 		buttonIconOnly = false,
 		buttonSize = 'md',

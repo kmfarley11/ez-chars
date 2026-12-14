@@ -92,8 +92,10 @@
 			<button
 				type="button"
 				class="theme-link cursor-pointer font-semibold underline underline-offset-2"
-				onclick={() => (query = '')}>Clear</button
+				onclick={() => (query = '')}
 			>
+				Clear
+			</button>
 			or revise the search.
 		</p>
 	{:else}
@@ -138,15 +140,19 @@
 				<BaseButton
 					id={`${uid}-${disposition.locator.id}-open`}
 					size="sm"
-					onclick={(event) => openInternal(disposition, event)}>Open</BaseButton
+					onclick={(event) => openInternal(disposition, event)}
 				>
+					Open
+				</BaseButton>
 			{:else}
 				<a
 					class="theme-link touch-target inline-flex items-center underline"
 					href={disposition.browserHref}
 					target="_blank"
-					rel="external noopener noreferrer">Open in browser</a
+					rel="external noopener noreferrer"
 				>
+					Open in browser
+				</a>
 			{/if}
 		{:else if disposition.kind === 'external'}
 			<ExternalResourceLink {disposition} />
@@ -167,8 +173,10 @@
 					class="theme-link touch-target inline-flex items-center underline"
 					href={disposition.externalHref}
 					target="_blank"
-					rel="external noopener noreferrer">Open source (external)</a
+					rel="external noopener noreferrer"
 				>
+					Open source (external)
+				</a>
 			{/if}
 		{:else}
 			<p class="text-sm" role="status">

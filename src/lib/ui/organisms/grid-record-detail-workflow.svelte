@@ -182,9 +182,9 @@
 				defaultOrigin={annotationEditorConfig?.defaultOrigin}
 				onChange={updateAnnotations}
 			/>
-			{#if pendingRemoval}<BaseButton size="sm" onclick={undoAnnotationRemoval}
-					>Undo annotation removal</BaseButton
-				>{/if}
+			{#if pendingRemoval}<BaseButton size="sm" onclick={undoAnnotationRemoval}>
+					Undo annotation removal
+				</BaseButton>{/if}
 			{#if saveError}<p class="theme-error text-sm" role="alert">{saveError}</p>{/if}
 		</div>
 	{/snippet}
@@ -195,17 +195,23 @@
 					onclick={() => {
 						confirmingRemoval = false;
 						removeError = '';
-					}}>Keep record</BaseButton
+					}}
 				>
+					Keep record
+				</BaseButton>
 				<BaseButton
 					classes="border-red-700 text-red-700 dark:border-red-300 dark:text-red-300"
-					onclick={() => void remove()}>Confirm remove</BaseButton
+					onclick={() => void remove()}
 				>
+					Confirm remove
+				</BaseButton>
 			{:else}
 				<BaseButton
 					classes="border-red-700 text-red-700 dark:border-red-300 dark:text-red-300"
-					onclick={() => (confirmingRemoval = true)}>{removeLabel}</BaseButton
+					onclick={() => (confirmingRemoval = true)}
 				>
+					{removeLabel}
+				</BaseButton>
 			{/if}
 		{/if}
 	{/snippet}

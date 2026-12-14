@@ -142,13 +142,13 @@
 
 {#snippet actions(focused = false)}
 	{#if focused}
-		<BaseButton size="sm" onclick={() => void addAction()} bind:buttonEl={addActionTriggerEl}
-			>Add action</BaseButton
-		>
+		<BaseButton size="sm" onclick={() => void addAction()} bind:buttonEl={addActionTriggerEl}>
+			Add action
+		</BaseButton>
 	{:else}
-		<BaseButton size="sm" onclick={() => void addAction()} bind:buttonEl={addActionTriggerEl}
-			>Add action</BaseButton
-		>
+		<BaseButton size="sm" onclick={() => void addAction()} bind:buttonEl={addActionTriggerEl}>
+			Add action
+		</BaseButton>
 	{/if}
 {/snippet}
 
@@ -172,8 +172,8 @@
 								? 'flex min-w-0 items-baseline gap-1 overflow-hidden text-sm'
 								: 'text-sm'}
 						>
-							<span class={compact ? 'min-w-0 truncate font-semibold' : 'font-semibold'}
-								>{#if labelEntry}
+							<span class={compact ? 'min-w-0 truncate font-semibold' : 'font-semibold'}>
+								{#if labelEntry}
 									<DetailLabelButton
 										id={`runtime-action-${action.id}-detail`}
 										label={action.name}
@@ -182,8 +182,8 @@
 										onclick={(event) =>
 											void openAction(action, event.currentTarget as HTMLButtonElement)}
 									/>
-								{:else}{action.name}{/if}</span
-							>
+								{:else}{action.name}{/if}
+							</span>
 						</p>
 						<div class="mt-1 flex flex-wrap items-center gap-1.5">
 							<Badge label={action.timingLabel} />

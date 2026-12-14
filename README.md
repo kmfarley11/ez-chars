@@ -75,7 +75,7 @@ When executing complex architectural changes or creating new OpenSpec proposals,
 
 ## Development
 
-Use Node **22.17 or newer** (a supported LTS release is recommended). Node 20 cannot run the current SvelteKit 3 toolchain. You will also need Git LFS installed to fetch the PDF assets used by the repo.
+Use Node **22.20 or newer** (a supported LTS release is recommended). Node 20 cannot run the current SvelteKit 3 toolchain. You will also need Git LFS installed to fetch the PDF assets used by the repo.
 
 For nvm users, the repository's `.nvmrc` selects the Node 22 line. From the repository root, install its latest patch and select it before installing dependencies:
 

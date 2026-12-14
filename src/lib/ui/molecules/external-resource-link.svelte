@@ -15,8 +15,10 @@
 		aria-describedby={guidanceId}
 		href={disposition.kind === 'external' ? disposition.externalHref : disposition.generalHref}
 		target="_blank"
-		rel="external noopener noreferrer">Open at publisher (external)</a
+		rel="external noopener noreferrer"
 	>
+		Open at publisher (external)
+	</a>
 {/if}
 {#if disposition.locator.health === 'stale'}
 	<p role="status">Exact location needs review.</p>

@@ -15,9 +15,9 @@
 		<span>This is a short line.</span>
 	</IconPrefixedListItem>
 	<IconPrefixedListItem {icon} {title} {paragraphClasses} {iconAlign}>
-		<span
-			>This is a much longer line of text that will wrap onto multiple lines. Compare first-line
-			alignment for prose with centered alignment for compact rows containing taller controls.</span
-		>
+		<span>
+			This is a much longer line of text that will wrap onto multiple lines. Compare first-line
+			alignment for prose with centered alignment for compact rows containing taller controls.
+		</span>
 	</IconPrefixedListItem>
 </ul>

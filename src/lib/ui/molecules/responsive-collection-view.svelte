@@ -107,8 +107,10 @@
 				<button
 					type="button"
 					class="theme-link cursor-pointer font-semibold underline underline-offset-2"
-					onclick={clearSearch}>Clear</button
+					onclick={clearSearch}
 				>
+					Clear
+				</button>
 				or revise the search.
 			{/if}
 		</p>

@@ -158,8 +158,9 @@
 			<BaseButton
 				size="sm"
 				onclick={(event) => openManagePins(event.currentTarget as HTMLButtonElement)}
-				>Manage Pins</BaseButton
 			>
+				Manage Pins
+			</BaseButton>
 		{/if}
 	</div>
 {/snippet}

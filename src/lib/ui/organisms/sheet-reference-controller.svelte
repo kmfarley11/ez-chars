@@ -291,7 +291,7 @@
 						isLibraryOpen ? undefined : disposition?.resource.attributionReference
 					)}
 					target="_blank"
-					rel="noopener noreferrer"
+					rel="external noopener noreferrer"
 				>
 					Source notices<span class="sr-only"> (opens in a new tab)</span>
 				</a>

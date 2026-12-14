@@ -360,9 +360,9 @@
 				/>
 				<span class="text-sm font-semibold">{fieldLabel}</span>
 			</label>
-			{#if patchOperation === 'add'}<span id={`${controlId}-presence`} class="sr-only"
-					>Not recorded</span
-				>{/if}
+			{#if patchOperation === 'add'}<span id={`${controlId}-presence`} class="sr-only">
+					Not recorded
+				</span>{/if}
 			{#if shouldRenderAnnotationControl}
 				<FieldAnnotationControl
 					{annotations}
@@ -376,9 +376,9 @@
 			{/if}
 		{:else if draft}
 			<label class={['min-w-0', displayAlign === 'center' ? 'text-center' : 'text-left']}>
-				<span class="theme-text-muted block text-xs font-semibold tracking-wide uppercase"
-					>{fieldLabel}</span
-				>
+				<span class="theme-text-muted block text-xs font-semibold tracking-wide uppercase">
+					{fieldLabel}
+				</span>
 				{#if inputKind === 'text' && field.multiline}
 					<div class="mt-1">
 						<WrappingTextInput
@@ -429,9 +429,9 @@
 				]}
 				{@attach hoverHint(surfaceEdit ? `Edit ${actionLabel}` : undefined)}
 			>
-				<span class="theme-text-muted block text-xs font-semibold tracking-wide uppercase"
-					>{fieldLabel}</span
-				>
+				<span class="theme-text-muted block text-xs font-semibold tracking-wide uppercase">
+					{fieldLabel}
+				</span>
 				<!-- svelte-ignore a11y_no_noninteractive_tabindex (bounded multiline text needs a named keyboard-scrollable region, as in BoundedCollectionRegion) -->
 				<span
 					class={[
@@ -445,8 +445,9 @@
 					role={inputKind === 'text' && field.multiline ? 'region' : undefined}
 					aria-label={inputKind === 'text' && field.multiline ? actionLabel + ' text' : undefined}
 					tabindex={inputKind === 'text' && field.multiline ? 0 : undefined}
-					>{displayValue}{field.multiline ? '\u200b' : ''}</span
 				>
+					{displayValue}{field.multiline ? '\u200b' : ''}
+				</span>
 				{#if field.label}
 					<span class="theme-text-muted text-xs italic">({field.label})</span>
 				{/if}
@@ -492,8 +493,8 @@
 					displayAlign === 'center' && 'justify-center'
 				]}
 			>
-				<span class="theme-text-muted text-xs font-semibold tracking-wide uppercase"
-					>{#if labelEntry}
+				<span class="theme-text-muted text-xs font-semibold tracking-wide uppercase">
+					{#if labelEntry}
 						<DetailLabelButton
 							label={fieldLabel}
 							presentation={smallEdit?.entryStyle === 'button' ? 'button' : 'label'}
@@ -503,8 +504,8 @@
 								else openSmallDetail(false, invoker, true);
 							}}
 						/>
-					{:else}{fieldLabel}{/if}</span
-				>
+					{:else}{fieldLabel}{/if}
+				</span>
 			</div>
 			<div
 				class={[
@@ -515,8 +516,9 @@
 				<span
 					class="min-w-0 truncate font-semibold"
 					{@attach hoverHint(detailValueHint(labelEntry ? fieldLabel : undefined))}
-					>{displayValue}</span
 				>
+					{displayValue}
+				</span>
 				{#if annotations.length > 0}<Badge label={noteCountLabel} />{/if}
 			</div>
 		</div>
@@ -568,8 +570,7 @@
 						<textarea
 							class="theme-input touch-target w-full rounded-md border p-2 text-base md:text-sm"
 							rows="5"
-							bind:value={focusedDraftValue}
-						></textarea>
+							bind:value={focusedDraftValue}></textarea>
 					{:else}
 						<input
 							class="theme-input touch-target w-full rounded-md border p-2 text-base md:text-sm"
@@ -589,8 +590,10 @@
 					<button
 						type="button"
 						class="theme-btn-light touch-target btn rounded-md border px-2 py-1 text-sm"
-						onclick={undoFocusedAnnotationRemoval}>Undo annotation removal</button
+						onclick={undoFocusedAnnotationRemoval}
 					>
+						Undo annotation removal
+					</button>
 				{/if}
 				{#if focusedError}<p class="theme-error text-sm" role="alert">{focusedError}</p>{/if}
 			</div>

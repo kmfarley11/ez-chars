@@ -2,7 +2,7 @@
 
 Use these commands to verify changes before handing work back.
 
-Use Node 22.17 or newer for the SvelteKit 3/Vite 8 toolchain. After switching Node, use `npm ci` and restart any existing dev/Storybook servers before testing. Playwright and its test runner are version-aligned; install their browser binaries with `npx playwright install` when a test reports a missing executable.
+Use Node 22.20 or newer for the SvelteKit 3/Vite 8 and OpenSpec 2 toolchain. After switching Node, use `npm ci` and restart any existing dev/Storybook servers before testing. Playwright and its test runner are version-aligned; install their browser binaries with `npx playwright install` when a test reports a missing executable.
 
 ## Node Runtime Mismatch
 
@@ -15,7 +15,7 @@ node --version
 command -v node
 nvm install # reads .nvmrc; installs the latest Node 22 patch
 nvm use
-node --version # must satisfy >=22.17
+node --version # must satisfy >=22.20
 npm ci
 npm run build # prerender and static output must complete; does not publish
 ```

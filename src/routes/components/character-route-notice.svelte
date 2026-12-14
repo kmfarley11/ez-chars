@@ -29,16 +29,18 @@
 			{/if}
 		</p>
 		<div class="flex flex-wrap gap-2">
-			<a class="theme-btn-light touch-target btn rounded-md border px-3 py-1" href={resolve('/')}
-				>Back to Characters</a
-			>
+			<a class="theme-btn-light touch-target btn rounded-md border px-3 py-1" href={resolve('/')}>
+				Back to Characters
+			</a>
 			{#if character}
 				<a
 					class="theme-btn-light touch-target btn rounded-md border px-3 py-1"
 					href={resolve(
 						`${characterSheetPath(character)}?id=${encodeURIComponent(character.meta.id)}`
-					)}>Open matching sheet</a
+					)}
 				>
+					Open matching sheet
+				</a>
 			{/if}
 		</div>
 	</div>

@@ -664,9 +664,7 @@ for (const example of [
 		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 		await expect(entry).toBeFocused();
 		await expect(badges).toHaveCount(initialCount + 1);
-		await expect(
-			page.getByRole('button', { name: 'View notes for Background', exact: true })
-		).toHaveCount(0);
+		await expect(page.getByRole('button', { name: /^View notes.*for Background$/ })).toHaveCount(0);
 		await page.reload();
 		await expect(entry).toBeVisible();
 		await expect(badges).toHaveCount(initialCount + 1);
@@ -688,9 +686,7 @@ test('2024 sheet keeps read-first notes with their field without obsolete proof 
 		const species = page.getByRole('button', { name: 'View Species details', exact: true });
 		await expect(species).toBeVisible();
 		// Compact read-first groups keep label, value, then count without a second note entry.
-		await expect(
-			page.getByRole('button', { name: 'View notes for Species', exact: true })
-		).toHaveCount(0);
+		await expect(page.getByRole('button', { name: /^View notes.*for Species$/ })).toHaveCount(0);
 		const origin = page.getByRole('region').filter({ has: species });
 		await expect(origin.getByText('1 note', { exact: true })).toBeVisible();
 		await expect(origin).toContainText(/Species\s*:\s*Human\s*1 note/);

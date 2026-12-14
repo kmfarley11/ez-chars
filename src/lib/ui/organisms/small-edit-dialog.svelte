@@ -471,8 +471,9 @@
 				{/if}
 				{#if field.hint}<p class="theme-text-muted text-sm">{field.hint}</p>{/if}
 				{#if field.explanation}<details class="text-sm">
-						<summary class="touch-target cursor-pointer">About {field.label}</summary
-						>{field.explanation}
+						<summary class="touch-target cursor-pointer">
+							About {field.label}
+						</summary>{field.explanation}
 					</details>{/if}
 				{#if field.notes}
 					{@const notes = field.notes.read()}
@@ -500,8 +501,10 @@
 							class={buttonClass}
 							onclick={(event) => {
 								start(field, event.currentTarget, undefined, true);
-							}}>Add note<span class="sr-only"> for {field.label}</span></button
+							}}
 						>
+							Add note<span class="sr-only"> for {field.label}</span>
+						</button>
 					</div>
 					<div id={notesId} hidden={!expanded}>
 						{#if expanded}
@@ -549,9 +552,9 @@
 			</section>
 		{/each}
 		{#each model.actions ?? [] as action (action.key)}
-			<button class={buttonClass} onclick={(event) => startOperation(action, event.currentTarget)}
-				>{action.label}</button
-			>
+			<button class={buttonClass} onclick={(event) => startOperation(action, event.currentTarget)}>
+				{action.label}
+			</button>
 		{/each}
 		{#if operation}
 			<div
@@ -590,9 +593,10 @@
 					onclick={() => {
 						if (save()) pending = undefined;
 					}}
-					>{operation.action.confirmLabel ??
-						(operation.action.confirmation ? 'Confirm removal' : operation.action.label)}</button
 				>
+					{operation.action.confirmLabel ??
+						(operation.action.confirmation ? 'Confirm removal' : operation.action.label)}
+				</button>
 				<button class={buttonClass} onclick={cancel}>Cancel</button>
 			</div>
 		{/if}
@@ -622,9 +626,9 @@
 			>
 				<p class="w-full text-sm">Save this edit before continuing?</p>
 				<button class={buttonClass} onclick={() => continuePending(true)}>Save and continue</button>
-				<button class={buttonClass} onclick={() => continuePending(false)}
-					>Discard and continue</button
-				>
+				<button class={buttonClass} onclick={() => continuePending(false)}>
+					Discard and continue
+				</button>
 				<button
 					class={buttonClass}
 					onclick={() => {
@@ -632,8 +636,10 @@
 						void tick().then(() =>
 							root?.querySelector<HTMLElement>('[data-small-editor]')?.focus()
 						);
-					}}>Keep editing</button
+					}}
 				>
+					Keep editing
+				</button>
 			</div>
 		{:else if removeInFooter && request.onRemove && !reference && !trail.length}
 			{@render recordRemoval()}
@@ -660,8 +666,10 @@
 				onclick={() => {
 					if (request.onRemove?.() !== false) close();
 					else recordError = 'Unable to remove this record.';
-				}}>{removeInFooter ? 'Confirm' : 'Confirm removal'}</button
+				}}
 			>
+				{removeInFooter ? 'Confirm' : 'Confirm removal'}
+			</button>
 			{#if recordError}<p role="alert">{recordError}</p>{/if}
 		</div>
 	{:else}
@@ -669,8 +677,9 @@
 			id={editId + '-remove-record'}
 			class={buttonClass}
 			onclick={() => navigate(() => void showRemoval(true))}
-			>{request.removeLabel ?? (removeInFooter ? 'Remove' : 'Remove record')}</button
 		>
+			{request.removeLabel ?? (removeInFooter ? 'Remove' : 'Remove record')}
+		</button>
 	{/if}
 {/snippet}
 
@@ -692,9 +701,9 @@
 		>
 			{#if editor.draft.value.remove}
 				<p>Note will be removed.</p>
-				<button class={buttonClass} onclick={() => change({ remove: false, clear: false })}
-					>Undo</button
-				>
+				<button class={buttonClass} onclick={() => change({ remove: false, clear: false })}>
+					Undo
+				</button>
 			{:else if editor.kind === 'note' && editor.draft.value.note}
 				<p class="theme-text-muted text-xs font-semibold">
 					{editor.beforeNote ? 'Edit note' : 'New note'} · {editor.field.label}
@@ -746,8 +755,10 @@
 				/>
 				{#if editor.kind === 'note' && editor.beforeNote && !editor.draft.value.remove}<button
 						class={buttonClass}
-						onclick={() => change({ remove: true })}>Remove note</button
-					>{/if}
+						onclick={() => change({ remove: true })}
+					>
+						Remove note
+					</button>{/if}
 			</div>
 		</div>
 	{/if}

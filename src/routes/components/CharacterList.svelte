@@ -147,8 +147,10 @@
 							<BaseButton
 								size="sm"
 								ariaLabel={`Open ${summary.name}`}
-								onclick={() => onSelect(summary.raw)}>Open</BaseButton
+								onclick={() => onSelect(summary.raw)}
 							>
+								Open
+							</BaseButton>
 							{#if showDelete}
 								{#if secondaryActionPlacement === 'menu'}
 									<MenuButton

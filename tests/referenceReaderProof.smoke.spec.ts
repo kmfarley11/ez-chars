@@ -48,7 +48,7 @@ test('compact reader keeps Find direct, preserves reading/search context, and is
 	await expect(reader.getByLabel('Selectable text for page 1')).toContainText('System Reference');
 	const documentBounds = (await document.boundingBox())!;
 	const toolsPane = reader.getByRole('complementary', { name: 'PDF navigation details' });
-	await reader.getByRole('button', { name: 'Page tools', exact: true }).click();
+	await reader.getByRole('button', { name: /^Page tools,/ }).click();
 	expect((await toolsPane.boundingBox())!.height).toBeLessThan(documentBounds.height * 0.7);
 	await reader.getByRole('button', { name: 'Back to document', exact: true }).click();
 	await expect(reader.getByRole('searchbox')).not.toBeVisible();
@@ -163,7 +163,7 @@ test('desktop reader preserves the scrolled sheet outline and allows independent
 	await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(beforeWheel + 100);
 	await expect(reader).toBeVisible();
 	await expect.poll(() => document.evaluate((el) => el.scrollTop)).toBe(documentTop);
-	await reader.getByRole('button', { name: 'Page tools', exact: true }).click();
+	await reader.getByRole('button', { name: /^Page tools,/ }).click();
 	const beforeJump = await page.evaluate(() => window.scrollY);
 	await reader.getByRole('spinbutton', { name: 'Page', exact: true }).fill('62');
 	await reader.getByRole('button', { name: 'Go', exact: true }).click();
@@ -370,10 +370,12 @@ test('wide reader keeps page controls above the document and preserves collapsed
 	expect(toolbarBounds.y + toolbarBounds.height).toBeLessThanOrEqual(documentBounds.y);
 	await toolbar.getByRole('button', { name: 'Next PDF page', exact: true }).click();
 	await expect(reader.getByLabel('PDF page 2, current page')).toBeVisible();
-	await reader.getByRole('button', { name: 'Page tools', exact: true }).click();
+	await reader.getByRole('button', { name: /^Page tools,/ }).click();
 	await expect(toolbar.getByRole('spinbutton', { name: 'Page', exact: true })).toBeFocused();
-	await reader.getByRole('button', { name: 'Collapse document navigation', exact: true }).click();
-	await reader.getByRole('button', { name: 'Page tools', exact: true }).click();
+	await reader
+		.getByRole('button', { name: 'Collapse document navigation: Outline & find', exact: true })
+		.click();
+	await reader.getByRole('button', { name: /^Page tools,/ }).click();
 	await expect(toolbar.getByRole('spinbutton', { name: 'Page', exact: true })).toBeFocused();
 	await expect(
 		reader.getByRole('button', { name: 'Expand document navigation', exact: true })
@@ -413,7 +415,7 @@ test('wide reader keeps page controls above the document and preserves collapsed
 	await expect(results.locator('mark').first()).toHaveText(/shield/i);
 	await page.setViewportSize({ width: 390, height: 844 });
 	await expect(results.locator('mark').first()).toHaveText(/shield/i);
-	await reader.getByRole('button', { name: 'Page tools', exact: true }).click();
+	await reader.getByRole('button', { name: /^Page tools,/ }).click();
 	await expect(reader.getByRole('spinbutton', { name: 'Page', exact: true })).toBeFocused();
 });
 
@@ -456,7 +458,7 @@ test('reader responds to available width without losing its page or hiding focus
 	await expect(reader.getByLabel('PDF page 62, current page')).toBeVisible();
 	await page.setViewportSize({ width: 390, height: 844 });
 	await expect(reader.getByLabel('PDF page 62, current page')).toBeVisible();
-	await reader.getByRole('button', { name: 'Page tools', exact: true }).click();
+	await reader.getByRole('button', { name: /^Page tools,/ }).click();
 	await reader.getByRole('spinbutton', { name: 'Page', exact: true }).fill('100');
 	await reader.getByRole('button', { name: 'Go', exact: true }).click();
 	await expect(reader.getByLabel('PDF page 100, current page')).toBeVisible();

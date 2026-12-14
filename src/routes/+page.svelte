@@ -203,8 +203,10 @@
 					class="theme-link underline"
 					href={OFFICIAL_2014_CHAR_SHEET_HREF}
 					target="_blank"
-					rel="external noreferrer">here</a
-				>.
+					rel="external noreferrer"
+				>
+					here
+				</a>.
 			</p>
 			<p class="theme-text-muted text-base">
 				Want the official 2014 5e SRD PDF?&nbsp;
@@ -212,8 +214,10 @@
 					class="theme-link underline"
 					href={resolveAssetUrl(FULL_2014_SRD_PATH)}
 					target="_blank"
-					rel="noreferrer">View SRD 5.1</a
-				>.
+					rel="external noreferrer"
+				>
+					View SRD 5.1
+				</a>.
 			</p>
 		</div>
 		<div class="flex flex-wrap items-start justify-between gap-2">
@@ -225,9 +229,9 @@
 				>
 					<MenuButton text="Create Character" iconVariant="chevron" align="left">
 						{#each characterCreationChoices as choice (choice.id)}
-							<MenuItemButton onclick={() => handleCreateNewCharacter(choice.id)}
-								>{choice.label}</MenuItemButton
-							>
+							<MenuItemButton onclick={() => handleCreateNewCharacter(choice.id)}>
+								{choice.label}
+							</MenuItemButton>
 						{/each}
 					</MenuButton>
 				</fieldset>
@@ -251,12 +255,14 @@
 					<BaseButton
 						bind:buttonEl={importButtonEl}
 						onclick={handleChooseImportFile}
-						disabled={$charsStorageIssue !== null}>Import Characters</BaseButton
+						disabled={$charsStorageIssue !== null}
 					>
+						Import Characters
+					</BaseButton>
 				</div>
-				<BaseButton bind:buttonEl={exportButtonEl} onclick={() => (exportDialogOpen = true)}
-					>Export Characters</BaseButton
-				>
+				<BaseButton bind:buttonEl={exportButtonEl} onclick={() => (exportDialogOpen = true)}>
+					Export Characters
+				</BaseButton>
 			</div>
 		</div>
 	</div>
@@ -275,8 +281,10 @@
 					resetMessage = '';
 					resetError = '';
 					resetOpen = true;
-				}}>Reset example characters</BaseButton
+				}}
 			>
+				Reset example characters
+			</BaseButton>
 			<p role="status" class="text-sm">{resetMessage}</p>
 		</div>
 	{/if}
@@ -288,8 +296,9 @@
 		replaces edits to these examples. Your other characters are kept.
 	</p>
 	{#if resetError}<p role="alert">{resetError}</p>{/if}
-	{#snippet actions()}<BaseButton onclick={confirmExampleReset}>Reset examples</BaseButton
-		>{/snippet}
+	{#snippet actions()}<BaseButton onclick={confirmExampleReset}>
+			Reset examples
+		</BaseButton>{/snippet}
 </DialogShell>
 
 <CharacterImportDialog

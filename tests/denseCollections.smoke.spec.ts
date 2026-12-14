@@ -75,10 +75,13 @@ test('Other Gear supports bounded search, focused editing, notes, and priority',
 	const dimensions = await scrollRegion.evaluate((element) => ({
 		clientHeight: element.clientHeight,
 		scrollHeight: element.scrollHeight,
+		supportsOverscrollBehaviorY: CSS.supports('overscroll-behavior-y', 'auto'),
 		overscrollBehaviorY: getComputedStyle(element).overscrollBehaviorY
 	}));
 	expect(dimensions.scrollHeight).toBeGreaterThan(dimensions.clientHeight);
-	expect(dimensions.overscrollBehaviorY).toBe('auto');
+	if (dimensions.supportsOverscrollBehaviorY) {
+		expect(dimensions.overscrollBehaviorY).toBe('auto');
+	}
 	await expect(region.locator('[data-scroll-affordance="more-below"]')).toBeVisible();
 
 	await search.fill('rope');

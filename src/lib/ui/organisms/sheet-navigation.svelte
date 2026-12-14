@@ -102,6 +102,8 @@
 	<div class="flex flex-col gap-2">
 		{#if homeHref}
 			<div class="border-b pb-1">
+				<!-- The caller supplies a resolved home URL. -->
+				<!-- eslint-disable svelte/no-navigation-without-resolve -->
 				<a
 					href={homeHref}
 					class="theme-link touch-target flex min-h-9 items-center gap-2 rounded-md px-2 text-sm font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
@@ -109,6 +111,7 @@
 					<HomeIcon />
 					Home
 				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</div>
 		{/if}
 		{#each regions as region (region.fragmentId)}

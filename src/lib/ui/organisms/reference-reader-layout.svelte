@@ -102,20 +102,25 @@
 		<BaseButton
 			size="sm"
 			ariaExpanded={toolsVisible && (!compact || tool === 'find')}
-			onclick={(event) => void openTool('find', event)}>Find</BaseButton
+			onclick={(event) => void openTool('find', event)}
 		>
+			Find
+		</BaseButton>
 		<BaseButton
 			size="sm"
 			ariaExpanded={toolsVisible && (!compact || tool === 'outline')}
-			onclick={(event) => void openTool('outline', event)}>Outline</BaseButton
+			onclick={(event) => void openTool('outline', event)}
 		>
+			Outline
+		</BaseButton>
 		<BaseButton
 			size="sm"
-			ariaLabel="Page tools"
+			ariaLabel={`Page tools, ${currentPage} / ${totalPages || '…'}`}
 			ariaExpanded={compact ? toolsVisible && tool === 'page' : undefined}
 			onclick={(event) => void openTool('page', event)}
-			>{currentPage} / {totalPages || '…'}</BaseButton
 		>
+			{currentPage} / {totalPages || '…'}
+		</BaseButton>
 		<div class="ml-auto shrink-0">
 			<MenuButton
 				iconVariant="ellipsis"
@@ -125,12 +130,12 @@
 				ariaLabel="More reference actions"
 				title="More reference actions"
 			>
-				{#if onBrowseResources}<MenuItemButton onclick={onBrowseResources}
-						>Browse resources</MenuItemButton
-					>{/if}
-				<MenuItemButton href={browserHref} target="_blank" rel="external noopener noreferrer"
-					>Open in browser</MenuItemButton
-				>
+				{#if onBrowseResources}<MenuItemButton onclick={onBrowseResources}>
+						Browse resources
+					</MenuItemButton>{/if}
+				<MenuItemButton href={browserHref} target="_blank" rel="external noopener noreferrer">
+					Open in browser
+				</MenuItemButton>
 			</MenuButton>
 		</div>
 	</div>
@@ -146,17 +151,22 @@
 		>
 			<div class="shrink-0 p-1">
 				{#if compact}
-					<BaseButton size="sm" onclick={() => void returnToDocument()}>Back to document</BaseButton
-					>
+					<BaseButton size="sm" onclick={() => void returnToDocument()}>
+						Back to document
+					</BaseButton>
 				{:else}
 					<BaseButton
 						size="sm"
 						classes={collapsed ? 'w-full px-1' : 'w-full'}
-						ariaLabel={collapsed ? 'Expand document navigation' : 'Collapse document navigation'}
+						ariaLabel={collapsed
+							? 'Expand document navigation'
+							: 'Collapse document navigation: Outline & find'}
 						onclick={() => (collapsed = !collapsed)}
-						><IconMap classes="h-5 w-5 shrink-0" />{#if !collapsed}<span>‹ Outline &amp; find</span
-							>{/if}</BaseButton
 					>
+						<IconMap classes="h-5 w-5 shrink-0" />{#if !collapsed}<span>
+								‹ Outline &amp; find
+							</span>{/if}
+					</BaseButton>
 				{/if}
 			</div>
 			<div class="relative flex min-h-0 flex-1 flex-col" hidden={!toolsVisible}>

@@ -8,6 +8,6 @@
 	}: HTMLTdAttributes & { children: Snippet } = $props();
 </script>
 
-<td {...attributes} class="rounded-sm border p-2 text-left align-top wrap-break-word {classes}"
-	>{@render children()}</td
->
+<td {...attributes} class="rounded-sm border p-2 text-left align-top wrap-break-word {classes}">
+	{@render children()}
+</td>

@@ -36,8 +36,9 @@
 		<span
 			class:theme-text-muted={presentation === 'structured'}
 			class:text-xs={presentation === 'structured'}
-			>{presentation === 'structured' ? 'Enabled' : label}</span
 		>
+			{presentation === 'structured' ? 'Enabled' : label}
+		</span>
 	</label>
 {:else if wrapText && (kind === 'text' || kind === 'multiline')}
 	<WrappingTextInput
@@ -54,8 +55,7 @@
 			: ''}"
 		rows={presentation === 'structured' ? 5 : 4}
 		value={String(value)}
-		oninput={(event) => onChange(event.currentTarget.value)}
-	></textarea>
+		oninput={(event) => onChange(event.currentTarget.value)}></textarea>
 {:else if kind === 'select' || kind === 'boolean'}
 	<select
 		aria-label={label}
@@ -70,8 +70,10 @@
 	>
 		{#if (allowUnset || value === '') && !options.includes('')}<option
 				value=""
-				disabled={!allowUnset}>Not set</option
-			>{/if}
+				disabled={!allowUnset}
+			>
+				Not set
+			</option>{/if}
 		{#if kind === 'boolean'}
 			<option value="true">Yes</option><option value="false">No</option>
 		{:else}

@@ -106,9 +106,9 @@
 	</section>
 	<div class="m-3 flex flex-wrap items-center gap-3" aria-label="Sandbox controls">
 		<BaseButton onclick={reset}>Reset example</BaseButton>
-		<label class="touch-target flex cursor-pointer items-center gap-2"
-			><input type="checkbox" bind:checked={rejectSaves} />Reject character saves</label
-		>
+		<label class="touch-target flex cursor-pointer items-center gap-2">
+			<input type="checkbox" bind:checked={rejectSaves} />Reject character saves
+		</label>
 	</div>
 	{#key sandbox}
 		{#key generation}

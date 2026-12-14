@@ -241,9 +241,9 @@
 				</li>
 			</ul>
 		</section>
-		<label class="touch-target flex cursor-pointer items-center gap-2"
-			><input type="checkbox" bind:checked={rejectSaves} />Reject example saves</label
-		>
+		<label class="touch-target flex cursor-pointer items-center gap-2">
+			<input type="checkbox" bind:checked={rejectSaves} />Reject example saves
+		</label>
 		<SmallEditScope
 			enabled
 			canTarget={() => true}

@@ -3,8 +3,8 @@
 - **Status:** Approved dependency maintenance and narrowly scoped temporary security exception; owner approval recorded 2026-10-10.
 - **Author:** Codex
 - **Date:** 2026-10-10
-- **Last reviewed:** 2026-10-28
-- **Latest refinement:** Kit 3 maintenance is complete; the owner approved the separate bounded deepmerge exception on 2026-10-28. Full audit remains failing; reassessment is due by November 9 or before external playtest.
+- **Last reviewed:** 2026-12-13
+- **Latest refinement:** Major toolchain maintenance (SvelteKit 3.5.2, Vite 8.4.2, Vitest 5.1.2, Storybook 11.0.5, ESLint 10.17.0, pdfjs-dist 6.5.438, OpenSpec 2.4.1) resolved the prior `deepmerge`, `braces`, `cross-spawn`, `ws`, `minimatch`, and Kit advisories; added bounded `tar: 8.1.8` override for `skills@1.9.1` under `@fission-ai/openspec@2.4.1`, restoring a clean full `npm audit`.
 
 ## Context & Problem Statement
 
@@ -83,3 +83,12 @@ Inspected local exposure:
 **Recommendation:** accept a temporary exception for this advisory and current trusted build-configuration usage only, permitting completion of verification and archival with the audit failure explicitly recorded. Keep `npm audit` and `verify:all` unchanged and visibly failing; do not downgrade the framework, suppress low severity, patch node_modules or adopt an unreviewed fork just to obtain green output. Do not expose development servers publicly or introduce untrusted configuration inputs under this exception.
 
 BL-072 owns reassessment **by 2026-11-09 or before external playtest, whichever comes first**, and earlier on a patched release, upstream consumer removal, changed configuration inputs or a relevant observed failure. No automatic monitoring or renewal is implied. The owner selected the bounded exception rather than waiting for supported remediation; it does not declare the dependency safe or authorize broader exposure.
+
+### 2026-12-13 — Major toolchain upgrade and bounded `tar` override
+
+The owner approved an isolated full dependency upgrade (`@fission-ai/openspec@2.4.1`, `@playwright/test` / `playwright` `1.66.0`, Storybook `11.0.5`, Vitest `5.1.2`, ESLint `10.17.0`, `pdfjs-dist@6.5.438`, SvelteKit `3.5.2`, `adapter-static@4.0.1`, Vite `8.4.2`, Svelte `5.61.0`, `svelte-check@4.8.0`, `prettier-plugin-svelte@4.2.0`, `prettier-plugin-tailwindcss@0.8.1`, Zod `4.6.7`; `typescript` remains pinned at `6.0.3` until `@typescript-eslint/parser` and `svelte-check` accept TypeScript 7). Minimum Node rises to `>=22.20` to match `@fission-ai/openspec@2.4.1` and `skills@1.9.1`.
+
+- Upstream upgrades resolved the prior `braces`, `deepmerge`, `cross-spawn`, `ws`, `minimatch`, and SvelteKit advisories; the historical `braces` and `deepmerge` temporary exceptions are no longer active.
+- Retain the existing `brace-expansion: 5.0.12` and `postcss-selector-parser: 7.1.6` overrides: `@tailwindcss/typography@0.5.20` still pins `postcss-selector-parser@6.0.10`, and `@sveltejs/mcp@0.1.31` still reaches `minimatch@3.1.5` via nested `eslint@9`.
+- Add a bounded `tar: 8.1.8` override to resolve the three high-severity `tar <= 8.0.1` findings introduced by `@fission-ai/openspec@2.4.1 -> skills@1.9.1` (which declares `tar: ^7.5.22`). Source inspection of `skills@1.9.1` shows its only `tar` usage is `tar.ReadEntry` and `tar.x({ strict: true, filter, cwd, preservePaths: false, noChmod: true, file })` for remote archive installs, while OpenSpec only imports `getSupportedAgents`, `installSkills`, and `removeSkills` for local skill synchronization. Verified `tar@8.1.8` retains both `tar.x` and `tar.ReadEntry`, `openspec` CLI commands work cleanly, and full `npm audit` reports 0 vulnerabilities.
+- Reassessment trigger: remove the `tar` override when `skills` (via `@fission-ai/openspec`) adopts `tar@^8`, and reassess `brace-expansion` and `postcss-selector-parser` on future isolated dependency maintenance passes so overrides never become permanent ceilings.
