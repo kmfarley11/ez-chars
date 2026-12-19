@@ -36,9 +36,14 @@ test('resets example characters in an existing browser collection', async ({ pag
 	await reset.click();
 	await dialog.getByRole('button', { name: 'Cancel' }).click();
 	await expect(reset).toBeFocused();
+	await reset.press('Enter');
+	await expect(dialog).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(reset).toBeFocused();
 	await expect(page.getByRole('button', { name: 'Open Vale Flint' })).toHaveCount(0);
 	await reset.click();
 	await dialog.getByRole('button', { name: 'Reset examples', exact: true }).click();
+	await expect(reset).toBeFocused();
 	await expect(
 		page.getByRole('status').filter({ hasText: 'Example characters restored.' })
 	).toBeVisible();

@@ -23,12 +23,13 @@
 		"mcp:svelte": "svelte-mcp",
 		"format": "prettier --write . && prettier --write \"src/**/*.{js,ts}\" --plugin prettier-plugin-tailwindcss",
 		"lint": "prettier --check . && prettier --check \"src/**/*.{js,ts}\" --plugin prettier-plugin-tailwindcss && eslint .",
+		"lint:cached": "prettier --check . --cache --cache-strategy content --cache-location node_modules/.cache/prettier/base && prettier --check \"src/**/*.{js,ts}\" --plugin prettier-plugin-tailwindcss --cache --cache-strategy content --cache-location node_modules/.cache/prettier/tailwind && eslint . --cache --cache-strategy content --cache-location node_modules/.cache/eslint/results",
 		"deploy": "vite build && npx gh-pages -d build -t --nojekyll && echo \"View deployed site: https://kmfarley11.github.io/ez-chars/\" && echo \"Monitor deploy branch/status: https://github.com/kmfarley11/ez-chars/tree/gh-pages\"",
 		"storybook": "STORYBOOK=1 storybook dev -p 6006 --no-open --disable-telemetry",
 		"build-storybook": "STORYBOOK=1 storybook build --disable-telemetry",
 		"test:storybook": "STORYBOOK_TEST=1 vitest --project=storybook",
-		"verify:smoke": "npm run check && npm run lint && npm run test && npm run test:e2e && npm run test:storybook -- --run",
-		"verify:all": "env -u npm_config_allow_scripts npm audit && npm run check && npm run lint && npm run test && npm run test:coverage && npm run build && npm run build-storybook && npm run test:storybook -- --run && npm run test:e2e:all && npm run test:perf"
+		"verify:smoke": "npm run check && npm run lint:cached && npm run test && npm run test:e2e && npm run test:storybook -- --run",
+		"verify:all": "env -u npm_config_allow_scripts npm audit && npm run check && npm run lint && npm run test:coverage && npm run build && npm run build-storybook && npm run test:storybook -- --run && npm run test:e2e:all && npm run test:perf"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.1.1",

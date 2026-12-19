@@ -45,6 +45,7 @@
 	let pendingImportEnvelope = $state<CharacterExportEnvelope>();
 	let importAttemptToken = $state(0);
 
+	let resetButtonEl = $state<HTMLButtonElement>();
 	let resetOpen = $state(false);
 	let resetError = $state('');
 	let resetMessage = $state('');
@@ -275,6 +276,7 @@
 	{#if !$charsStorageIssue}
 		<div class="mt-4">
 			<BaseButton
+				bind:buttonEl={resetButtonEl}
 				size="sm"
 				ariaHaspopup="dialog"
 				onclick={() => {
@@ -290,7 +292,12 @@
 	{/if}
 </div>
 
-<DialogShell bind:open={resetOpen} title="Reset example characters?" closeText="Cancel">
+<DialogShell
+	bind:open={resetOpen}
+	title="Reset example characters?"
+	closeText="Cancel"
+	onClose={() => resetButtonEl?.focus()}
+>
 	<p>
 		This restores all D&D 2014, D&D 2024 and Shadowdark examples, including deleted ones. It
 		replaces edits to these examples. Your other characters are kept.

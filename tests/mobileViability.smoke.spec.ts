@@ -28,8 +28,7 @@ test.afterEach(({ page }) => {
 	expectNoBrowserErrors(page);
 });
 
-async function openSeededCharacter(page: Page) {
-	await page.goto('/');
+async function openSeededCharacterFromHome(page: Page) {
 	const openButton = page
 		.getByRole('button', { name: `Open ${e2eCharacter.systemData.identity.name}` })
 		.first();
@@ -140,7 +139,7 @@ test.describe('Document overflow', () => {
 		).toBe(false);
 
 		// Check 5e sheet route
-		await openSeededCharacter(page);
+		await openSeededCharacterFromHome(page);
 
 		const sheetOverflow = await page.evaluate(() => {
 			const doc = document.documentElement;
@@ -191,7 +190,8 @@ test.describe('Document overflow', () => {
 
 test.describe('Specialized source-menu lifecycle', () => {
 	test('resets trigger disclosure after a source command', async ({ page }) => {
-		await openSeededCharacter(page);
+		await page.goto('/');
+		await openSeededCharacterFromHome(page);
 
 		const sourceMenuTrigger = page.getByRole('button', {
 			name: 'Source actions for Longsword attack'
@@ -216,7 +216,8 @@ test.describe('Mobile typography and zoom', () => {
 			await page.setViewportSize({ width: 375, height: 667 });
 		}
 
-		await openSeededCharacter(page);
+		await page.goto('/');
+		await openSeededCharacterFromHome(page);
 
 		// Inspect the active sheet, without a redundant home reload that can abort hydration.
 		const viewportMeta = await page.locator('meta[name="viewport"]').getAttribute('content');

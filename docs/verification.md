@@ -44,6 +44,8 @@ npm run verify:smoke
 
 Runs the normal pre-handoff feedback loop: Svelte diagnostics, formatting and ESLint, unit tests, Chromium application smoke tests, and headless Chromium Storybook interaction/accessibility checks. It stops at the first failure.
 
+Smoke uses `npm run lint:cached`. Both Prettier passes and ESLint have separate content caches under `node_modules/.cache/`. The first run after `npm ci` populates them. Use `npm run lint` for a clean check, especially after changing formatter or linter plugins. A plugin upgrade alone can leave cached results stale. Reinstall with `npm ci` to start with fresh caches after dependency changes.
+
 This is a convenience command, not a replacement for the full or dependency-change gates below. It intentionally omits production and static-Storybook builds, coverage, `npm audit`, cross-browser tests, and performance checks.
 
 ## Comprehensive Automated Gate
@@ -54,7 +56,7 @@ npm run verify:all
 
 Runs every non-interactive automated check: dependency audit; diagnostics; formatting and linting; unit tests and coverage; production and static-Storybook builds; Storybook browser checks; Chromium, Firefox, and WebKit application smoke tests; and the Chromium performance baseline. Use it for a comprehensive local handoff or when explicitly requested, rather than as the routine iteration command.
 
-`verify:all` runs `test:e2e:all`, which already includes Chromium, so it does not also run the redundant Chromium-only `test:e2e` command.
+`verify:all` runs uncached lint and runs the entire unit project once with V8 coverage. The coverage settings limit which files appear in the report. They leave test selection unchanged. The all-browser run already includes Chromium.
 
 ## Main Gates
 
@@ -115,6 +117,12 @@ npm run test:e2e
 ```
 
 Runs the canonical Playwright smoke suite in Chromium. The config reuses a dev server already listening on `http://localhost:5173`; otherwise, Playwright starts the local Vite server for the run.
+
+To capture the six optional review screenshots for field editing, run the following command. The PNGs appear in `test-results/` and as Playwright attachments. Routine runs keep all assertions and retain traces on failure.
+
+```bash
+PLAYWRIGHT_PROOFS=1 npm run test:e2e -- tests/smallEdits.smoke.spec.ts
+```
 
 Keep the workspace quiet during application browser suites as well as catalog suites: file edits, formatting, coverage generation or builds can trigger development-server reloads during an interaction. If a trace shows an unexpected navigation/Vite reconnect, inspect it and rerun with no concurrent writes or heavy checks before diagnosing an application regression. `npm run test:e2e -- --workers=1` provides a serialized diagnostic run without changing assertions, retries or timeouts; it does not erase a failed earlier run from the evidence record.
 

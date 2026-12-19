@@ -1,5 +1,6 @@
 // Real-route evidence complements the isolated production-backed catalog examples.
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test, saturatedTest } from './fixtures/sheet-test';
 import { e2eCharacter } from './fixtures/characters';
 import {
 	representativeCharacter5e2024,
@@ -8,14 +9,16 @@ import {
 } from '../src/fixtures/characters-5e2024';
 import { installBrowserErrorGuard, expectNoBrowserErrors } from './browserTestGuards';
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, saturated }) => {
 	installBrowserErrorGuard(page);
 	await page.addInitScript(
 		(characters) => {
 			if (localStorage.getItem('ez-chars.characters.v1') === null)
 				localStorage.setItem('ez-chars.characters.v1', JSON.stringify({ version: 1, characters }));
 		},
-		[e2eCharacter, representativeCharacter5e2024, sparseCharacter5e2024, saturatedCharacter5e2024]
+		saturated
+			? [saturatedCharacter5e2024]
+			: [e2eCharacter, representativeCharacter5e2024, sparseCharacter5e2024]
 	);
 });
 test.afterEach(({ page }) => expectNoBrowserErrors(page));
@@ -429,34 +432,39 @@ test('2024 optional regions support focused authorship, spell sources and reload
 	await expect(dialog.getByRole('spinbutton', { name: 'Max', exact: true })).toHaveValue('2');
 });
 
-test('2024 saturated spells compose level, Prepared and text filters within phone bounds', async ({
-	page
-}) => {
-	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto('/ez-chars/charsheets/5e2024?id=char-5e-2024-saturated');
-	const spells = page.getByRole('region', { name: 'Spells', exact: true });
-	await spells
-		.getByRole('button', { name: 'Level 2', exact: true })
-		.filter({ visible: true })
-		.click();
-	await spells
-		.getByRole('button', { name: 'Prepared only', exact: true })
-		.filter({ visible: true })
-		.click();
-	await spells
-		.getByRole('searchbox', { name: 'Search Spells', exact: true })
-		.filter({ visible: true })
-		.fill('Practice spell 13');
-	await expect(
-		spells.getByRole('button', { name: /^Open Practice spell 13(?:,|$)/ }).filter({ visible: true })
-	).toBeVisible();
-	await expect(
-		spells.getByRole('button', { name: /^Open Practice spell 28(?:,|$)/ }).filter({ visible: true })
-	).toHaveCount(0);
-	expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-		true
-	);
-});
+saturatedTest(
+	'2024 saturated spells compose level, Prepared and text filters within phone bounds',
+	async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/ez-chars/charsheets/5e2024?id=char-5e-2024-saturated');
+		const spells = page.getByRole('region', { name: 'Spells', exact: true });
+		await spells
+			.getByRole('button', { name: 'Level 2', exact: true })
+			.filter({ visible: true })
+			.click();
+		await spells
+			.getByRole('button', { name: 'Prepared only', exact: true })
+			.filter({ visible: true })
+			.click();
+		await spells
+			.getByRole('searchbox', { name: 'Search Spells', exact: true })
+			.filter({ visible: true })
+			.fill('Practice spell 13');
+		await expect(
+			spells
+				.getByRole('button', { name: /^Open Practice spell 13(?:,|$)/ })
+				.filter({ visible: true })
+		).toBeVisible();
+		await expect(
+			spells
+				.getByRole('button', { name: /^Open Practice spell 28(?:,|$)/ })
+				.filter({ visible: true })
+		).toHaveCount(0);
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+		).toBe(true);
+	}
+);
 
 for (const example of [
 	{

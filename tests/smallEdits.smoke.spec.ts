@@ -1,56 +1,71 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, type TestInfo } from '@playwright/test';
+import { env } from 'node:process';
+import { test, saturatedTest } from './fixtures/sheet-test';
 import { e2eCharacter } from './fixtures/characters';
 import { expectNoBrowserErrors, installBrowserErrorGuard } from './browserTestGuards';
 import { saturatedStoredCharacters5e2014 } from '../src/fixtures/saturatedCharacter.5e2014';
 
-test.beforeEach(async ({ page }) => {
-	installBrowserErrorGuard(page);
-	await page.addInitScript(
-		(value) => {
-			if (!localStorage.getItem('ez-chars.characters.v1'))
-				localStorage.setItem('ez-chars.characters.v1', JSON.stringify(value));
-		},
+const proofSheet = {
+	version: 1,
+	characters: [
 		{
-			version: 1,
-			characters: [
-				{
-					...e2eCharacter,
+			...e2eCharacter,
 
-					systemData: {
-						...e2eCharacter.systemData,
-						identity: {
-							...e2eCharacter.systemData.identity,
-							alignment: 'Neutral',
-							appearance: 'Travel-worn'
-						},
-						spellcasting: {
-							ability: 'int',
-							spells: [
+			systemData: {
+				...e2eCharacter.systemData,
+				identity: {
+					...e2eCharacter.systemData.identity,
+					alignment: 'Neutral',
+					appearance: 'Travel-worn'
+				},
+				spellcasting: {
+					ability: 'int',
+					spells: [
+						{
+							spellId: 'proof-spell',
+							name: 'Proof Spell',
+							level: 1,
+							prepared: true,
+							notes: 'Remember this detail',
+							annotations: [
 								{
-									spellId: 'proof-spell',
-									name: 'Proof Spell',
-									level: 1,
-									prepared: true,
-									notes: 'Remember this detail',
-									annotations: [
-										{
-											id: 'proof-source',
-											origin: 'user',
-											kind: 'note',
-											text: 'Long reading context before this source. '.repeat(120),
-											ref: { kind: 'pdf', sourceId: 'dnd5e-2014.srd-5-1', locator: { page: 1 } }
-										}
-									]
+									id: 'proof-source',
+									origin: 'user',
+									kind: 'note',
+									text: 'Long reading context before this source. '.repeat(120),
+									ref: { kind: 'pdf', sourceId: 'dnd5e-2014.srd-5-1', locator: { page: 1 } }
 								}
 							]
 						}
-					}
+					]
 				}
-			]
+			}
 		}
-	);
-	await page.goto('/ez-chars/charsheets/5e?id=e2e-character');
-	// Finish app bootstrap before a test replaces the fixture and navigates again.
+	]
+};
+
+async function attachProof(
+	page: Page,
+	testInfo: TestInfo,
+	name: string,
+	file = name,
+	fullPage = false
+) {
+	if (env.PLAYWRIGHT_PROOFS !== '1') return;
+	await testInfo.attach(name, {
+		body: await page.screenshot({ path: testInfo.outputPath(`${file}.png`), fullPage }),
+		contentType: 'image/png'
+	});
+}
+
+test.beforeEach(async ({ page, saturated }) => {
+	installBrowserErrorGuard(page);
+	const stored = saturated ? saturatedStoredCharacters5e2014 : proofSheet;
+	await page.addInitScript((value) => {
+		if (!localStorage.getItem('ez-chars.characters.v1'))
+			localStorage.setItem('ez-chars.characters.v1', JSON.stringify(value));
+	}, stored);
+	await page.goto(`/ez-chars/charsheets/5e?id=${stored.characters[0].meta.id}`);
 	await expect(page.getByRole('button', { name: 'Edit Current HP', exact: true })).toBeVisible();
 });
 test.afterEach(({ page }) => expectNoBrowserErrors(page));
@@ -111,10 +126,7 @@ test('selective centered currency keeps its read and edit alignment without chan
 	await page.getByRole('button', { name: 'Edit GP', exact: true }).click();
 	await expect(goldInput).toHaveValue('23');
 	await page.getByRole('button', { name: 'Cancel editing GP', exact: true }).click();
-	await testInfo.attach('centered-currency', {
-		body: await page.screenshot({ path: testInfo.outputPath('centered-currency.png') }),
-		contentType: 'image/png'
-	});
+	await attachProof(page, testInfo, 'centered-currency');
 	await page.getByRole('button', { name: 'Edit Current HP', exact: true }).click();
 	await expect(page.getByRole('spinbutton', { name: 'Current HP', exact: true })).toHaveCSS(
 		'text-align',
@@ -123,10 +135,7 @@ test('selective centered currency keeps its read and edit alignment without chan
 	await page.getByRole('button', { name: 'Cancel editing Current HP', exact: true }).click();
 	const summary = page.getByRole('region', { name: 'Spellcasting summary', exact: true });
 	await summary.scrollIntoViewIfNeeded();
-	await testInfo.attach('centered-spellcasting', {
-		body: await page.screenshot({ path: testInfo.outputPath('centered-spellcasting.png') }),
-		contentType: 'image/png'
-	});
+	await attachProof(page, testInfo, 'centered-spellcasting');
 });
 
 test('name and class labels expose independent editing and coherent creation', async ({ page }) => {
@@ -279,10 +288,7 @@ test('read-first slots target Used and Max independently', async ({ page }, test
 	);
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 	await slots.scrollIntoViewIfNeeded();
-	await testInfo.attach('read-first-slots', {
-		body: await page.screenshot({ path: testInfo.outputPath('read-first-slots.png') }),
-		contentType: 'image/png'
-	});
+	await attachProof(page, testInfo, 'read-first-slots');
 });
 
 test('label buttons consistently reveal and identify their field without starting an edit', async ({
@@ -312,11 +318,7 @@ test('label buttons consistently reveal and identify their field without startin
 			region.getByRole('button', { name: `Edit ${field}`, exact: true })
 		).toBeInViewport();
 		await expect(dialog.getByRole('spinbutton')).toHaveCount(0);
-		if (label === 'CON Save')
-			await testInfo.attach('targeted-field', {
-				body: await page.screenshot({ path: testInfo.outputPath('targeted-field.png') }),
-				contentType: 'image/png'
-			});
+		if (label === 'CON Save') await attachProof(page, testInfo, 'targeted-field');
 		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 		await expect(trigger).toBeFocused();
 	}
@@ -426,51 +428,42 @@ test('target switching rejects invalid Save and continue, then commits only a va
 	await expect(dialog.getByRole('region', { name: 'Score', exact: true })).toContainText('14');
 });
 
-test('saturated collection keeps query and identity when a local rename stops matching', async ({
-	page
-}, testInfo) => {
-	await page.addInitScript(
-		(value) => localStorage.setItem('ez-chars.characters.v1', JSON.stringify(value)),
-		saturatedStoredCharacters5e2014
-	);
-	await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-saturated');
-	const spells = page.getByRole('region', { name: 'Spells collection', exact: true });
-	let collection = spells;
-	let query = collection.getByRole('searchbox', { name: 'Search Spells', exact: true });
-	const browse = spells.getByRole('button', { name: /Browse all/ });
-	// Search is present in both layouts; a visible Browse distinguishes the phone workflow.
-	await expect(query).toBeVisible();
-	await testInfo.attach('whole-sheet-proof', {
-		body: await page.screenshot({ fullPage: true, path: testInfo.outputPath('whole-sheet.png') }),
-		contentType: 'image/png'
-	});
-	const browsing = await browse.isVisible();
-	if (browsing) {
-		await browse.click();
-		collection = page.getByRole('dialog', { name: 'Spells', exact: true });
-		query = collection.getByRole('searchbox', { name: 'Search Spells', exact: true });
+saturatedTest(
+	'saturated collection keeps query and identity when a local rename stops matching',
+	async ({ page }, testInfo) => {
+		const spells = page.getByRole('region', { name: 'Spells collection', exact: true });
+		let collection = spells;
+		let query = collection.getByRole('searchbox', { name: 'Search Spells', exact: true });
+		const browse = spells.getByRole('button', { name: /Browse all/ });
+		// Search is present in both layouts; a visible Browse distinguishes the phone workflow.
+		await expect(query).toBeVisible();
+		await attachProof(page, testInfo, 'whole-sheet-proof', 'whole-sheet', true);
+		const browsing = await browse.isVisible();
+		if (browsing) {
+			await browse.click();
+			collection = page.getByRole('dialog', { name: 'Spells', exact: true });
+			query = collection.getByRole('searchbox', { name: 'Search Spells', exact: true });
+		}
+		await query.fill('Practice spell 5');
+		await collection.getByRole('button', { name: /Open Practice spell 5.*/ }).click();
+		const dialog = page.getByRole('dialog').filter({ visible: true });
+		await dialog.getByRole('button', { name: 'Edit Name', exact: true }).click();
+		await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Unmatched rename');
+		await dialog.getByRole('button', { name: 'Save Name', exact: true }).click();
+		await expect(dialog).toContainText('Authored spell reminder 5.');
+		await dialog.getByRole('button', { name: '1 note', exact: true }).click();
+		await expect(dialog).toContainText('Review the area wording before play.');
+		await attachProof(page, testInfo, 'small-edit-detail', 'detail');
+		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+		await expect(query).toHaveValue('Practice spell 5');
+		if (browsing)
+			await expect(collection.getByRole('button', { name: /Close Spells/ })).toBeVisible();
+		else
+			await expect(spells.getByRole('button', { name: 'Add Spells', exact: true })).toBeFocused();
+		await query.fill('Unmatched rename');
+		await expect(collection.getByRole('button', { name: /Open Unmatched rename.*/ })).toBeVisible();
 	}
-	await query.fill('Practice spell 5');
-	await collection.getByRole('button', { name: /Open Practice spell 5.*/ }).click();
-	const dialog = page.getByRole('dialog').filter({ visible: true });
-	await dialog.getByRole('button', { name: 'Edit Name', exact: true }).click();
-	await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Unmatched rename');
-	await dialog.getByRole('button', { name: 'Save Name', exact: true }).click();
-	await expect(dialog).toContainText('Authored spell reminder 5.');
-	await dialog.getByRole('button', { name: '1 note', exact: true }).click();
-	await expect(dialog).toContainText('Review the area wording before play.');
-	await testInfo.attach('small-edit-detail', {
-		body: await page.screenshot({ path: testInfo.outputPath('detail.png') }),
-		contentType: 'image/png'
-	});
-	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-	await expect(query).toHaveValue('Practice spell 5');
-	if (browsing)
-		await expect(collection.getByRole('button', { name: /Close Spells/ })).toBeVisible();
-	else await expect(spells.getByRole('button', { name: 'Add Spells', exact: true })).toBeFocused();
-	await query.fill('Unmatched rename');
-	await expect(collection.getByRole('button', { name: /Open Unmatched rename.*/ })).toBeVisible();
-});
+);
 
 test('group entry and explicit optional clearing keep the other field unchanged', async ({
 	page
