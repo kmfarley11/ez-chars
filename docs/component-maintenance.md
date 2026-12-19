@@ -20,7 +20,7 @@ The 2014 Bryltin/Zindra/Saturated and 2024 Representative/Sparse/Saturated Pages
 
 ### Find the interaction pattern
 
-Interaction tiers describe player behavior, not atom/molecule/organism size:
+An **interaction tier** describes how the player reaches or edits a value. The [interaction decision](decisions/2026-09-12-use-three-tier-read-first-sheet-interactions.md) explains the three tiers. Component size and composition are independent of tier.
 
 | Familiar term       | Current pattern                                                 | Smallest useful catalog example                                                                                                                                         |
 | ------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -33,6 +33,19 @@ Use FieldGroupView for mixed-field layout and the canonical Pages for these patt
 The Tier 1 Default story's `kind` Control covers number, boolean, short text and multiline text; reuse `absent`, `rejectSaves`, `withAnnotation` and `initialText` for state coverage. Production selection is explicit `interaction.tier: 'runtime'`, not inferred from value type or pencil visibility. Supply `inputKind: 'boolean'` even when absent and derive `binding.valuePatchOperation` from source presence. New system adapters must preserve absent-vs-false/empty, guard stale writes and propagate rejection. Reuse the shared content-sized multiline surface rather than sizing read/edit independently inside sheets. Read-first booleans still use display indicators, not the actionable runtime checkbox.
 
 For tables, Design System / Molecules / Table / Composition demonstrates Table, TableHeader, TableRow and TableCell together. Application / CharacterList remains the responsive integration example. Separate isolated row/cell stories are unnecessary unless they acquire a distinct behavior or state.
+
+### Describe the value state
+
+Use these terms alongside the interaction tier in designs, stories and reviews. For example, Arcana is a **Tier 2** field whether its total is **calculated** or a **manual override**. The examples describe the proposed [BL-090 modifier proof](backlog.md#explain-and-calculate-dd-skill-and-saving-throw-modifiers).
+
+| Term                   | Meaning for the player                                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Unused                 | There is no meaningful result to show yet. Leave the row quiet.                                             |
+| Calculated             | The sheet works out the total from recorded inputs and explained defaults.                                  |
+| Incomplete calculation | The sheet shows a provisional total. Detail identifies the missing input and the contribution used for now. |
+| Manual override        | The player’s total takes precedence, even when it matches the calculation. Mark it as manual.               |
+
+**Not recorded** describes an unset input. **None** is an explicit choice and **0** is a recorded number. A calculation can use +0 without recording either choice. Keep ordinary omissions quiet. Reserve a visible warning for an input explicitly designated as important. Use a distinct, neutral cue for a manual override. Explain both in Detail so the meaning survives touch, keyboard use and loss of color or hover cues.
 
 ### Dependency boundaries
 
