@@ -63,6 +63,7 @@ These lightweight queues record priority membership only. Detailed definitions l
 
 #### Preferred before the first playtest — time permitting
 
+- [`BL-094` — Support offline PWA installation and background rules caching](#support-offline-pwa-installation-and-background-rules-caching)
 - [`BL-093` — Explain Shadowdark ability modifiers](#explain-shadowdark-ability-modifiers)
 - [`BL-087` — Bring contextual rules references into focused editing](#bring-contextual-rules-references-into-focused-editing)
 - [`BL-092` — Keep dialog dismissal controls in a consistent position](#keep-dialog-dismissal-controls-in-a-consistent-position)
@@ -85,11 +86,12 @@ _Goal: First External Playtest_
 
 The queues above record strategic priority membership; this list records the dependency-aware action order and may omit blocked or trigger-deferred items.
 
-1. If time permits, use [BL-093](#explain-shadowdark-ability-modifiers) to compare calculated and manual ability modifiers on a Shadowdark crawler and a sparse hireling.
-2. Follow with `BL-087` for contextual rules alongside editing if time remains.
-3. If time permits, use [BL-092](#keep-dialog-dismissal-controls-in-a-consistent-position) to align dialog footers across the app and all three sheets.
-4. `BL-072` is the next required step. Rehearse representative, sparse and saturated characters across all three systems, including any selected improvements. Resolve readiness gaps before external handoff.
-5. `BL-081` closes the invitation prerequisites. Finalize the survey questions and verify the voluntary in-app feedback path.
+1. If time permits (especially for offline/spotty-Wi-Fi table playtesting), use [BL-094](#support-offline-pwa-installation-and-background-rules-caching) to add zero-dependency offline PWA caching, Home Screen install guidance and quiet NavBar offline status.
+2. If time permits, use [BL-093](#explain-shadowdark-ability-modifiers) to compare calculated and manual ability modifiers on a Shadowdark crawler and a sparse hireling.
+3. Follow with `BL-087` for contextual rules alongside editing if time remains.
+4. If time permits, use [BL-092](#keep-dialog-dismissal-controls-in-a-consistent-position) to align dialog footers across the app and all three sheets.
+5. `BL-072` is the next required step. Rehearse representative, sparse and saturated characters across all three systems, including any selected improvements (and physical-phone Airplane Mode / Home Screen checks if `BL-094` lands first). Resolve readiness gaps before external handoff.
+6. `BL-081` closes the invitation prerequisites. Finalize the survey questions and verify the voluntary in-app feedback path.
 
 The three sheets now share navigation, focused editing, collection controls and reference access. Each system owns its data and vocabulary. Use rehearsal evidence to decide whether to open the scene-aware investigation (`BL-083`). The separate 2014 PDF export proof (`BL-066`) remains P1 and depends on exact-template processing and output rights.
 
@@ -402,6 +404,33 @@ ID: `BL-093`
 - **Success** — Vale Flint’s Strength 14 and manual +2 retain the nib until the player chooses calculation. Changing the score updates the calculated result while +2 remains restorable. On Nell Reed, record a standalone +0, add a note and restore a three-system backup. Verify that the score remains absent, the manual zero and note survive, and the other characters are unchanged.
 - **Recommended workflow** — Use a focused full OpenSpec change. The [Shadowdark sheet](../openspec/specs/shadowdark-sheet/spec.md) and [character data](../openspec/specs/character-data-evolution/spec.md) requirements need coordinated changes for sparse presentation, editing and backup compatibility. Amend the [versioning ADR](decisions/2026-07-18-version-and-normalize-5e-character-data.md) for the saved v0 source choice.
 
+### Support offline PWA installation and background rules caching
+
+ID: `BL-094`
+
+- **Purpose** — Let phone-first players load `ez-chars` once on brief or spotty Wi-Fi (for example before or during travel) and continue creating, viewing, editing, exporting/importing characters and reading self-hosted SRD rules completely offline, with optional Home Screen installation and clear readiness feedback.
+- **Included behavior** —
+  - Add a Web App Manifest and static app icons so Android/desktop browsers can offer native installation and iOS Safari users can **Add to Home Screen** cleanly.
+  - Add a zero-dependency SvelteKit Service Worker using a two-tier caching lifecycle:
+    - **Tier 1 (atomic install):** Pre-cache the lightweight app shell (~3.1 MB) and all prerendered routes (`/`, `/charsheets/5e`, `/charsheets/5e2024`, `/charsheets/shadowdark`) with query-string-insensitive navigation matching (`?id=...`) so opening any character works offline immediately.
+    - **Tier 2 (resumable background warm-up):** After initial load settles, quietly warm a separately versioned rules cache 1–2 files at a time off the main thread with the verified redistributable CC BY 4.0 SRDs (`SRD 5.1`, `SRD 5.2.1`) and only the `pdfjs/` runtime assets required to view them. Preserve already-cached files if connectivity drops mid-warm-up and resume on reconnect; skip automatic warm-up when the device signals Data Saver (`saveData`); keep app-shell updates from re-downloading unchanged SRD PDFs; never cache `docs/ext/local-only/` or external origins.
+  - Ensure cached SRD PDFs open and search reliably offline inside the in-app PDF reader, handling HTTP `Range` / `206 Partial Content` interactions safely with Cache Storage.
+  - Add a quiet **Offline & Install** entry in the NavBar menu (no persistent sheet chrome) opening a compact shared dialog that shows honest readiness status (`App ready offline`, `App + SRD rules ready offline`, `Caching rules...`, or partial/offline retry state with a manual **Retry rules download** action), platform-appropriate install guidance (native **Install app** button when supported, or a concise iOS **Share -> Add to Home Screen** tip warning that iOS Home Screen apps keep separate `localStorage` from regular Safari tabs), and a non-disruptive **Update ready — reload** prompt when a newer deployment finishes downloading so active unsaved edits are never discarded.
+  - Keep external links (Shadowdark publisher links, D&D Beyond, Source Notices) truthfully online-only without breaking offline use.
+- **Excluded behavior** — Native iOS/Android wrappers (Capacitor/React Native), App Store/TestFlight/Play Store distribution, desktop shells (Electron/Tauri), downloadable self-host `.zip` bundles or local LAN server tooling, push notifications, cloud sync, accounts, user-owned local PDF persistence (`BL-080`), caching `docs/ext/local-only/` or external URLs, and persistent offline banners on character sheets.
+- **Ambiguities** —
+  - Which exact `pdfjs/` runtime files are required for offline viewing and Find in SRD 5.1 and SRD 5.2.1, versus skipping unused `cmaps` (169 files), `.map` files and license text files?
+  - Which `Range` / `206` strategy (`disableRange` vs. full-`200` / sliced-`206` Service Worker handling) behaves most reliably across Chromium, WebKit and Firefox offline?
+  - Where in `NavBar.svelte` (desktop vs. phone menu) should **Offline & Install** live without crowding, and should an available update show a subtle indicator on the menu trigger?
+  - What concise copy explains `saveData` deferral and iOS Home Screen storage separation without feeling technical?
+  - What minimal static PNG icon sizes and artwork (derived from `static/favicon.png`) satisfy Android/iOS Home Screen installation?
+- **Success** —
+  - After one online visit, going offline (Playwright `setOffline(true)` and physical-phone Airplane Mode) lets a player reload Home, open/edit/reload D&D 2014, D&D 2024 and Shadowdark sheets, export/import JSON, and open/search both self-hosted SRD PDFs in the in-app reader.
+  - Dropping network connectivity during Tier 2 warm-up leaves the app shell and any completed PDF usable offline and resumes remaining assets on reconnect without failing Service Worker installation.
+  - Deploying a new build refreshes the app shell without wiping unsaved edits or re-fetching unchanged SRD PDFs.
+  - External links remain clearly online-only; desktop and physical phone checks confirm touch targets, keyboard/dialog accessibility and iOS Add-to-Home-Screen behavior.
+- **Recommended workflow** — Use a **full OpenSpec change** (`bl-094-offline-pwa-support`) introducing a durable `offline-app-availability` capability. Include architecture, two-tier caching/fetch-routing flow, and readiness/update state-machine diagrams in `design.md`, and keep a change-local `verify.md` for Storybook dialog review and physical iOS/Android Airplane Mode verification. Author **two lightweight ADRs** under `docs/decisions/`: (1) adopting a zero-dependency web PWA over native wrappers, desktop shells and `.zip`/`file://` downloads, and (2) the two-tier Service Worker caching, `Range`-safe PDF serving and non-disruptive update lifecycle. Skip an artificial mid-apply propagation gate (UI scope is one compact NavBar dialog) and rely on the mandatory post-apply human review and physical-phone verification gate before archival.
+
 ## Ideation Sandbox (Raw / Rough Ideas)
 
 This content is a work in progress to dump rough thoughts, brainstorms, and refactor wishes before prioritizing or organizing them.
@@ -438,6 +467,12 @@ This content is a work in progress to dump rough thoughts, brainstorms, and refa
   - _Critical Question_: Will introducing a third-party form helper conflict with our "platform-native first" preference or cause unnecessary bundle size increases, given we only have local-first state storage?
 
 ### Raw Human Ideation, Unsorted
+
+- Explore a **portable self-hostable static bundle (`.zip` download and configurable `BASE_PATH`)** for GMs or technical users who want to host `ez-chars` on their own server or a private zero-internet LAN (for example a laptop + pocket travel router).
+  - _Why_: `sveltekit.config.js` currently pins `base: '/ez-chars'`, and browsers block ES modules, Web Workers, WASM and PDF.js fetches over `file://`, so downloading raw build files cannot be double-clicked and does not work standalone on phones.
+  - _Current direction_: Keep phone-first offline use in [BL-094](#support-offline-pwa-installation-and-background-rules-caching) (zero-install PWA). If self-hosting demand emerges later, support a root-portable static build (`BASE_PATH=""`) plus a packaged `.zip` release artifact with a brief HTTP-server quickstart (`npx serve` / `python3 -m http.server`).
+  - _Constraints_: Never imply `file://` double-click works or that phones can self-host a zip; include `THIRD_PARTY_NOTICES.md` attribution whenever CC BY 4.0 SRD PDFs are bundled; preserve strict exclusion of `docs/ext/local-only/`; disclose that a LAN/self-hosted origin keeps separate `localStorage` from GitHub Pages (bridged via JSON Export/Import).
+  - _Refinement trigger_: Revisit if GMs or playtesters need zero-internet LAN onboarding for players who never visited the hosted site beforehand, or request a downloadable self-host archive.
 
 - Explore **whole-sheet search** for players who know what they want but don’t know where it lives.
   - _Direction_: Try a search box centered beside the character name in the title area, with a compact phone layout. Match partial text, ignoring case, across headings, labels and displayed values on the current sheet. Show each match with its contents and parent headings, hiding unrelated branches. For example, “gear” could show the whole Carried gear section, while “rope” could show just that item under Carried gear.
