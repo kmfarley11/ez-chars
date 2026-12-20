@@ -55,6 +55,8 @@ export type GridContentNestedFields = Record<string, GridContentField>;
 
 export type GridContentField = {
 	fieldName?: string;
+	/** Accessible name for related values and controls sharing one display row. */
+	groupLabel?: string;
 	label?: string;
 	hidden?: boolean;
 	options?: string[];
@@ -66,10 +68,18 @@ export type GridContentField = {
 	showPositiveSign?: boolean;
 	// Domain-owned meaning for read-only indicators and their compact values; also disclose it in Detail.
 	displayExplanation?: string;
+	// A read-only number and optional cue. Edits and notes still target the original leaf.
+	reading?: {
+		value: number | undefined;
+		/** A compact result for reference alongside the primary inputs. */
+		secondary?: boolean;
+		suffix?: string;
+		cue?: { icon: 'pen-nib' | 'warning'; label: string; hint?: string };
+	};
 	// Compact boolean indicators precede the group label; full leaf labels remain in Detail.
 	displayLayout?: 'indicators';
 	// One domain-projected status for a group of leaves; does not change their edit/note bindings.
-	displayStatus?: { mark: string; label: string };
+	displayStatus?: { mark: string; label: string; hint?: string };
 	addItemLabel?: string;
 	addItemTemplate?: GridContentField;
 	// Data-path contract:

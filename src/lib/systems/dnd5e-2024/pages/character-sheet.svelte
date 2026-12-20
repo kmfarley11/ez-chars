@@ -16,6 +16,7 @@
 	import SheetRulesShortcut from '$lib/ui/molecules/sheet-rules-shortcut.svelte';
 	import BaseButton from '$lib/ui/atoms/base-button.svelte';
 	import IconBookOpen from '$lib/ui/atoms/icon-book-open.svelte';
+	import ModifierLegend from '../../dnd5e-modifier-legend.svelte';
 	import { setupSheetNavigation } from '$lib/navigation/sheet-navigation-session';
 	import type { SheetNavigationHost } from '$lib/navigation/sheet-navigation-host';
 	import { setAnnotationReferenceProvider } from '$lib/resources/annotation-reference-context';
@@ -101,7 +102,7 @@
 									displayMaxCols={1}
 									inlineFieldControls={false}
 								/>
-								<div class="mt-2 border-t border-[var(--color-surface-border)] pt-2">
+								<div class="mt-2 border-t border-(--color-surface-border) pt-2">
 									<RecordCollection
 										{character}
 										{session}
@@ -162,24 +163,23 @@
 							)}{/snippet}
 						<div class="space-y-3">
 							<PanelSurface>
-								<GridContentCard
-									data={data.proficiency}
-									detailTitle="Proficiency bonus"
-									displayAlign="center"
-									displayMaxCols={1}
-									inlineFieldControls={false}
-								/>
-								<p class="theme-text-muted mt-2 text-center text-xs" aria-label="Proficiency key">
-									<strong>P</strong> = Proficient (×1 bonus) · <strong>E</strong> = Expertise (×2, skills
-									only)
-								</p>
+								<ModifierLegend>
+									<GridContentCard
+										data={data.proficiency}
+										detailTitle="Proficiency bonus"
+										displayAlign="center"
+										displayMaxCols={1}
+										inlineFieldControls={false}
+									/>
+								</ModifierLegend>
 							</PanelSurface>
-							<ResponsiveGrid cols={1} colsMd={2} colsLg={3} classes="gap-3">
+							<ResponsiveGrid cols={1} colsMd={2} colsLg={3} classes="gap-3 max-md:gap-y-0">
 								{#each data.abilities as ability (ability.key)}
 									<PanelSurface>
 										<GridContentCard
 											data={ability.data}
 											detailTitle={ability.title}
+											compactMobileRows
 											displayMaxCols={1}
 											inlineFieldControls={false}
 										/>

@@ -8,7 +8,7 @@ Prepare a local-first, mobile-friendly character-data companion for a first exte
 
 The current application preserves the D&D 5e 2014 baseline and includes the BL-070 authored 2024 sheet, owner-approved on 2026-10-26 and archived on 2026-10-28 with the explicitly accepted tooling-audit exception recorded below. The owner approved the Shadowdark rollout on 2026-12-14. All three sheets are available for rehearsal. External playtesting and durable schema decisions remain ahead.
 
-The backlog also tracks **preferred before playtest, time-permitting** improvements separately from P0 prerequisites. The owner may select or defer these as session scheduling becomes concrete; completing every preferred improvement is not a condition for invitations. Any selected changes belong in the final readiness rehearsal, and BL-081 remains the final required feedback-path gate. Explainable skill and save totals (BL-090) and contextual rules inside editing (BL-087) are in that optional group. The owner-selected BL-089 improvement was approved and archived on 2026-11-06: shared boolean/text controls serve both editions' live-state Inspiration and 2024 Conditions on ordinary sheets, with optional-value protection and consistent mobile sizing. 2014 Conditions remains deferred.
+The backlog also tracks **preferred before playtest, time-permitting** improvements separately from P0 prerequisites. The owner may select or defer these as session scheduling becomes concrete; completing every preferred improvement is not a condition for invitations. Any selected changes belong in the final readiness rehearsal, and BL-081 remains the final required feedback-path gate. The optional group includes [Shadowdark ability modifiers](backlog.md#explain-shadowdark-ability-modifiers) (BL-093) and contextual rules inside editing (BL-087). The owner-selected BL-089 improvement was approved and archived on 2026-11-06: shared boolean/text controls serve both editions' live-state Inspiration and 2024 Conditions on ordinary sheets, with optional-value protection and consistent mobile sizing. 2014 Conditions remains deferred.
 
 The owner approved BL-088’s ordinary-sheet rollout on 2026-12-06. Both D&D editions use direct field activation and focused Detail contexts. See the [archived review and verification](../openspec/changes/archive/2026-12-06-bl-088-improve-field-editing-ergonomics/verify.md).
 
@@ -56,6 +56,8 @@ Character data created during this phase is experimental and is not guaranteed t
 ### Done
 
 This summary covers the three implemented systems. The backlog, archived OpenSpec changes and Git history record delivery dates and verification details.
+
+- Completed `BL-090` (2026-12-20). Both D&D sheets calculate ability, skill and saving throw modifiers, explain missing inputs and preserve manual overrides across edits and backups. See the [approved rollout](../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/verify.md#integrated-rollout).
 
 - Completed `BL-071` (2026-12-14). Shadowdark supports equipped crawlers and sparse hirelings on one sheet with authored capabilities, quick notes and carried-slot totals. All three systems share example reset, mixed JSON backup and access to source notices. See the [archived verification](../openspec/changes/archive/2026-12-14-bl-071-add-shadowdark-sheet/verify.md).
 

@@ -27,6 +27,54 @@ describe('5e 2014 character schema', () => {
 		expect(safeParse5e2014CharacterDocument(character).success).toBe(true);
 	});
 
+	it('retains empty groups and only recorded modifier inputs across v0 reads', () => {
+		const character = create5e2014Character();
+		const data = character.systemData;
+		data.identity.name = 'Una';
+		const parsed = parse5e2014CharacterDocument(JSON.parse(JSON.stringify(character)));
+		expect(parsed.systemData.abilities).toEqual({
+			str: {},
+			dex: {},
+			con: {},
+			int: {},
+			wis: {},
+			cha: {}
+		});
+		expect(parsed.systemData).not.toHaveProperty('proficiencyBonus');
+		data.abilities.int = { score: 10, mod: 0 };
+		data.proficiencyBonus = 0;
+		data.skills.Arcana = { bonus: 0 };
+		expect(parse5e2014CharacterDocument(character)).toEqual(character);
+		delete data.abilities.int.score;
+		delete data.proficiencyBonus;
+		expect(parse5e2014CharacterDocument(character).systemData.abilities.int).toEqual({ mod: 0 });
+	});
+	it('validates choices and adjustments without narrowing existing authored values', () => {
+		const character = create5e2014Character();
+		const data = character.systemData;
+		const valid = (patch: object) =>
+			safeParse5e2014CharacterDocument({ ...character, systemData: { ...data, ...patch } }).success;
+		expect(valid({ abilities: {} })).toBe(false);
+		expect(valid({ abilities: { ...data.abilities, int: { modifierSource: 'manual' } } })).toBe(
+			false
+		);
+		expect(
+			valid({
+				abilities: { ...data.abilities, int: { score: 9.5, mod: 0, modifierSource: 'manual' } }
+			})
+		).toBe(true);
+		expect(valid({ proficiencyBonus: -1 })).toBe(false);
+		expect(valid({ skills: { Arcana: { modifierSource: 'manual' } } })).toBe(false);
+		expect(
+			valid({
+				saves: { int: { bonus: 1.5, modifierSource: 'calculated', additionalModifier: -2 } }
+			})
+		).toBe(true);
+		expect(valid({ saves: { int: { modifierSource: 'auto' } } })).toBe(false);
+		expect(valid({ saves: { int: { expertise: true } } })).toBe(false);
+		for (const additionalModifier of [0.5, Infinity, Number.MAX_SAFE_INTEGER + 1])
+			expect(valid({ skills: { Arcana: { additionalModifier } } })).toBe(false);
+	});
 	it('preserves typed constructor overrides through parsing', () => {
 		const character = create5e2014Character({
 			name: 'Test Adventurer',

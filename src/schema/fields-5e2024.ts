@@ -54,10 +54,10 @@ export const scalarPaths2024 = [
 		['score', 'modifier'].map((leaf) => ['abilities', key, leaf])
 	),
 	...abilityKeys2024.flatMap((key) =>
-		['proficient', 'expertise', 'bonus'].map((leaf) => ['saves', key, leaf])
+		['proficient', 'expertise', 'bonus', 'additionalModifier'].map((leaf) => ['saves', key, leaf])
 	),
 	...Object.keys(skillAbilities2024).flatMap((key) =>
-		['proficient', 'expertise', 'bonus'].map((leaf) => ['skills', key, leaf])
+		['proficient', 'expertise', 'bonus', 'additionalModifier'].map((leaf) => ['skills', key, leaf])
 	),
 	['proficiencyBonus'],
 	...['armor', 'weapons'].map((key) => ['training', key]),

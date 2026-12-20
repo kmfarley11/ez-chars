@@ -7,6 +7,7 @@
 		label: string;
 		colon?: boolean;
 		truncate?: boolean;
+		secondary?: boolean;
 		ariaLabel?: string;
 		presentation?: 'label' | 'button';
 		// eslint-disable-next-line no-unused-vars
@@ -18,6 +19,7 @@
 		label,
 		colon = false,
 		truncate = false,
+		secondary = false,
 		ariaLabel = `View ${label} details`,
 		presentation = 'label',
 		onclick
@@ -31,9 +33,9 @@
 	{ariaLabel}
 	ariaHaspopup="dialog"
 	{onclick}
-	classes={`min-h-0 min-w-0 max-w-full justify-start rounded-sm px-1 py-0.5 font-medium leading-normal text-left whitespace-normal break-words shadow-none ring-0 ${
+	classes={`min-h-0 min-w-0 max-w-full justify-start rounded-sm px-1 py-0.5 leading-normal text-left whitespace-normal wrap-break-word shadow-none ring-0 ${secondary ? 'text-xs font-normal' : 'font-medium'} ${
 		presentation === 'label'
-			? 'border-transparent! bg-transparent! text-[var(--color-brand)]! underline decoration-dotted underline-offset-4'
+			? 'border-transparent! bg-transparent! text-(--color-brand)! underline decoration-dotted underline-offset-4'
 			: ''
 	}`}
 >

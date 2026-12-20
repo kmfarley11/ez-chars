@@ -112,14 +112,15 @@ describe('2024 proof edit owner', () => {
 		expect(skill.fields.map((f) => f.label)).toEqual([
 			'Stealth: Proficiency',
 			'Stealth: Expertise notes',
-			'(Optional) Stealth: Roll modifier'
+			'Additional modifier',
+			'Roll modifier'
 		]);
 		expect(skill.fields[0].entryKey).toBe(pointer + '/proficient');
 		expect(skill.fields[1].commit).toBeUndefined();
 		expect(skill.fields[1].notes!.read()[0].text).toBe('In shadows');
 		expect(skill.fields[2].read()).toBeUndefined();
 		const [score, modifier] = open('/systemData/abilities/dex/modifier').fields;
-		expect([score.label, modifier.label]).toEqual(['Score', 'Modifier']);
+		expect([score.label, modifier.label]).toEqual(['Score', 'Ability modifier']);
 		expect(score.showPositiveSign).toBeFalsy();
 		expect(modifier.showPositiveSign).toBe(true);
 		expect(open('/unknown').fields.length).toBeGreaterThan(skill.fields.length);
@@ -177,15 +178,23 @@ describe('2024 proof edit owner', () => {
 			'saves.int.bonus'
 		]);
 		const model = scope.session.buildGrid({ data, title: 'Checks' })!;
-		expect(model.fields).toHaveLength(4);
-		expect(model.fields[0].kind).toBe('select');
-		for (const field of model.fields) {
-			expect(field.explanation).toBeUndefined();
-			if (field.kind === 'number') expect(field.hint).toContain('total you add to the d20');
-			else expect(field.hint).toBeUndefined();
+		expect(model.fields).toHaveLength(6);
+		for (const [index, key] of [
+			[0, 'skills.arcana.bonus'],
+			[3, 'saves.int.bonus']
+		] as const) {
+			const [level, adjustment, roll] = model.fields.slice(index);
+			expect(level.kind).toBe('select');
+			expect(level.hint).toBeUndefined();
+			expect(adjustment.label).toMatch(/: Additional modifier$/);
+			expect(roll.label).toMatch(/: Roll modifier$/);
+			expect(data[key].displayExplanation).toContain(roll.display!());
+			expect(roll.breakdown?.map((term) => term.label)).toEqual([
+				'INT',
+				'Proficiency',
+				'Other mod'
+			]);
 		}
-		expect(data['skills.arcana.bonus'].displayExplanation).toBe(model.fields[1].hint);
-		expect(data['saves.int.bonus'].displayExplanation).toBe(model.fields[3].hint);
 		expect(data['skills.arcana.expertise'].displayExplanation).toBeUndefined();
 		expect(data['saves.int.expertise'].displayExplanation).toBeUndefined();
 		expect(scope.read()).toEqual(before);

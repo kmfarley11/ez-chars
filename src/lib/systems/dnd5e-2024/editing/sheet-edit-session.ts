@@ -1,3 +1,5 @@
+import { modifierField, modifierInput } from '../../dnd5e-roll-modifier';
+import { isScore, modifierTarget, read2024Modifier, projectReading } from '../modifier-readings';
 import type { Annotation } from '../../../../schema';
 import {
 	safeParse5e2024CharacterDocument,
@@ -275,6 +277,26 @@ export const createSheetEditSession = (
 			fields: context.flatMap((definition) => {
 				if (!definition) return [];
 				const isCheck = /^(skills|saves)\./.test(definition.key);
+				const target = modifierTarget(definition.key);
+				if (target) {
+					const modifier = modifierField(field(definition), definition.path, owner, commit, () =>
+						read2024Modifier(owner.read().systemData, target)
+					);
+					if (target.kind === 'ability') return [modifier];
+					const adjustment = sheetFields.find(
+						(item) => item.key === definition.key.replace(/\.bonus$/, '.additionalModifier')
+					)!;
+					const extra = modifierInput(field(adjustment), 'adjustment');
+					if (context.filter((item) => item?.key.endsWith('.bonus')).length > 1) {
+						const name = definition.detailLabel!.split(':')[0];
+						extra.label = name + ': ' + extra.label;
+						modifier.label = name + ': ' + modifier.label;
+					}
+					return [extra, modifier];
+				}
+				if (isScore(definition.key)) return [modifierInput(field(definition), 'score')];
+				if (definition.key === 'proficiencyBonus')
+					return [modifierInput(field(definition), 'bonus')];
 				if (isCheck && definition.key.endsWith('.proficient'))
 					return [proficiencyField(definition)];
 				if (isCheck && definition.key.endsWith('.expertise')) {
@@ -387,11 +409,12 @@ export const createSheetEditSession = (
 					.sort((a, b) => keys.indexOf(a.key) - keys.indexOf(b.key))
 					.map((definition) => {
 						const model = field(definition);
+						const projection = projectReading(owner.read().systemData, definition.key);
 						return [
 							definition.key,
 							{
 								fieldName: definition.label,
-								displayExplanation: definition.hint,
+								...(projection ?? { displayExplanation: definition.hint }),
 								showPositiveSign: definition.showPositiveSign,
 								value:
 									model.read() ??

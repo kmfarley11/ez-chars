@@ -23,6 +23,7 @@
 		data: GridContentData;
 		displayMaxCols?: number;
 		compactColumns?: boolean;
+		compactMobileRows?: boolean;
 		displayAlign?: 'left' | 'center';
 		displayArrayMode?: 'inline' | 'stack';
 		displayPrimitiveMode?: 'inline' | 'stacked';
@@ -46,6 +47,7 @@
 		data,
 		displayMaxCols = 3,
 		compactColumns = false,
+		compactMobileRows = false,
 		displayAlign = 'left',
 		displayArrayMode = 'inline',
 		displayPrimitiveMode = 'inline',
@@ -154,6 +156,7 @@
 			{data}
 			{displayMaxCols}
 			{compactColumns}
+			{compactMobileRows}
 			{displayAlign}
 			{displayArrayMode}
 			{displayPrimitiveMode}

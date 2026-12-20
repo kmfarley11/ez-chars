@@ -37,6 +37,7 @@
 		targetEntryStyle?: SmallEditEntryStyle;
 		displayMaxCols?: number;
 		compactColumns?: boolean;
+		compactMobileRows?: boolean;
 		displayAlign?: 'left' | 'center';
 		displayArrayMode?: 'inline' | 'stack';
 		displayPrimitiveMode?: 'inline' | 'stacked';
@@ -68,6 +69,7 @@
 		targetEntryStyle = 'label',
 		displayMaxCols = 3,
 		compactColumns = false,
+		compactMobileRows = false,
 		displayAlign = 'left',
 		displayArrayMode = 'inline',
 		displayPrimitiveMode = 'inline',
@@ -136,6 +138,7 @@
 			<div
 				class={[
 					'grid grid-cols-1 gap-2',
+					compactMobileRows && 'max-md:gap-y-0',
 					compactColumns && 'wrap-anywhere',
 					displayMaxCols >= 2 &&
 						(compactColumns
@@ -174,7 +177,12 @@
 						<div
 							class={displayAlign === 'center' ? 'w-full min-w-0 text-center' : 'w-full min-w-0'}
 						>
-							<div data-grid-auto-item class={displayItemClass}>
+							<div
+								data-grid-auto-item
+								class={displayItemClass}
+								role={field.groupLabel ? 'group' : undefined}
+								aria-label={field.groupLabel}
+							>
 								{#if runtimeFields}
 									<GridRuntimeFieldGroup
 										label={fieldLabel}
@@ -227,7 +235,7 @@
 										{#if field.displayStatus}
 											<StatusIndicator
 												mark={field.displayStatus.mark}
-												actionHint={valueHint(field)}
+												actionHint={field.displayStatus.hint ?? valueHint(field)}
 												label={`${fieldLabel}: ${field.displayStatus.label}`}
 											/>
 										{:else}
@@ -244,13 +252,22 @@
 										{/if}
 										{@render fieldHeading(field, false)}
 										{#each (labeledParts ?? []).filter((part) => typeof part.field.value !== 'boolean' && part.field.displayAs !== 'checkbox') as part, index (`${fieldKey}-context-${index}`)}
-											<span
-												class="theme-text-muted text-xs"
-												title={part.field.displayExplanation ? undefined : part.field.fieldName}
-												{@attach hoverHint(part.field.displayExplanation)}
-											>
-												{part.label ? `${part.label}: ${part.value}` : part.value}
-											</span>
+											{#if part.field.reading}
+												{@render reading(
+													part.field,
+													part.value,
+													fieldLabel,
+													part.field.displayExplanation
+												)}
+											{:else}
+												<span
+													class="theme-text-muted text-xs"
+													title={part.field.displayExplanation ? undefined : part.field.fieldName}
+													{@attach hoverHint(part.field.displayExplanation)}
+												>
+													{part.label ? `${part.label}: ${part.value}` : part.value}
+												</span>
+											{/if}
 										{/each}
 										{#if smallEdit?.enabled}
 											{#each labeledParts ?? [] as part, index (`${fieldKey}-notes-${index}`)}{@render fieldNotes(
@@ -262,16 +279,23 @@
 								{:else if labeledParts}
 									<span
 										class={[
-											'inline-flex flex-wrap items-baseline gap-x-1 gap-y-0.5',
+											'inline-flex flex-wrap gap-y-0.5',
+											labeledParts[0]?.field.reading ? 'items-center' : 'items-baseline gap-x-1',
 											displayAlign === 'center' && 'justify-center'
 										]}
 									>
 										{@render fieldHeading(field)}
 										{#each labeledParts as part, idx (`${fieldKey}-${idx}`)}
-											{#if idx > 0}
+											{#if idx > 0 && !part.field.reading}
 												<span aria-hidden="true">/</span>
 											{/if}
-											<span class="inline-flex flex-wrap items-center gap-1">
+											<span
+												class={[
+													'inline-flex items-center',
+													part.field.reading && idx > 0 ? 'ms-1' : 'gap-1',
+													!part.field.reading && 'flex-wrap'
+												]}
+											>
 												{#if typeof part.field.value === 'boolean' || part.field.displayAs === 'checkbox'}
 													<ReadonlyCheckbox
 														value={typeof part.field.value === 'boolean'
@@ -281,11 +305,14 @@
 														explanation={part.field.displayExplanation}
 														actionHint={part.label ? valueHint(part.field) : undefined}
 													/>
-												{:else}<span
-														{@attach hoverHint(part.label ? valueHint(part.field) : undefined)}
-													>
-														{part.value}
-													</span>{/if}
+												{:else}
+													{@render reading(
+														part.field,
+														part.value,
+														fieldLabel,
+														part.label ? valueHint(part.field) : undefined
+													)}
+												{/if}
 												{#if part.label}
 													<span class="theme-text-muted text-xs italic">
 														{#if onTargetField && part.field.bindPath}
@@ -316,7 +343,7 @@
 									</span>
 								{:else}
 									{@render fieldHeading(field)}
-									<span {@attach hoverHint(valueHint(field))}>{formatFieldValue(field)}</span>
+									{@render reading(field, formatFieldValue(field), fieldLabel, valueHint(field))}
 								{/if}
 								{#if field.label}
 									<span class="theme-text-muted text-xs italic"> ({field.label}) </span>
@@ -331,6 +358,31 @@
 		</div>
 	{/if}
 </div>
+
+{#snippet reading(field: GridContentField, value: string, label: string, hint?: string)}
+	{#if field.reading}
+		<span
+			class={[
+				'inline-flex items-center gap-1 align-middle font-semibold tabular-nums',
+				field.reading.secondary ? 'text-xs italic' : 'text-sm'
+			]}
+		>
+			{#if field.reading.cue}
+				{@const marker = field.reading.cue}
+				<StatusIndicator
+					icon={marker.icon}
+					label={`${label}: ${marker.label}`}
+					actionHint={marker.hint}
+				/>
+			{/if}
+			<span class={field.reading.suffix && 'whitespace-nowrap'} {@attach hoverHint(hint)}>
+				{field.reading.suffix ? `${value} ${field.reading.suffix}` : value}
+			</span>
+		</span>
+	{:else}
+		<span {@attach hoverHint(hint)}>{value}</span>
+	{/if}
+{/snippet}
 
 {#snippet fieldNotes(field: GridContentField, fieldLabel: string)}
 	{#if hasDetailNoteEntry(field)}
@@ -369,6 +421,7 @@
 				label={field.fieldName ?? ''}
 				colon={colon && typeof field.value !== 'boolean' && field.displayAs !== 'checkbox'}
 				presentation={targetEntryStyle}
+				secondary={field.reading?.secondary}
 				onclick={(event) => onTargetField?.(field, event.currentTarget as HTMLElement)}
 			/>
 		{:else}

@@ -277,14 +277,13 @@ export function create5e2014Character(
 			inventory: [],
 			notes: [],
 			level: 0,
-			proficiencyBonus: 0,
 			abilities: {
-				str: { score: 10, mod: 0 },
-				dex: { score: 10, mod: 0 },
-				con: { score: 10, mod: 0 },
-				int: { score: 10, mod: 0 },
-				wis: { score: 10, mod: 0 },
-				cha: { score: 10, mod: 0 }
+				str: {},
+				dex: {},
+				con: {},
+				int: {},
+				wis: {},
+				cha: {}
 			},
 			saves: {},
 			skills: {},

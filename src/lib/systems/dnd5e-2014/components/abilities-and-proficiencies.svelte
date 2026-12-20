@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ModifierLegend from '../../dnd5e-modifier-legend.svelte';
 	import type { JSONPatchDocument } from 'immutable-json-patch';
 	import GridContentCard from '$lib/ui/organisms/grid-content-card.svelte';
 	import PanelSurface from '$lib/ui/molecules/panel-surface.svelte';
@@ -54,20 +55,22 @@
 <div class="space-y-3">
 	<div class="w-full">
 		<PanelSurface>
-			<GridContentCard
-				handleFieldSavePatch={onFieldSavePatch}
-				handleEditSavePatches={onSavePatches}
-				{annotationEditorConfig}
-				displayMaxCols={1}
-				displayAlign="center"
-				hideActions={true}
-				data={proficiencyBonusData}
-			/>
-			<p class="theme-text-muted text-center text-xs">P: Proficient · E: Expertise</p>
+			<ModifierLegend>
+				<GridContentCard
+					handleFieldSavePatch={onFieldSavePatch}
+					handleEditSavePatches={onSavePatches}
+					{annotationEditorConfig}
+					displayMaxCols={1}
+					displayAlign="center"
+					inlineFieldControls={false}
+					hideActions={true}
+					data={proficiencyBonusData}
+				/>
+			</ModifierLegend>
 		</PanelSurface>
 	</div>
 
-	<ResponsiveGrid cols={1} colsMd={2} colsLg={3} classes="gap-3">
+	<ResponsiveGrid cols={1} colsMd={2} colsLg={3} classes="gap-3 max-md:gap-y-0">
 		{#each abilityColumns as column (column.key)}
 			<PanelSurface>
 				<GridContentCard
@@ -76,6 +79,7 @@
 					handleEditSavePatches={onSavePatches}
 					{annotationEditorConfig}
 					displayMaxCols={1}
+					compactMobileRows
 					data={column.data}
 				/>
 			</PanelSurface>

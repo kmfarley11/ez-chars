@@ -35,6 +35,8 @@ import {
 	toSystemDataAnnotationPath,
 	type SpellListLevel
 } from '$lib/systems/dnd5e-2014/sheet-constants';
+import { modifierField, modifierInput } from '../../dnd5e-roll-modifier';
+import { read2014Modifier } from '../modifier-readings';
 import { project5eSheet } from '$lib/systems/dnd5e-2014/sheet-projections';
 import { reconcile5e2014CollectionPins } from '$lib/systems/dnd5e-2014/collection-priority';
 import {
@@ -159,7 +161,7 @@ const createCanonicalGridModel = (
 		)
 	)
 		return undefined;
-	const fields = leaves.map(({ field, bindPath }): SmallEditField => {
+	const buildField = ({ field, bindPath }: (typeof leaves)[number]): SmallEditField => {
 		const path = field.binding?.valuePatchPath ?? bindPath!;
 		const read = () => scalar(getValueAtGridPath(owner.read(), path));
 		let parentPath = path.slice(0, -1);
@@ -171,6 +173,7 @@ const createCanonicalGridModel = (
 			guard() &&
 			owner.read().meta.id === ownerId &&
 			(!parentExisted || getValueAtGridPath(owner.read(), parentPath) !== undefined);
+		const check = path[1] === 'saves' || path[1] === 'skills';
 		const canClear =
 			path[0] === 'systemData' &&
 			((path[1] === 'identity' &&
@@ -178,7 +181,10 @@ const createCanonicalGridModel = (
 					String(path[2])
 				)) ||
 				(path[1] === 'classes' && path[3] === 'subclass') ||
-				(['saves', 'skills'].includes(String(path[1])) && path[3] === 'bonus') ||
+				(check &&
+					['proficient', 'expertise', 'bonus', 'additionalModifier'].includes(String(path[3]))) ||
+				path[1] === 'proficiencyBonus' ||
+				(path[1] === 'abilities' && ['score', 'mod'].includes(String(path[3]))) ||
 				(path[1] === 'combat' && path[2] === 'senses' && path[3] === 'passivePerception'));
 		return {
 			key: toGridJsonPointer(path),
@@ -197,7 +203,10 @@ const createCanonicalGridModel = (
 			hint: field.displayExplanation,
 			showPositiveSign: field.showPositiveSign,
 			read,
-			display: () => read() ?? (typeof field.value === 'boolean' ? false : undefined),
+			display: () =>
+				check && field.inputKind === 'boolean'
+					? (read() ?? 'Not recorded')
+					: (read() ?? (typeof field.value === 'boolean' ? false : undefined)),
 			canClear,
 			commit:
 				field.capabilities?.isDerived || field.capabilities?.canEditValue === false
@@ -240,6 +249,35 @@ const createCanonicalGridModel = (
 					? gridNotes(owner, field.annotationBindPath, exists)
 					: undefined
 		};
+	};
+	const fields = leaves.flatMap((leaf): SmallEditField[] => {
+		const base = buildField(leaf);
+		const path = leaf.field.binding?.valuePatchPath ?? leaf.bindPath!;
+		if (path[1] === 'proficiencyBonus') return [modifierInput(base, 'bonus')];
+		if (path[1] === 'abilities' && path[3] === 'score') return [modifierInput(base, 'score')];
+		const ability = path[1] === 'abilities' && path[3] === 'mod';
+		const check = (path[1] === 'saves' || path[1] === 'skills') && path[3] === 'bonus';
+		if (!ability && !check) return [base];
+		const roll = modifierField(
+			base,
+			path,
+			owner,
+			(candidate) => (guard() ? commitCandidate(owner, candidate) : stale()),
+			() => read2014Modifier(owner.read().systemData, path)
+		);
+		if (ability) return [roll];
+		const adjustmentPath = [...path.slice(0, -1), 'additionalModifier'];
+		const adjustment = buildField({
+			...leaf,
+			bindPath: adjustmentPath,
+			field: {
+				value: '',
+				inputKind: 'number',
+				bindPath: adjustmentPath,
+				annotationBindPath: toSystemDataAnnotationPath(adjustmentPath)
+			}
+		});
+		return [modifierInput(adjustment, 'adjustment'), roll];
 	});
 	return { title, fields, annotationEditorConfig };
 };
@@ -247,9 +285,24 @@ const createCanonicalGridModel = (
 // Class and scratchpad models own live fields and lifecycle commands. Only
 // ordinary projected grids enter this selection step.
 const contextForEntry = (model: SmallEditModel | undefined, selectedKey?: string) => {
-	if (!model || !selectedKey) return model;
+	if (!model) return model;
 	const selected = model.fields.find((field) => field.key === selectedKey);
-	if (!selected) return model;
+	if (!selectedKey || !selected) {
+		// An overview can include multiple checks. Keep the focused labels short.
+		if (model.fields.filter((field) => field.key.endsWith('/bonus')).length > 1) {
+			for (const field of model.fields) {
+				const parent = field.key.match(
+					/^(\/systemData\/(?:skills|saves)\/[^/]+\/)(?:additionalModifier|bonus)$/
+				)?.[1];
+				if (!parent) continue;
+				const name = model.fields
+					.find((item) => item.key === parent + 'proficient')
+					?.label.split(':')[0];
+				if (name) field.label = name + ': ' + field.label;
+			}
+		}
+		return model;
+	}
 	const group = selectedKey.match(
 		/^\/systemData\/(?:skills|saves|abilities)\/[^/]+\/|^\/systemData\/spellcasting\/slots\/[^/]+\//
 	)?.[0];

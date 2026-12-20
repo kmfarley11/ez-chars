@@ -1,3 +1,4 @@
+import { create5e2014Character } from '../../../../schema/system.5e2014';
 import { describe, expect, it } from 'vitest';
 import { createSheetEditCharacter } from '$lib/systems/dnd5e-2014/__tests__/sheet-edit-fixtures';
 import {
@@ -27,6 +28,94 @@ const fixture = () => {
 };
 
 describe('small-edit proof domain adapters', () => {
+	it('keeps sparse inputs and manual choices independent, with a single guarded write per switch', () => {
+		const owner = fixture();
+		owner.write(create5e2014Character());
+		let reject = false;
+		const projection = project5eSheet(owner.read());
+		const grid = projection.abilityRuntimeColumns.find((c) => c.key === 'int')!.data;
+		const open = (key: string) =>
+			create5eSmallGridModel(
+				{ ...owner, reject: () => reject },
+				grid,
+				'INT',
+				undefined,
+				'/systemData/' + key
+			)!.fields;
+		const [score, modifier] = open('abilities/int/score');
+		const [, stale] = open('abilities/int/mod');
+		const [level, expertise, adjustment, roll] = open('skills/Arcana/proficient');
+		const [bonus] = create5eSmallGridModel(
+			owner,
+			projection.proficiencyBonusRuntimeData,
+			'Bonus'
+		)!.fields;
+		expect([score.kind, modifier.kind, bonus.kind]).toEqual(['number', 'number', 'number']);
+		expect(bonus.hint).toContain('Missing bonus');
+		expect(roll.display!()).toBe('—');
+		expect(modifier.display!()).toBe('Provisional +0');
+		expect(level.commit!(undefined, true).ok).toBe(true);
+		expect(bonus.commit!(undefined, 2).ok).toBe(true);
+		expect(roll.display!()).toBe('Provisional +2');
+		expect(modifier.commit!(undefined, 3).ok).toBe(true);
+		expect(stale.commit!(undefined, 0).ok).toBe(false);
+		expect(score.commit!(undefined, 20).ok).toBe(true);
+		expect(modifier.display!()).toBe('Manual +3');
+		expect(roll.display!()).toBe('Calculated +5');
+		expect(roll.commit!(undefined, 0).ok).toBe(true);
+		expect(expertise.commit!(undefined, true).ok).toBe(true);
+		expect(adjustment.commit!(undefined, -1).ok).toBe(true);
+		expect(roll.hint).toBe('Calculated +6');
+		expect(roll.display!()).toBe('Manual +0');
+		const saved = owner.read();
+		reject = true;
+		expect(roll.alternative!.commit().ok).toBe(false);
+		expect(owner.read()).toBe(saved);
+		reject = false;
+		expect(roll.alternative!.commit().ok).toBe(true);
+		expect(modifier.alternative!.commit().ok).toBe(true);
+		expect(roll.display!()).toBe('Calculated +8');
+		expect(roll.alternative!.label).toBe('Restore manual +0');
+		expect(roll.alternative!.commit().ok).toBe(true);
+		expect(roll.commit!(0, undefined).ok).toBe(true);
+		expect(roll.alternative).toBeUndefined();
+		expect(modifier.alternative!.commit().ok).toBe(true);
+		expect(bonus.commit!(2, undefined).ok).toBe(true);
+		expect(roll.display!()).toBe('Provisional +2');
+		expect(owner.read().systemData.skills.Arcana).toEqual({
+			proficient: true,
+			expertise: true,
+			additionalModifier: -1
+		});
+	});
+	it('routes every 2014 save and skill to its own ability', () => {
+		const owner = fixture();
+		const character = create5e2014Character();
+		character.systemData.proficiencyBonus = 2;
+		const roster = {
+			str: ['Athletics'],
+			dex: ['Acrobatics', 'Sleight of Hand', 'Stealth'],
+			con: [],
+			int: ['Arcana', 'History', 'Investigation', 'Nature', 'Religion'],
+			wis: ['Animal Handling', 'Insight', 'Medicine', 'Perception', 'Survival'],
+			cha: ['Deception', 'Intimidation', 'Performance', 'Persuasion']
+		} as const;
+		for (const [i, ability] of Object.values(character.systemData.abilities).entries())
+			ability.score = 10 + 2 * i;
+		owner.write(character);
+		for (const { key, data } of project5eSheet(character).abilityRuntimeColumns) {
+			const fields = create5eSmallGridModel(owner, data, key)!.fields;
+			const expected = (character.systemData.abilities[key].score! - 10) / 2;
+			expect(fields.filter((f) => f.breakdown)).toHaveLength(roster[key].length + 1);
+			for (const path of ['saves/' + key, ...roster[key].map((name) => 'skills/' + name)]) {
+				const field = (leaf: string) =>
+					fields.find((f) => f.key === '/systemData/' + path + '/' + leaf)!;
+				expect(field('proficient').commit!(undefined, true).ok).toBe(true);
+				expect(field('bonus').display!()).toBe('Calculated +' + (expected + 2));
+				expect(field('bonus').breakdown?.[0].label).toBe(key.toUpperCase());
+			}
+		}
+	});
 	it('opens only the selected check, preserving independent notes, validation and stale guards', () => {
 		const owner = fixture();
 		const dex = project5eSheet(owner.read()).abilityRuntimeColumns.find(
@@ -38,16 +127,17 @@ describe('small-edit proof domain adapters', () => {
 		expect(skill.fields.map((f) => f.label)).toEqual([
 			'Stealth: Proficiency',
 			'Stealth: Expertise',
-			'(Optional) Stealth: Roll modifier'
+			'Additional modifier',
+			'Roll modifier'
 		]);
-		const bonus = skill.fields[2];
+		const bonus = skill.fields[3];
 		expect(bonus.notes).toBeDefined();
 		const original = bonus.read();
 		expect(bonus.commit!(original, 'not a number').ok).toBe(false);
 		expect(bonus.commit!(original, 7).ok).toBe(true);
 		expect(bonus.commit!(original, 9).ok).toBe(false);
 		const [score, modifier] = open('/systemData/abilities/dex/mod').fields;
-		expect([score.label, modifier.label]).toEqual(['Score', 'Modifier']);
+		expect([score.label, modifier.label]).toEqual(['Score', 'Ability modifier']);
 		expect(score.showPositiveSign).toBeFalsy();
 		expect(modifier.showPositiveSign).toBe(true);
 		expect(open('/unknown').fields.length).toBeGreaterThan(skill.fields.length);
@@ -68,7 +158,7 @@ describe('small-edit proof domain adapters', () => {
 		expect(inspiration.commit!(inspiration.read(), true).ok).toBe(true);
 		expect(inspiration.commit!(true, 'yes').ok).toBe(false);
 		const ability = create5eSmallGridModel(owner, projection.abilityRuntimeColumns[0].data, 'STR')!;
-		const bonus = ability.fields.find((f) => f.label === '(Optional) Athletics: Roll modifier')!;
+		const bonus = ability.fields.find((f) => f.key === '/systemData/skills/Athletics/bonus')!;
 		const expertise = ability.fields.find((f) => f.label === 'Athletics: Expertise')!;
 		expect(bonus.commit!(bonus.read(), -1).ok).toBe(true);
 		const note = {
@@ -78,14 +168,21 @@ describe('small-edit proof domain adapters', () => {
 			text: 'Situational'
 		};
 		expect(bonus.notes!.commit({ before: undefined, after: note }).ok).toBe(true);
+		const proficient = ability.fields.find((f) => f.label === 'Athletics: Proficiency')!;
+		expect(proficient.commit!(proficient.read(), false).ok).toBe(true);
 		expect(expertise.commit!(expertise.read(), true).ok).toBe(true);
+		expect(bonus.breakdown?.[1]).toMatchObject({
+			value: '+0',
+			detail: 'expertise without proficiency'
+		});
+		expect(proficient.commit!(false, true).ok).toBe(true);
 		expect(bonus.read()).toBe(-1);
 		expect(
 			project5eSheet(owner.read()).abilityRuntimeColumns[0].data.Athletics.displayStatus?.mark
 		).toBe('E');
 		expect(bonus.commit!(-1, undefined).ok).toBe(true);
 		expect(bonus.notes!.read()).toEqual([note]);
-		const saveBonus = ability.fields.find((f) => f.label === '(Optional) STR Save: Roll modifier')!;
+		const saveBonus = ability.fields.find((f) => f.key === '/systemData/saves/str/bonus')!;
 		expect(saveBonus.commit!(saveBonus.read(), 3).ok).toBe(true);
 		const identity = create5eSmallGridModel(
 			owner,
@@ -528,7 +625,7 @@ describe('small-edit proof domain adapters', () => {
 		expect(owner.read()).toBe(saved);
 		expect(score.commit!(before, 16)).toMatchObject({ ok: false });
 	});
-	it('preserves false/zero and does not invent absence or expose required-field deletion', () => {
+	it('distinguishes absent flags from false and allows score clearing', () => {
 		const owner = fixture();
 		const model = create5eSmallGridModel(
 			owner,
@@ -539,8 +636,11 @@ describe('small-edit proof domain adapters', () => {
 		expect(save.commit!(save.read(), false)).toEqual({ ok: true });
 		expect(save.read()).toBe(false);
 		const score = model.fields.find((field) => field.label === 'Score')!;
-		expect(score.canClear).toBe(false);
-		expect(score.commit!(score.read(), undefined)).toMatchObject({ ok: false });
+		expect(score.canClear).toBe(true);
+		expect(score.commit!(score.read(), undefined)).toMatchObject({ ok: true });
+		expect(score.read()).toBeUndefined();
+		expect(save.commit!(false, undefined).ok).toBe(true);
+		expect(save.display!()).toBe('Not recorded');
 	});
 	it('clears an eligible value while retaining notes, and rejects a removed owner', () => {
 		const owner = fixture();

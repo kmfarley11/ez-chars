@@ -9,7 +9,8 @@ import type {
 	GridContentField
 } from '$lib/utils/gridContentTypes';
 import type { AbilityKey, CharacterDocument5e2014 } from '../../../schema/index';
-import { rollModifier } from '../dnd5e-roll-modifier';
+import { inputReading, projectModifier } from '../dnd5e-modifier-readings';
+import { checkStatus, read2014Modifier } from './modifier-readings';
 import type { GridContentListRow } from '$lib/ui/molecules/grid-content-list';
 import {
 	abilityMetadata,
@@ -83,6 +84,8 @@ export const project5eSheet = (char: CharacterDocument5e2014): Sheet5eProjection
 			| 'inputKind'
 			| 'interaction'
 			| 'capabilities'
+			| 'displayAs'
+			| 'reading'
 			| 'displayExplanation'
 			| 'showPositiveSign'
 		> = {}
@@ -104,34 +107,31 @@ export const project5eSheet = (char: CharacterDocument5e2014): Sheet5eProjection
 		skill = false
 	): GridContentField => ({
 		fieldName: label,
+		groupLabel: label,
 		bindPath: [...path, 'proficient'],
-		displayStatus: {
-			mark: skill && check?.expertise ? 'E' : check?.proficient ? 'P' : '',
-			label:
-				skill && check?.expertise
-					? 'Expertise'
-					: check?.proficient
-						? 'Proficient'
-						: 'Not proficient'
-		},
+		displayStatus: checkStatus(check),
 		value: {
-			proficient: withFieldAnnotations(check?.proficient ?? false, [...path, 'proficient'], {
+			proficient: withFieldAnnotations(check?.proficient ?? '', [...path, 'proficient'], {
 				fieldName: `${label}: Proficiency`,
+				inputKind: 'boolean',
+				displayAs: 'checkbox',
 				label: 'proficient'
 			}),
 			...(skill
 				? {
-						expertise: withFieldAnnotations(check?.expertise ?? false, [...path, 'expertise'], {
+						expertise: withFieldAnnotations(check?.expertise ?? '', [...path, 'expertise'], {
 							fieldName: `${label}: Expertise`,
+							inputKind: 'boolean',
+							displayAs: 'checkbox',
 							label: 'expertise'
 						})
 					}
 				: {}),
 			bonus: withFieldAnnotations(check?.bonus ?? '', [...path, 'bonus'], {
-				fieldName: rollModifier.detailLabel(label),
+				fieldName: 'Roll modifier',
 				showPositiveSign: true,
-				label: rollModifier.label,
-				displayExplanation: rollModifier.hint,
+				label: 'Roll modifier',
+				...projectModifier(read2014Modifier(char.systemData, path)),
 				inputKind: 'number'
 			})
 		}
@@ -341,10 +341,12 @@ export const project5eSheet = (char: CharacterDocument5e2014): Sheet5eProjection
 
 	const proficiencyBonusRuntimeData: GridContentData = {
 		proficiencyBonus: withFieldAnnotations(
-			char.systemData.proficiencyBonus,
+			char.systemData.proficiencyBonus ?? '',
 			['systemData', 'proficiencyBonus'],
 			{
 				fieldName: 'Prof. Bonus',
+				showPositiveSign: true,
+				...inputReading(char.systemData.proficiencyBonus),
 				inputKind: 'number',
 				capabilities: { canEditValue: true, canEditAnnotations: true },
 				interaction: {
@@ -356,7 +358,7 @@ export const project5eSheet = (char: CharacterDocument5e2014): Sheet5eProjection
 		)
 	};
 	const abilityRuntimeColumns: Array<AbilityRuntimeColumn> = abilityMetadata.map(
-		({ key, shortLabel }) => {
+		({ key, shortLabel, label }) => {
 			const abilityData = char.systemData.abilities[key];
 			const saveData = char.systemData.saves[key];
 			const skillsForAbility = skillMetadata.filter((entry) => entry.abilityKey === key);
@@ -368,16 +370,30 @@ export const project5eSheet = (char: CharacterDocument5e2014): Sheet5eProjection
 						'ability',
 						{
 							fieldName: shortLabel,
+							groupLabel: label,
 							value: {
 								score: withFieldAnnotations(
-									abilityData.score,
+									abilityData.score ?? '',
 									['systemData', 'abilities', key, 'score'],
-									{ fieldName: 'Score', label: 'score' }
+									{
+										fieldName: 'Score',
+										label: 'Score',
+										inputKind: 'number',
+										...inputReading(abilityData.score, label)
+									}
 								),
 								mod: withFieldAnnotations(
-									abilityData.mod ?? 0,
+									abilityData.mod ?? '',
 									['systemData', 'abilities', key, 'mod'],
-									{ fieldName: 'Modifier', label: 'mod', showPositiveSign: true }
+									{
+										fieldName: 'Modifier',
+										label: 'Modifier',
+										inputKind: 'number',
+										showPositiveSign: true,
+										...projectModifier(
+											read2014Modifier(char.systemData, ['systemData', 'abilities', key])
+										)
+									}
 								)
 							}
 						}

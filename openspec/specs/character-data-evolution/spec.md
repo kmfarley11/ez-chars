@@ -8,7 +8,7 @@ Define how current character documents validate and serialize through the pre-pl
 
 ### Requirement: Linkable source identities are stable
 
-The current 5e character representation SHALL require every inventory item, spell, feature reference, language, and tool to have a stable non-empty identity. Inventory identities SHALL be unique within the inventory collection, spell identities SHALL be unique within the spell collection, feature identities SHALL be unique across general and nested feature collections, and language and tool identities SHALL each be unique within their own collection. Identity SHALL remain stable through renaming, alphabetical presentation, Pin changes, supported bulk editing, persistence, and JSON backup/restore.
+Every 5e inventory item, spell, feature reference, language and tool SHALL have a stable, non-empty identity unique within its own collection. Feature identities SHALL be unique across general and nested feature collections. Renaming, alphabetical presentation, Pin changes, supported bulk editing, persistence and JSON backup/restore SHALL preserve these identities.
 
 #### Scenario: Complete source and priority-target identities are accepted
 
@@ -124,7 +124,7 @@ The system SHALL save and export only current validated character data for each 
 
 ### Requirement: Structural defaults do not erase meaningful absence
 
-Supported character representations SHALL provide stable empty collections and semantic groups where their system permits emptiness while retaining absence for optional capabilities and unknown optional facts. Shared application operations SHALL NOT require every system to contain identical identity, class, feature, inventory, or notes structures. The existing required 2014 structural defaults SHALL remain supported; 2024 sparse records SHALL NOT require fabricated gameplay values.
+Each system SHALL keep supported empty collections and groups stable while preserving absent optional capabilities and unknown facts. Shared operations SHALL NOT require identical identity, class, feature, inventory or notes structures across systems. The 2014 sheet SHALL retain its ability groups while allowing missing scores, modifiers and proficiency bonus. Sparse 2024 records SHALL NOT require fabricated gameplay values.
 
 #### Scenario: Empty universal groups are available
 
@@ -141,9 +141,15 @@ Supported character representations SHALL provide stable empty collections and s
 - **WHEN** a 2024 character omits its class, ability scores, or other optional facts
 - **THEN** hydration, summary, editing of known values, and backup SHALL work without inventing those facts
 
+#### Scenario: Creating an empty 2014 character
+
+- **WHEN** a player creates a new 2014 character without ability scores, modifiers or proficiency bonus
+- **THEN** those inputs SHALL remain unrecorded through opening, saving unrelated information, reloading and backup
+- **AND** supplying or clearing one optional input SHALL leave other inputs and their notes intact
+
 ### Requirement: Rejected local data remains recoverable until explicit reset
 
-When stored characters cannot be loaded, the application SHALL preserve the untouched stored source, explain the compatibility problem, offer an original-data download, and require explicit confirmation before resetting that data. Ordinary demo interactions, edits, creation, deletion, or import attempts SHALL NOT overwrite the rejected source. Downloading original data SHALL NOT promise that it is a valid current backup or that it can be restored automatically. The pre-release preservation disclaimer SHALL remain visible.
+If stored characters cannot load, the application SHALL preserve the original data, explain the compatibility issue, offer the untouched source for download and require explicit confirmation to reset it. Demo interactions, edits, creation, deletion and import attempts SHALL NOT overwrite rejected data. The download SHALL NOT promise a valid current backup or automatic restoration. The pre-release preservation disclaimer SHALL remain visible.
 
 #### Scenario: Interacting after a rejected load
 
@@ -182,3 +188,24 @@ Each supported D&D system SHALL own its inventory classifications and derive equ
 - **WHEN** the user changes an item's category through focused editing
 - **THEN** it SHALL appear in the corresponding equipment group without being recreated
 - **AND** its Pin state and any supported source links SHALL remain attached to that item
+
+### Requirement: D&D modifier choices survive storage and backup
+
+Both D&D editions SHALL retain authored inputs, the active source of each modifier, inactive manual values, adjustments and associated notes through storage and supported JSON backup and restore. Calculated results and fallback contributions SHALL NOT become recorded inputs. Earlier supported totals and modifiers without a stated source SHALL be treated as manual.
+
+#### Scenario: Opening an existing character
+
+- **WHEN** a supported character already has a score of 10, an ability modifier of 0, proficiency bonus 0 and a manual skill or save total of 0
+- **THEN** all four numbers SHALL remain recorded and both the ability modifier and final total SHALL remain manual
+- **AND** opening the character SHALL NOT reinterpret any zero as missing or any manual total as an adjustment
+
+#### Scenario: Switching sources survives a mixed backup
+
+- **WHEN** a player returns an ability to calculation, keeps a skill manual, saves a negative adjustment on a save and restores a backup with both editions and Shadowdark
+- **THEN** the restored D&D character SHALL use the same sources, calculate from the restored inputs and retain the inactive ability override for reuse
+- **AND** the adjustment, notes and unrecorded inputs SHALL survive and all other characters SHALL retain their original meaning
+
+#### Scenario: Inconsistent modifier data
+
+- **WHEN** saved or imported data explicitly selects a manual source without its number or contains an invalid adjustment
+- **THEN** validation SHALL reject the invalid data through the existing protected recovery or import path without silently converting it into a calculated result or replacing a healthy collection

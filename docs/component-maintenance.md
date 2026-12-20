@@ -36,7 +36,7 @@ For tables, Design System / Molecules / Table / Composition demonstrates Table, 
 
 ### Describe the value state
 
-Use these terms alongside the interaction tier in designs, stories and reviews. For example, Arcana is a **Tier 2** field whether its total is **calculated** or a **manual override**. The examples describe the proposed [BL-090 modifier proof](backlog.md#explain-and-calculate-dd-skill-and-saving-throw-modifiers).
+Use these terms alongside the interaction tier in designs, stories and reviews. For example, Arcana is a **Tier 2** field whether its total is **calculated** or a **manual override**. Both D&D sheets use these states for ability modifiers, skills and saves.
 
 | Term                   | Meaning for the player                                                                                      |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -46,6 +46,14 @@ Use these terms alongside the interaction tier in designs, stories and reviews. 
 | Manual override        | The player’s total takes precedence, even when it matches the calculation. Mark it as manual.               |
 
 **Not recorded** describes an unset input. **None** is an explicit choice and **0** is a recorded number. A calculation can use +0 without recording either choice. Keep ordinary omissions quiet. Reserve a visible warning for an input explicitly designated as important. Use a distinct, neutral cue for a manual override. Explain both in Detail so the meaning survives touch, keyboard use and loss of color or hover cues.
+
+Keep boxed P/E before the check name. Put the pen nib or amber warning immediately before its value or placeholder. Use the full Score and Modifier labels. Give ability modifiers and check totals the same smaller, semibold italic treatment. Reserve the _mod_ suffix for populated skill and save totals. Keep the Modifier label quieter than Score and the proficiency bonus inline. In player guidance, point to the field name that opens the editor. Give each symbol a separate hover hint and keep the optional Legend collapsed initially. Reuse the same signed terms, including +0, for the total tooltip and Detail. Group related controls by accessible name so repeated values stay distinguishable.
+
+### Keep sheet additions compact
+
+Players should spot a new state or action at a glance and still be able to scan the surrounding values. Prefer a short cue beside the relevant value. Keep longer explanations in Detail. Preserve readable labels, visible focus and [touch targets](decisions/2026-07-31-require-coarse-pointer-touch-targets.md).
+
+During a proof, compare the same sheet with and without the addition at phone and desktop widths. Check what happens when the cue repeats across neighboring rows. Can players tell the states apart without hover or color? Can they still read the numbers and reach the controls? Look for avoidable wrapping, taller rows or displaced content.
 
 ### Dependency boundaries
 

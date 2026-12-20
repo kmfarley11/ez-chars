@@ -43,7 +43,7 @@ export function hoverHint(message?: string): Attachment<HTMLElement> | undefined
 			hint.popover = 'manual';
 			hint.setAttribute('role', 'tooltip');
 			hint.className =
-				'theme-panel fixed inset-auto m-0 w-max max-w-[min(24rem,95vw)] rounded border px-2 py-1 text-left text-sm font-normal normal-case leading-snug whitespace-normal shadow';
+				'theme-panel fixed inset-auto m-0 w-max max-w-[min(24rem,95vw)] rounded border px-2 py-1 text-left text-sm font-normal normal-case leading-snug whitespace-pre-line shadow';
 			hint.textContent = message!;
 			node.after(hint);
 			hint.showPopover();

@@ -48,7 +48,7 @@ Opening a supported character SHALL select its own system sheet. An incorrect-sy
 
 ### Requirement: Shared lifecycle preserves system-owned character meaning
 
-Supported systems SHALL share creation, listing, persistence, and backup workflows without requiring identical gameplay fields or layouts. Editing, annotating, prioritizing, or deleting one character SHALL NOT mutate another character, its system selection, or shared example originals. Existing supported 2014 interactions SHALL remain available after its pre-playtest data rebase.
+Supported systems SHALL share creation, listing, persistence, and backup workflows without requiring identical gameplay fields or layouts. Editing, annotating, prioritizing, or deleting one character SHALL NOT mutate another character, its system selection, or shared example originals. Existing 2014 workflows SHALL remain available, with calculated modifiers alongside preserved manual choices.
 
 #### Scenario: Independent edits across editions
 
@@ -69,8 +69,15 @@ Supported systems SHALL share creation, listing, persistence, and backup workflo
 
 - **WHEN** a 2014 user records save or skill bonuses, skill expertise, passive perception, inspiration, player name or subclass
 - **THEN** these facts SHALL be reachable through focused editing and survive storage and supported backup/restore
-- **AND** changing proficiency or expertise SHALL NOT recalculate authored bonuses or overwrite unrelated notes
+- **AND** changing proficiency or expertise SHALL update affected calculations without changing authored bonuses or overwriting unrelated notes
 - **AND** Inspiration SHALL retain its 2014 label without applying 2024 rules effects
+
+#### Scenario: Retaining independent 2014 proficiency choices
+
+- **WHEN** a 2014 player updates skill proficiency or Expertise independently
+- **THEN** each choice and its notes SHALL remain independently editable and the active manual total SHALL stay fixed
+- **AND** a proficient skill with Expertise SHALL count the proficiency bonus twice in its calculation
+- **AND** Expertise without recorded proficiency SHALL retain both original choices, explain the inconsistency in Detail and contribute +0 until proficiency is recorded
 
 ### Requirement: Restore the default example characters
 

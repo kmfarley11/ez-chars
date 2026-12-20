@@ -70,31 +70,58 @@ test.beforeEach(async ({ page, saturated }) => {
 });
 test.afterEach(({ page }) => expectNoBrowserErrors(page));
 
+test('2014 proficiency bonus keeps the signed value or missing cue beside its label', async ({
+	page
+}) => {
+	const label = page.getByRole('button', { name: 'View Prof. Bonus details', exact: true });
+	const dialog = page.getByRole('dialog').filter({ visible: true });
+	const setBonus = async (value: string) => {
+		await label.click();
+		await dialog.getByRole('button', { name: 'Edit Prof. Bonus', exact: true }).click();
+		await dialog.getByRole('spinbutton', { name: 'Prof. Bonus', exact: true }).fill(value);
+		await dialog.getByRole('button', { name: 'Save Prof. Bonus', exact: true }).click();
+		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+		await expect(label).toBeFocused();
+	};
+	await expect(label).toHaveText('Prof. Bonus:');
+	await setBonus('3');
+	const value = page.getByText('+3', { exact: true });
+	await expect(value).toBeVisible();
+	const checkLine = async (item: typeof label) => {
+		const name = (await label.boundingBox())!;
+		const box = (await item.boundingBox())!;
+		expect(box.x).toBeGreaterThanOrEqual(name.x + name.width);
+		expect(box.y + box.height / 2).toBeGreaterThan(name.y);
+		expect(box.y + box.height / 2).toBeLessThan(name.y + name.height);
+	};
+	await checkLine(value);
+	await setBonus('');
+	const warning = page.getByRole('img', { name: /Proficiency bonus missing/ });
+	await expect(warning).toBeVisible();
+	await checkLine(warning);
+});
+
 test('2014 coverage fields save independently and survive reload', async ({ page }) => {
 	const dialog = page.getByRole('dialog').filter({ visible: true });
 	await page.getByRole('button', { name: 'View Athletics details', exact: true }).click();
-	await dialog
-		.getByRole('button', { name: 'Edit (Optional) Athletics: Roll modifier', exact: true })
-		.click();
-	await dialog
-		.getByRole('spinbutton', { name: '(Optional) Athletics: Roll modifier', exact: true })
-		.fill('7');
-	await dialog
-		.getByRole('button', { name: 'Save (Optional) Athletics: Roll modifier', exact: true })
-		.click();
+	await dialog.getByRole('button', { name: 'Edit Roll modifier', exact: true }).click();
+	await dialog.getByRole('spinbutton', { name: 'Roll modifier', exact: true }).fill('7');
+	await dialog.getByRole('button', { name: 'Save Roll modifier', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Edit Athletics: Expertise', exact: true }).click();
-	await dialog.getByRole('checkbox', { name: 'Athletics: Expertise', exact: true }).check();
+	await dialog
+		.getByRole('combobox', { name: 'Athletics: Expertise', exact: true })
+		.selectOption('true');
 	await dialog.getByRole('button', { name: 'Save Athletics: Expertise', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 	await page.reload();
 	await page.getByRole('button', { name: 'View Athletics details', exact: true }).click();
-	await expect(
-		dialog.getByRole('region', { name: '(Optional) Athletics: Roll modifier', exact: true })
-	).toContainText('7');
+	await expect(dialog.getByRole('region', { name: 'Roll modifier', exact: true })).toContainText(
+		'7'
+	);
 	await dialog.getByRole('button', { name: 'Edit Athletics: Expertise', exact: true }).click();
 	await expect(
-		dialog.getByRole('checkbox', { name: 'Athletics: Expertise', exact: true })
-	).toBeChecked();
+		dialog.getByRole('combobox', { name: 'Athletics: Expertise', exact: true })
+	).toHaveValue('true');
 });
 
 test('selective centered currency keeps its read and edit alignment without changing HP', async ({
@@ -298,7 +325,7 @@ test('label buttons consistently reveal and identify their field without startin
 	const dialog = page.getByRole('dialog').filter({ visible: true });
 	for (const [label, index, field] of [
 		['Score', 0, 'Score'],
-		['Modifier', 0, 'Modifier'],
+		['Modifier', 0, 'Ability modifier'],
 		['CON Save', 0, 'CON Save: Proficiency'],
 		['Prof. Bonus', 0, 'Prof. Bonus']
 	] as const) {
@@ -358,7 +385,9 @@ test('Tier 1 notes stay independent of HP and score entry retains its paired mod
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 	await expect(notes).toBeFocused();
 	await page.getByRole('button', { name: 'View Score details', exact: true }).first().click();
-	await expect(dialog.getByRole('button', { name: 'Edit Modifier', exact: true })).toBeVisible();
+	await expect(
+		dialog.getByRole('button', { name: 'Edit Ability modifier', exact: true })
+	).toBeVisible();
 });
 
 test('scratchpad lifecycle and roleplay notes use independent edits without nested dialogs', async ({
@@ -411,21 +440,27 @@ test('scratchpad lifecycle and roleplay notes use independent edits without nest
 test('target switching rejects invalid Save and continue, then commits only a valid edit', async ({
 	page
 }) => {
-	await page.getByRole('button', { name: 'View Score details', exact: true }).first().click();
+	await page.getByRole('button', { name: 'View Athletics details', exact: true }).first().click();
 	const dialog = page.getByRole('dialog').filter({ visible: true });
-	await dialog.getByRole('button', { name: 'Edit Score', exact: true }).click();
-	await dialog.getByRole('spinbutton', { name: 'Score', exact: true }).fill('');
-	await dialog.getByRole('button', { name: 'Edit Modifier', exact: true }).click();
+	await dialog.getByRole('button', { name: 'Edit Additional modifier', exact: true }).click();
+	await dialog.getByRole('spinbutton', { name: 'Additional modifier', exact: true }).fill('1.5');
+	await dialog.getByRole('button', { name: 'Edit Roll modifier', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Save and continue', exact: true }).click();
-	await expect(dialog.getByRole('alert')).toContainText('finite number');
-	await expect(dialog.getByRole('spinbutton', { name: 'Score', exact: true })).toHaveValue('');
+	await expect(dialog.getByRole('alert')).toContainText('whole number');
+	await expect(
+		dialog.getByRole('spinbutton', { name: 'Additional modifier', exact: true })
+	).toHaveValue('1.5');
 	await dialog.getByRole('button', { name: 'Keep editing', exact: true }).click();
-	await dialog.getByRole('spinbutton', { name: 'Score', exact: true }).fill('14');
-	await dialog.getByRole('button', { name: 'Edit Modifier', exact: true }).click();
+	await dialog.getByRole('spinbutton', { name: 'Additional modifier', exact: true }).fill('14');
+	await dialog.getByRole('button', { name: 'Edit Roll modifier', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Save and continue', exact: true }).click();
-	await expect(dialog.getByRole('spinbutton', { name: 'Modifier', exact: true })).toBeFocused();
-	await dialog.getByRole('button', { name: 'Cancel Modifier edit', exact: true }).click();
-	await expect(dialog.getByRole('region', { name: 'Score', exact: true })).toContainText('14');
+	await expect(
+		dialog.getByRole('spinbutton', { name: 'Roll modifier', exact: true })
+	).toBeFocused();
+	await dialog.getByRole('button', { name: 'Cancel Roll modifier edit', exact: true }).click();
+	await expect(
+		dialog.getByRole('region', { name: 'Additional modifier', exact: true })
+	).toContainText('14');
 });
 
 saturatedTest(
@@ -522,17 +557,13 @@ test('targeted skill entry and independent saves protect dirty Close, Back and E
 	await expect(
 		dialog.getByRole('heading', { name: 'Athletics: Proficiency', exact: true })
 	).toBeFocused();
-	await dialog
-		.getByRole('button', { name: 'Edit (Optional) Athletics: Roll modifier', exact: true })
-		.click();
-	await dialog
-		.getByRole('spinbutton', { name: '(Optional) Athletics: Roll modifier', exact: true })
-		.fill('15');
-	await dialog
-		.getByRole('button', { name: 'Save (Optional) Athletics: Roll modifier', exact: true })
-		.click();
+	await dialog.getByRole('button', { name: 'Edit Roll modifier', exact: true }).click();
+	await dialog.getByRole('spinbutton', { name: 'Roll modifier', exact: true }).fill('15');
+	await dialog.getByRole('button', { name: 'Save Roll modifier', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Edit Athletics: Proficiency', exact: true }).click();
-	await dialog.getByRole('checkbox', { name: 'Athletics: Proficiency', exact: true }).check();
+	await dialog
+		.getByRole('combobox', { name: 'Athletics: Proficiency', exact: true })
+		.selectOption('true');
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 	await expect(dialog.getByRole('group', { name: 'Unsaved changes' })).toBeVisible();
 	await dialog.getByRole('button', { name: 'Keep editing', exact: true }).click();
@@ -546,12 +577,12 @@ test('targeted skill entry and independent saves protect dirty Close, Back and E
 	).toBeFocused();
 	await page.reload();
 	await page.getByRole('button', { name: 'View Athletics details', exact: true }).click();
-	await expect(
-		dialog.getByRole('region', { name: '(Optional) Athletics: Roll modifier', exact: true })
-	).toContainText('15');
+	await expect(dialog.getByRole('region', { name: 'Roll modifier', exact: true })).toContainText(
+		'15'
+	);
 	await expect(
 		dialog.getByRole('region', { name: 'Athletics: Proficiency', exact: true })
-	).toContainText('No');
+	).toContainText('Not recorded');
 });
 
 test('notes save separately and removal supports Undo before confirmation', async ({ page }) => {
@@ -585,14 +616,16 @@ test('notes save separately and removal supports Undo before confirmation', asyn
 test('invalid local save retains raw draft and clean local Cancel returns to reading', async ({
 	page
 }) => {
-	await page.getByRole('button', { name: 'View Score details', exact: true }).first().click();
+	await page.getByRole('button', { name: 'View Prof. Bonus details', exact: true }).first().click();
 	const dialog = page.getByRole('dialog').filter({ visible: true });
-	await dialog.getByRole('button', { name: 'Edit Score', exact: true }).click();
-	await dialog.getByRole('spinbutton', { name: 'Score', exact: true }).fill('');
-	await dialog.getByRole('button', { name: 'Save Score', exact: true }).click();
-	await expect(dialog.getByRole('alert')).toContainText('finite number');
-	await expect(dialog.getByRole('spinbutton', { name: 'Score', exact: true })).toHaveValue('');
-	await dialog.getByRole('button', { name: 'Cancel Score edit', exact: true }).click();
-	await expect(dialog.getByRole('button', { name: 'Edit Score', exact: true })).toBeFocused();
+	await dialog.getByRole('button', { name: 'Edit Prof. Bonus', exact: true }).click();
+	await dialog.getByRole('spinbutton', { name: 'Prof. Bonus', exact: true }).fill('-1');
+	await dialog.getByRole('button', { name: 'Save Prof. Bonus', exact: true }).click();
+	await expect(dialog.getByRole('alert')).toContainText('zero or more');
+	await expect(dialog.getByRole('spinbutton', { name: 'Prof. Bonus', exact: true })).toHaveValue(
+		'-1'
+	);
+	await dialog.getByRole('button', { name: 'Cancel Prof. Bonus edit', exact: true }).click();
+	await expect(dialog.getByRole('button', { name: 'Edit Prof. Bonus', exact: true })).toBeFocused();
 	await expect(dialog).toBeVisible();
 });

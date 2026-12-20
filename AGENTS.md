@@ -37,6 +37,7 @@ For current product scope, in/out-of-scope decisions, and success criteria, use 
 - Preserve the approved 2014 baseline while following the explicit multi-system scope and sequence in the active goals and backlog.
 - Keep current MVP docs up to date when scope or backlog changes
 - Before adding bespoke UI controls or new component patterns, scan [src/lib/](src/lib/) for existing primitives and reuse or extend them where practical; if a local primitive is not reused, call out why
+- Keep character-sheet additions easy to spot and compact. Check [sheet density](docs/component-maintenance.md#keep-sheet-additions-compact) in context, especially on phones.
 - For overflow/action menus, inspect and reuse `MenuButton`/`MenuItemButton` and their existing stories before composing local markup. Native `<details>` is for inline disclosure, not a replacement for a light-dismiss popover. Verify outside-click/tap dismissal, Escape/focus return, command handoff, and coarse-pointer sizing in the actual host; using a native element alone does not satisfy the shared interaction contract.
 - Prefer platform-native interaction primitives where they preserve required behavior, accessibility, and layout; see [the platform-native UI primitives decision](docs/decisions/2026-07-17-prefer-platform-native-ui-primitives.md) for the evaluation and exceptions.
 - For touch-oriented home or character-sheet controls, inherit the explicit coarse-pointer target policy in [the touch-target decision](docs/decisions/2026-07-31-require-coarse-pointer-touch-targets.md); update [the bounded control-family audit](docs/accessibility-control-audit.md) when a new control does not inherit a conforming shared pattern or needs an approved exception.
@@ -190,6 +191,7 @@ Agents MUST avoid bleeding implementation details into the Proposal or Specifica
 
 ### Artifact Quality & Writing Guidelines
 
+- **Proposal and proof handoffs:** Lead with a brief summary of intent, non-goals, what the player will see and any decision needed now. Link the detailed artifacts for reference. For visual decisions, identify the smallest useful interactive proof and what can wait until the owner sees it. At proof review, lead with where to look, what to try and the expected result. Keep the existing approval gates.
 - **Focus on Observable Behavior:** Keep `proposal.md` and `specs/` readable and free of technical jargon. Do not list specific filenames, code imports, class properties, or store names in these files. Describe the system requirements in terms of what the user or developer observes and what behavior MUST be preserved.
 - **Clearly Delineate Scope Limits:** Explicitly define "Non-Goals" early in the proposal to establish strict boundaries and avoid feature creep during refactoring.
 - **Identify Testing Non-Determinism in Design:** If a design involves time, random generation, or UUID/ID allocation, the design MUST specify how these dependencies are injected or mocked so that unit tests remain fully deterministic.

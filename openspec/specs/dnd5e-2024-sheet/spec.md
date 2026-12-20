@@ -55,7 +55,7 @@ The 2024 sheet SHALL use recognizable terminology from its adopted rules, while 
 
 ### Requirement: Runtime editing and detail preserve the established interaction language
 
-The 2024 sheet SHALL use the established edit-first, read-first Detail, and collection interaction tiers where applicable. Focused edits and notes SHALL save independently after validating the candidate character, protect active drafts, preserve unrelated information, and provide rejection feedback without losing editable work. Calculated context SHALL remain distinguishable from authored values. Quick freeform note entry SHALL be reachable within two deliberate control activations from the open sheet.
+The 2024 sheet SHALL use the established edit-first, read-first Detail and collection tiers where applicable. Focused edits and notes SHALL save independently after candidate character validation, protect active drafts, preserve unrelated information and give rejection feedback without losing editable work. Calculated context SHALL remain distinct from authored values. Quick freeform note entry SHALL be reachable within two deliberate control activations from the open sheet.
 
 #### Scenario: Changing runtime HP
 
@@ -76,7 +76,14 @@ The 2024 sheet SHALL use the established edit-first, read-first Detail, and coll
 
 ### Requirement: Proficiency levels are explicit without relying on hover
 
-The 2024 sheet SHALL present one compact proficiency status per skill or saving throw, with a visible key for proficiency and expertise. Focused Detail SHALL offer one proficiency-level selection: unrecorded, none, proficient, and skill expertise where applicable. The selection SHALL preserve unrelated notes and authored bonuses; the sheet SHALL NOT imply that it automatically calculates those bonuses.
+The 2024 sheet SHALL present one compact proficiency status per skill or saving throw, with a right-aligned Legend button that starts collapsed. Focused Detail SHALL offer one proficiency-level selection covering unrecorded, none, proficient and skill expertise where applicable. Saving a selection SHALL update the calculation while preserving authored modifiers, manual totals, adjustments and notes.
+
+#### Scenario: Looking up a symbol
+
+- **WHEN** a player opens Legend by keyboard, touch or pointer
+- **THEN** the centered legend SHALL distinguish P and E for check proficiency from the manual override and missing input symbols
+- **AND** each P or E on the sheet SHALL also explain its multiplier on hover
+- **AND** closing the legend SHALL leave the sheet values unchanged
 
 #### Scenario: Choosing skill expertise
 
@@ -98,9 +105,21 @@ The 2024 sheet SHALL present one compact proficiency status per skill or saving 
 - **THEN** standard skill Expertise SHALL NOT be offered as a saving-throw level
 - **AND** existing custom information SHALL remain recoverable until explicitly replaced
 
+#### Scenario: Changing proficiency with a manual total
+
+- **WHEN** a 2024 player with Intelligence +4, proficiency bonus +2 and a manual Arcana +6 selects Expertise
+- **THEN** the active total SHALL remain manual +6 and the calculated comparison SHALL show +8
+- **AND** choosing the calculated total SHALL show +8 without losing the stored +6
+
+#### Scenario: Calculating with an unusual combination
+
+- **WHEN** a 2024 skill has Expertise without recorded proficiency or a save carries an unexpected Expertise flag
+- **THEN** Detail SHALL explain that only confirmed proficiency contributes and the unusual flags SHALL remain available for review
+- **AND** the calculation SHALL NOT double the bonus for either combination
+
 ### Requirement: Collections remain usable at sparse and saturated sizes
 
-The 2024 sheet SHALL provide direct creation, focused detail/notes, and eligible confirmed removal for its authored actions, inventory, spells, and supporting record collections. These collections SHALL offer identity-owned Pin/Unpin except for compact class summaries, which SHALL omit pin controls and preserve authored class order. Large collections SHALL retain bounded responsive browsing and text search. Action timing and spell-level/Prepared filters SHALL compose with search using system-owned semantics. Pins SHALL remain global within their collection and only matching pinned records SHALL lead filtered results.
+Actions, inventory, spells and supporting records SHALL allow direct creation, focused detail and notes, and confirmed removal when eligible. Pin/Unpin SHALL follow identity except on compact class summaries, which omit pins and keep authored order. Large lists SHALL offer bounded responsive browsing and text search. Search SHALL combine with system-defined action timing, spell level and Prepared filters. Pins SHALL span the collection. Only matching pins SHALL lead results.
 
 #### Scenario: Reading compact classes
 

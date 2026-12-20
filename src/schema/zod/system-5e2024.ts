@@ -26,13 +26,20 @@ const namedRecord = itemIdentitySchema.extend({
 	detail: z.string().optional(),
 	annotations: z.array(annotationSchema).optional()
 });
+const modifierSource = z.enum(['manual', 'calculated']).optional();
 const checkSchema = z
 	.object({
 		proficient: z.boolean().optional(),
 		expertise: z.boolean().optional(),
-		bonus: signed.optional()
+		bonus: signed.optional(),
+		modifierSource,
+		additionalModifier: signed.optional()
 	})
-	.strict();
+	.strict()
+	.refine((check) => check.modifierSource !== 'manual' || check.bonus !== undefined, {
+		message: 'Enter a manual roll modifier.',
+		path: ['bonus']
+	});
 export const class5e2024Schema = namedRecord.extend({
 	level: z.number().int().min(1).max(20).optional(),
 	subclass: z.string().optional()
@@ -126,9 +133,17 @@ export const dnd5e2024SystemDataSchema = z
 				z
 					.object({
 						score: z.number().int().min(1).max(30).optional(),
-						modifier: signed.optional()
+						modifier: signed.optional(),
+						modifierSource
 					})
 					.strict()
+					.refine(
+						(ability) => ability.modifierSource !== 'manual' || ability.modifier !== undefined,
+						{
+							message: 'Enter a manual ability modifier.',
+							path: ['modifier']
+						}
+					)
 			)
 			.optional(),
 		saves: z.partialRecord(z.enum(abilityKeys2024), checkSchema).optional(),

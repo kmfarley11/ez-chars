@@ -62,6 +62,8 @@ Tier 2 covers profile/background values and singular structured cards whose deta
 
 The focused workflow is not a global or section-wide edit mode. Each explicit Save validates the full candidate character but commits only the selected small edit. New-record creation retains one complete draft and final Add. The BL-085 proof and final integrated application review are approved; final approval was recorded on 2026-10-02.
 
+D&D ability and check modifiers are read-first. Editing the number saves an independent manual override. A score edit leaves the override active and updates the comparison. **Use calculation** retains the manual number for restoration. Saving an empty manual number removes it. Keep Additional modifier before Roll modifier. Preserve separate notes on each authored input. In 2014, clearing either independent proficiency flag restores its unrecorded state. The 2024 selector changes the flag pair together. See the [coverage decision](decisions/2026-10-26-bound-2024-character-sheet-coverage.md).
+
 ## Tier 3: Scan-First Collections
 
 Tier 3 covers repeatable collections such as equipment, spells, Features, Traits, Languages, Tools, and Runtime Actions.

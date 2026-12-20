@@ -41,7 +41,10 @@
 		<p>
 			Isolated {fixture.systemData.identity.name}; changes here do not affect saved characters.
 		</p>
-		<p>Values are authored: class rules, bonuses and spell progression are not calculated.</p>
+		<p>
+			Try changing a score while a manual modifier is active. Choose Use calculation, then restore
+			the manual value.
+		</p>
 		<ul class="list-disc space-y-1 pl-5">
 			<li>HP: cancel, save, then try a negative value. Errors must retain your draft.</li>
 			<li>Species → notes: read/edit a note, inspect its source, then Back. Keep unsaved work.</li>

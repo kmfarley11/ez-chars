@@ -52,30 +52,39 @@ export const spellLevelSchema = z.union(
 
 const spellSlotLevelKeySchema = z.enum(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
 
+const modifierSource = z.enum(['manual', 'calculated']).optional();
+const checkFields = {
+	proficient: z.boolean().optional(),
+	bonus: z.number().optional(),
+	modifierSource,
+	additionalModifier: z.number().int().optional(),
+	annotations: z.array(annotationSchema).optional()
+};
+const hasManualTotal = (check: { modifierSource?: string; bonus?: number }) =>
+	check.modifierSource !== 'manual' || check.bonus !== undefined;
+
 export const abilityScoreSchema = z
 	.object({
-		score: z.number(),
+		score: z.number().optional(),
+		modifierSource,
 		mod: z.number().optional(),
 		annotations: z.array(annotationSchema).optional()
 	})
-	.strict();
+	.strict()
+	.refine((ability) => ability.modifierSource !== 'manual' || ability.mod !== undefined, {
+		message: 'Enter a manual ability modifier.',
+		path: ['mod']
+	});
 
 export const saveSchema = z
-	.object({
-		proficient: z.boolean().optional(),
-		bonus: z.number().optional(),
-		annotations: z.array(annotationSchema).optional()
-	})
-	.strict();
+	.object(checkFields)
+	.strict()
+	.refine(hasManualTotal, { message: 'Enter a manual roll modifier.', path: ['bonus'] });
 
 export const skillSchema = z
-	.object({
-		proficient: z.boolean().optional(),
-		expertise: z.boolean().optional(),
-		bonus: z.number().optional(),
-		annotations: z.array(annotationSchema).optional()
-	})
-	.strict();
+	.object({ ...checkFields, expertise: z.boolean().optional() })
+	.strict()
+	.refine(hasManualTotal, { message: 'Enter a manual roll modifier.', path: ['bonus'] });
 
 export const hitPointsSchema = z
 	.object({
@@ -429,7 +438,7 @@ const dnd5e2014SystemDataBaseSchema = z
 		characterAnnotations: z.array(annotationSchema).optional(),
 		provenance: provenance5e2014Schema.optional(),
 		level: z.number().int().min(0),
-		proficiencyBonus: z.number().int().min(0),
+		proficiencyBonus: z.number().int().min(0).optional(),
 		abilities: z
 			.object({
 				str: abilityScoreSchema,

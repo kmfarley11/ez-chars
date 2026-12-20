@@ -126,9 +126,7 @@ for (const example of [
 		await page.goto(`/iframe.html?id=${example.id}&viewMode=story`);
 		await page.getByRole('button', { name: 'View Stealth details', exact: true }).click();
 		const skill = page.getByRole('dialog', { name: 'Stealth', exact: true });
-		await expect(
-			skill.getByRole('region', { name: '(Optional) Stealth: Roll modifier' })
-		).toBeVisible();
+		await expect(skill.getByRole('region', { name: 'Roll modifier' })).toBeVisible();
 		await expect(skill.getByRole('region', { name: 'Score', exact: true })).toHaveCount(0);
 		await skill.getByRole('button', { name: 'Close', exact: true }).click();
 		const originalUrl = page.url();

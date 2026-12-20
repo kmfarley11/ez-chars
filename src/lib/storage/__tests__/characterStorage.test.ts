@@ -3,6 +3,12 @@ import { seedChars } from '$fixtures/characters.js';
 import type { CharacterWithSystemData } from '../../../schema/index.js';
 import { create5e2014Character } from '../../../schema/system.5e2014.js';
 import { create5e2024Character } from '../../../schema/system-5e2024';
+import { createShadowdarkCharacter } from '../../../schema/system-shadowdark';
+import {
+	applyCharacterImport,
+	createCharacterExportEnvelope,
+	safeParseCharacterExportEnvelope
+} from '../../../schema/importExport';
 import { installMemoryLocalStorage } from '../../../test-utils/browser.js';
 import { loadStoredCharacters, saveStoredCharacters } from '../characterStorage';
 
@@ -18,6 +24,62 @@ const cloneCharacters = (characters: CharacterWithSystemData[]) =>
 describe('character storage adapter', () => {
 	beforeEach(() => {
 		installMemoryLocalStorage();
+	});
+
+	it('round-trips inactive overrides, independent notes and absent inputs through mixed storage and JSON', () => {
+		const deps = (id: string) => ({ createId: () => id, nowIso: () => '2026-12-20T00:00:00.000Z' });
+		const old = create5e2014Character({}, deps('2014'));
+		const next = create5e2024Character({}, deps('2024'));
+		const other = createShadowdarkCharacter({}, deps('other'));
+		const note = { id: 'save-note', kind: 'note', origin: 'user', text: 'Shield' } as const;
+		old.systemData.abilities.int = { score: 18, mod: 0, modifierSource: 'calculated' };
+		old.systemData.skills.Arcana = { bonus: 0, modifierSource: 'manual', proficient: true };
+		old.systemData.saves.int = { additionalModifier: -2 };
+		old.systemData.annotations = {
+			saves: { int: { additionalModifier: { _annotations: { [note.id]: note } } } }
+		};
+		next.systemData.abilities = { int: { score: 18, modifier: 0, modifierSource: 'calculated' } };
+		next.systemData.skills = { arcana: { bonus: 0, modifierSource: 'manual', proficient: true } };
+		next.systemData.saves = { int: { additionalModifier: -2 } };
+		next.systemData.fieldNotes = { '/systemData/saves/int/additionalModifier': [note] };
+		const collection = [old, next, other];
+		const expected = structuredClone(collection);
+		expect(saveStoredCharacters(collection)).toBe(true);
+		const loaded = loadStoredCharacters([]);
+		expect(loaded.issue).toBeNull();
+		expect(loaded.characters).toEqual(expected);
+		const backup = createCharacterExportEnvelope(loaded.characters);
+		const parsed = safeParseCharacterExportEnvelope(JSON.parse(JSON.stringify(backup)));
+		if (!parsed.success) throw Error('Mixed backup did not parse');
+		const restored = applyCharacterImport([], parsed.data, 'replace').characters;
+		expect(restored).toEqual(expected);
+		expect(saveStoredCharacters(restored)).toBe(true);
+		const bytes = localStorage.getItem(CHARS_STORAGE_KEY)!;
+		expect(JSON.parse(bytes).characters).toEqual(expected);
+		expect(loadStoredCharacters([]).characters).toEqual(expected);
+		expect(collection).toEqual(expected);
+	});
+
+	it('protects healthy bytes and rejected originals when either edition carries inconsistent modifier data', () => {
+		const healthy = [create5e2014Character(), create5e2024Character()];
+		const backup = createCharacterExportEnvelope(healthy);
+		const first = create5e2014Character();
+		first.systemData.abilities.str = { modifierSource: 'manual' };
+		const second = create5e2024Character();
+		second.systemData.skills = { arcana: { additionalModifier: 0.5 } };
+		for (const invalid of [first, second]) {
+			expect(saveStoredCharacters(healthy)).toBe(true);
+			const original = localStorage.getItem(CHARS_STORAGE_KEY);
+			expect(saveStoredCharacters([invalid])).toBe(false);
+			expect(safeParseCharacterExportEnvelope({ ...backup, characters: [invalid] }).success).toBe(
+				false
+			);
+			expect(localStorage.getItem(CHARS_STORAGE_KEY)).toBe(original);
+			const bytes = JSON.stringify({ version: 1, characters: [...healthy, invalid] });
+			localStorage.setItem(CHARS_STORAGE_KEY, bytes);
+			expect(loadStoredCharacters([]).issue?.originalData).toBe(bytes);
+			expect(localStorage.getItem(CHARS_STORAGE_KEY)).toBe(bytes);
+		}
 	});
 
 	it('returns fallback characters without an issue when storage is empty', () => {

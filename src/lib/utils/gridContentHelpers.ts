@@ -1,4 +1,8 @@
-import { displayOrPlaceholder, formatReadingNumber } from '$utils/displayHelpers';
+import {
+	displayOrPlaceholder,
+	formatReadingNumber,
+	formatSignedNumber
+} from '$utils/displayHelpers';
 import { capitalizeFirstLetter } from '$utils/stringFormatters';
 import { isGridFieldArray, isGridNestedFields } from '$utils/gridFieldGuards';
 import { annotationSchema } from '../../schema/zod/core.js';
@@ -385,6 +389,13 @@ export const formatFieldValue = (
 	nestedJoiner = ' / '
 ): string => {
 	if (!shouldRenderField(field)) return '';
+	if (field.reading) {
+		return field.reading.value === undefined
+			? '—'
+			: field.showPositiveSign
+				? formatSignedNumber(field.reading.value)
+				: String(field.reading.value);
+	}
 	if (!isFieldArray(field.value) && !isNestedFields(field.value)) {
 		return typeof field.value === 'number'
 			? formatReadingNumber(field.value, field.showPositiveSign)

@@ -6,7 +6,6 @@ import {
 } from '../../../schema/fields-5e2024';
 import type { GridContentBindPath } from '$lib/utils/gridContentTypes';
 import type { SmallEditField } from '$lib/utils/smallEdit';
-import { rollModifier } from '../dnd5e-roll-modifier';
 
 export const inventoryCategories = {
 	weapons: 'Weapons',
@@ -91,26 +90,29 @@ export const sheetFields: readonly SheetFieldDefinition[] = [
 	),
 	...(['saves', 'skills'] as const).flatMap((group) =>
 		(group === 'saves' ? abilityKeys2024 : Object.keys(skillAbilities2024)).flatMap((key) =>
-			['proficient', 'expertise', 'bonus'].map((leaf) => {
+			['proficient', 'expertise', 'bonus', 'additionalModifier'].map((leaf) => {
+				const numeric = leaf === 'bonus' || leaf === 'additionalModifier';
 				const target =
 					group === 'saves'
 						? `${abilityLabels[key as keyof typeof abilityLabels]} Save`
 						: titleCase(key);
-				const label = leaf === 'bonus' ? rollModifier.label : titleCase(leaf);
+				const label = leaf === 'bonus' ? 'Roll modifier' : titleCase(leaf);
 				return {
-					...field(`${group}.${key}.${leaf}`, label, leaf === 'bonus' ? 'number' : 'boolean', [
+					...field(`${group}.${key}.${leaf}`, label, numeric ? 'number' : 'boolean', [
 						group,
 						key,
 						leaf
 					]),
-					detailLabel: leaf === 'bonus' ? rollModifier.detailLabel(target) : `${target}: ${label}`,
-					showPositiveSign: leaf === 'bonus',
-					hint: leaf === 'bonus' ? rollModifier.hint : undefined
+					detailLabel: `${target}: ${label}`,
+					showPositiveSign: numeric
 				};
 			})
 		)
 	),
-	field('proficiencyBonus', 'Prof. Bonus', 'number', ['proficiencyBonus']),
+	{
+		...field('proficiencyBonus', 'Prof. Bonus', 'number', ['proficiencyBonus']),
+		showPositiveSign: true
+	},
 	...['armor', 'weapons'].map((key) =>
 		field(`training.${key}`, `${titleCase(key)} Training`, 'text', ['training', key])
 	),

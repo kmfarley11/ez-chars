@@ -24,11 +24,16 @@ export interface SmallEditField {
 	options?: Array<string>;
 	read: () => ScalarValue;
 	display?: () => ScalarValue;
+	/** A reversible field command, subject to the same navigation guard as editing. */
+	alternative?: { label: string; commit: () => SmallEditResult };
 	showPositiveSign?: boolean;
 	commit?: (before: ScalarValue, after: ScalarValue) => SmallEditResult;
 	canClear?: boolean;
 	/** Brief always-visible guidance; longer context can use explanation. */
 	hint?: string;
+	/** Named contributions to the displayed calculation, in reading order. */
+	breakdown?: Array<{ label: string; value: string; detail: string }>;
+	editHint?: string;
 	explanation?: string;
 	notes?: SmallEditNotes;
 }

@@ -1,3 +1,4 @@
+import { proficiencyHint } from '../dnd5e-modifier-readings';
 import { abilityKeys2024, skillAbilities2024 } from '../../../schema/fields-5e2024';
 import type { GridContentData } from '$lib/utils/gridContentTypes';
 import type { SheetEditSession } from './editing/sheet-edit-session';
@@ -6,9 +7,10 @@ import { proficiencyStatus } from './proficiency-level';
 
 // Only layout/grouping lives here; bindings and writes belong to the edition's session.
 export const projectSheet = (session: SheetEditSession) => {
-	const pair = (title: string, keys: string[]): GridContentData => ({
+	const pair = (title: string, keys: string[], groupLabel?: string): GridContentData => ({
 		pair: {
 			fieldName: title,
+			groupLabel,
 			bindPath: sheetFields.find((field) => field.key === keys[0])?.path.slice(0, -1),
 			value: Object.fromEntries(
 				Object.entries(session.project(keys)).map(([key, field]) => [
@@ -48,10 +50,11 @@ export const projectSheet = (session: SheetEditSession) => {
 			key: ability,
 			title: abilityLabels[ability],
 			data: {
-				...pair(ability.toUpperCase(), [
-					`abilities.${ability}.score`,
-					`abilities.${ability}.modifier`
-				]),
+				...pair(
+					ability.toUpperCase(),
+					[`abilities.${ability}.score`, `abilities.${ability}.modifier`],
+					abilityLabels[ability]
+				),
 				...Object.fromEntries(
 					[
 						[`saves.${ability}`, 'Save'],
@@ -68,17 +71,20 @@ export const projectSheet = (session: SheetEditSession) => {
 							typeof fields[`${key}.${leaf}`].value === 'boolean'
 								? (fields[`${key}.${leaf}`].value as boolean)
 								: undefined;
+						const status = proficiencyStatus(
+							{
+								proficient: booleanValue('proficient'),
+								expertise: booleanValue('expertise')
+							},
+							key.startsWith('skills.')
+						);
+						const hint = proficiencyHint(status.mark);
 						return [
 							key,
 							{
 								fieldName: label,
-								displayStatus: proficiencyStatus(
-									{
-										proficient: booleanValue('proficient'),
-										expertise: booleanValue('expertise')
-									},
-									key.startsWith('skills.')
-								),
+								groupLabel: key.startsWith('saves.') ? `${abilityLabels[ability]} Save` : label,
+								displayStatus: hint ? { ...status, hint } : status,
 								bindPath: ['systemData', ...key.split('.'), 'proficient'],
 								value: Object.fromEntries(
 									Object.entries(fields).map(([path, field]) => [

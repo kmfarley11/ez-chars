@@ -63,7 +63,7 @@ These lightweight queues record priority membership only. Detailed definitions l
 
 #### Preferred before the first playtest — time permitting
 
-- [`BL-090` — Explain and calculate D&D skill and saving throw modifiers](#explain-and-calculate-dd-skill-and-saving-throw-modifiers)
+- [`BL-093` — Explain Shadowdark ability modifiers](#explain-shadowdark-ability-modifiers)
 - [`BL-087` — Bring contextual rules references into focused editing](#bring-contextual-rules-references-into-focused-editing)
 - [`BL-092` — Keep dialog dismissal controls in a consistent position](#keep-dialog-dismissal-controls-in-a-consistent-position)
 
@@ -72,7 +72,7 @@ These lightweight queues record priority membership only. Detailed definitions l
 - [`BL-091` — Shorten local verification while preserving regression coverage](#shorten-local-verification-while-preserving-regression-coverage)
 - [`BL-066` — Prove bounded fillable-PDF interoperability](#prove-bounded-fillable-pdf-interoperability)
 - [`BL-083` — Investigate scene-aware runtime guidance and focus](#investigate-scene-aware-runtime-guidance-and-focus) _(trigger-deferred and omitted from the recommended sequence until multi-system navigation evidence exists)_
-- [`p1-010` — Add GitHub Actions for quality gates](#add-github-actions-for-quality-gates) _(trigger-deferred and omitted from the recommended sequence until CI needs justify it)_
+- [`p1-010` — Add GitHub Actions for quality gates](#add-github-actions-for-quality-gates-and-release-orchestration) _(trigger-deferred and omitted from the recommended sequence until CI needs justify it)_
 
 ### P2 — Future Feature Work
 
@@ -85,7 +85,7 @@ _Goal: First External Playtest_
 
 The queues above record strategic priority membership; this list records the dependency-aware action order and may omit blocked or trigger-deferred items.
 
-1. Start with [BL-090](#explain-and-calculate-dd-skill-and-saving-throw-modifiers) for explainable skill and save totals. Revisit [BL-091](#shorten-local-verification-while-preserving-regression-coverage) after that work if verification time still warrants broader changes.
+1. If time permits, use [BL-093](#explain-shadowdark-ability-modifiers) to compare calculated and manual ability modifiers on a Shadowdark crawler and a sparse hireling.
 2. Follow with `BL-087` for contextual rules alongside editing if time remains.
 3. If time permits, use [BL-092](#keep-dialog-dismissal-controls-in-a-consistent-position) to align dialog footers across the app and all three sheets.
 4. `BL-072` is the next required step. Rehearse representative, sparse and saturated characters across all three systems, including any selected improvements. Resolve readiness gaps before external handoff.
@@ -359,31 +359,13 @@ ID: `BL-087`
 - **Success:** From a class edit, open the appropriate rules location, read it, return to or continue the pending edit, and save/cancel without losing input or unexpectedly navigating the sheet. The same flow remains comprehensible on a phone and with keyboard navigation; user notes stay distinguishable and exports acquire no catalog-generated annotations.
 - **Recommended workflow:** Full OpenSpec change: durable contextual-reference behavior changes plus interacting reader/dialog, focus, navigation, and draft boundaries merit coordinated proposal/design/tasks. Require a named human proof before broader target/system rollout. Amend the existing viewer/dialog ADR if the workspace or focus-ownership policy changes; merely reusing an established contract does not require a new ADR. Resolve catalog coverage and the workspace alternative during planning/proof before propagation.
 
-### Explain and calculate D&D skill and saving throw modifiers
-
-ID: `BL-090`
-
-- **Purpose** — During BL-088 review, Stealth’s proficiency selector and editable total left the owner unsure whether to add proficiency again. Give D&D 2014 and 2024 players one number to roll with and explain where it came from, even on a partially filled sheet.
-- **Included behavior**
-  - Calculate skills and saves automatically as information becomes available. Show one signed total per row. In Detail, show the recorded ability modifier, proficiency contribution and optional signed **Additional modifier**. Apply the proficiency bonus once for proficiency and twice for skill Expertise. Saves omit Expertise.
-  - **Proficiency** is the choice on a skill or save. **Not recorded** and **None** both contribute +0 without a warning. Keep the distinction visible in Detail. Explain the assumption without saving a choice on the player’s behalf.
-  - **Proficiency bonus** is the character-wide number. Make this the only field with a visible missing-value warning in this change. Flag it once at its source. Where a calculation needs the missing bonus, keep the total usable with a provisional +0 contribution and explain it in Detail. Avoid repeating the warning down the sheet. A recorded 0 clears the warning.
-  - **Manual override** takes precedence. Preserve entered and imported totals, including zero and values that happen to match the calculation. Use a distinct neutral marker. Explain that proficiency and adjustments do not change the manual number. Show the calculated comparison when available and let the player switch back and forth without losing the manual value. Preserve the choice, inputs and notes through edits, reload and JSON backup/restore.
-  - **Genuine absence** — Prefer allowing a missing proficiency bonus on new 2014 characters and leaving both the bonus and ability modifiers unset until recorded. Ability modifiers already allow absence but currently display a fallback zero. Preserve every existing stored zero. Keep unused rows quiet and preserve sparse 2024 characters.
-- **Excluded behavior** — Other warnings or calculations, character creation redesign, deriving proficiency from level, inferring gear or class effects, temporary dice and advantage, and changes to Shadowdark.
-- **Ambiguities to resolve** — Prove when a partially populated row without an ability modifier can show a useful result. Preserve atypical proficiency flags and their notes while deciding how to explain them. Confirm the 2014 absence policy before changing stored data.
-- **Success** — Mira’s saved Arcana +6 starts manual. Switching to calculation shows Intelligence +4 and proficiency +2. Adding +1 gives +7 and choosing Expertise gives +9. Returning to manual restores +6. With Intelligence +4, ordinary proficiency and no bonus or adjustment, show provisional +4. Entering a bonus of 0 leaves +4 and clears the warning. An unrecorded skill proficiency alone never triggers a warning.
-- **Human checkpoint — Modifier breakdown and overrides** — Use the existing D&D 2024 Character Sheet / Representative and Sparse stories on phone and desktop. Start with Detail as the primary explanation. A tooltip can supplement it. Review the [four value states](component-maintenance.md#describe-the-value-state) before applying the pattern to both editions and every skill and save.
-  - With Mira, switch sources while both totals equal +6. Verify that the player can identify the active source by touch and keyboard without relying on color or hover.
-  - With Pip, check that unused rows stay quiet. Record an ability modifier, compare unrecorded proficiency with None, then choose proficiency and supply the missing bonus. Check that the warning appears only at the bonus field and clears on entry.
-- **Recommended workflow** — Full OpenSpec change. Coordinate the [2014](../openspec/specs/multi-system-characters/spec.md) and [2024](../openspec/specs/dnd5e-2024-sheet/spec.md) requirements, [meaningful absence](../openspec/specs/character-data-evolution/spec.md#requirement-structural-defaults-do-not-erase-meaningful-absence), storage compatibility, proof and rollout. Amend the [paired sheet coverage ADR](decisions/2026-10-26-bound-2024-character-sheet-coverage.md) when the data decision is accepted.
-
 ### Shorten local verification while preserving regression coverage
 
 ID: `BL-091`
 
 - **Purpose:** Reduce the time contributors and coding agents spend waiting for reliable feedback, especially during comprehensive runs.
-- **Status (2026-12-19)** — Initial optimization pass completed and accepted. Routine verification remains approximately two minutes, with Chromium accounting for most of the elapsed time. Defer broader suite restructuring until after BL-090. Preserve existing regression coverage and require explicit approval before changing default test selection or pruning scenarios.
+- **Status (2026-12-19)** — Initial optimization pass completed and accepted. Routine verification remains approximately two minutes, with Chromium accounting for most of the elapsed time. Revisit broader suite changes if repeated browser timings or reruns continue to slow routine work. Preserve existing regression coverage and require explicit approval before changing default test selection or pruning scenarios.
+- **BL-090 evidence (2026-12-20)** — Chromium ran 128 app checks in about 90 seconds. Three other browser projects took 6.8 minutes with four workers. A Firefox PDF text timeout and its serial successor passed in isolation. One static Storybook build hit a file-watch limit and passed with polling. Check for recurrence when reassessing verification time. Keep the existing test selection and timeouts.
 - **Delivered** — [Routine smoke](verification.md#routine-smoke-gate) uses separate content caches for both formatting passes and ESLint. Comprehensive verification runs the unit suite once with coverage. Browser checks skip redundant navigation, use smaller fixtures where possible and capture six review screenshots on request. Worker defaults and all 520 project/test combinations stayed unchanged.
 - **Measured results** — On Node 22.23.4, smoke took 118.7 s before cleanup, 122.0 s with empty caches and 115.4 / 118.5 s warm. Each run passed 432 unit, 125 Chromium and 118 Storybook checks with five Chromium skips. Warm lint took 2.3 s versus 12.5 s uncached. Browser variation leaves the overall gain uncertain. Coverage ran the same 432 tests in 57 files with 97.6% line coverage in the configured boundary, saving a separate 3.7 s unit pass.
 - **Worker comparison** — Eight journeys across four projects passed in 48.3 s with one worker and 33.9 s with two. Reproduce with `npx playwright test --grep '2014 coverage fields|selective centered currency|saturated collection keeps query|2024 saturated spells|produces zero horizontal|direct reference entry|notes preserve the flag' --workers=1`, then change to `--workers=2`. The two-worker browser matrix took 9m 35s with 492 passes, 27 skips, no retries and one [WebKit reset focus failure](#harden-the-three-system-external-playtest-matrix). The focused retest passed after the fix. The full serial `verify:all` duration remains unmeasured.
@@ -407,13 +389,25 @@ ID: `BL-092`
 - **Success** — Repeat the dismissal checks on Home and all three sheets with touch and keyboard. Verify that scrolling and wrapping leave the footer usable, Escape respects unsaved changes, and focus returns to the invoking control or a stable fallback.
 - **Recommended workflow** — Use a compact OpenSpec change to add a placement requirement to [accessible sheet interactions](../openspec/specs/accessible-sheet-interactions/spec.md). A short proposal, design and task list can coordinate the shared layout, exceptions and review. Reuse the existing split footer. No ADR is needed.
 
+### Explain Shadowdark ability modifiers
+
+ID: `BL-093`
+
+- **Purpose** — Shadowdark players currently enter a score and its modifier separately. Let them see the modifier from a recorded score and immediately recognize a value they entered themselves.
+- **Included behavior** — Calculate signed modifiers for all six abilities using Shadowdark’s own rules. Distinguish a missing score from a manual modifier with compact, separately explained cues before the values. Keep every recorded modifier manual, including +0 and values equal to the calculation. Editing or clearing the score preserves an active override. **Use calculation** keeps the manual value available to restore. Clearing the override removes it. Preserve notes and the selected source across reload and mixed JSON backups. Never save an assumed score or a computed result as authored data.
+- **Excluded behavior** — D&D proficiency, skills and saves, attack and damage calculations, character generation and new rules content. Stay within the [external-source baseline](active-goals.md) for user-authored characters.
+- **Ambiguities** — Confirm score boundaries and what to show when a score is absent, including after switching away from a manual value. Try keeping untouched pairs quiet on a sparse hireling and showing **!** at a missing score when a modifier exists. Decide whether a provisional +0 helps when calculation is selected without a score.
+- **Human checkpoint — Missing scores and overrides** — Compare Strength in the existing Shadowdark Character Sheet / Crawler and Hireling stories at phone and desktop widths. Review the missing-score cue, pen nib and source explanation before extending the behavior to the remaining abilities.
+- **Success** — Vale Flint’s Strength 14 and manual +2 retain the nib until the player chooses calculation. Changing the score updates the calculated result while +2 remains restorable. On Nell Reed, record a standalone +0, add a note and restore a three-system backup. Verify that the score remains absent, the manual zero and note survive, and the other characters are unchanged.
+- **Recommended workflow** — Use a focused full OpenSpec change. The [Shadowdark sheet](../openspec/specs/shadowdark-sheet/spec.md) and [character data](../openspec/specs/character-data-evolution/spec.md) requirements need coordinated changes for sparse presentation, editing and backup compatibility. Amend the [versioning ADR](decisions/2026-07-18-version-and-normalize-5e-character-data.md) for the saved v0 source choice.
+
 ## Ideation Sandbox (Raw / Rough Ideas)
 
 This content is a work in progress to dump rough thoughts, brainstorms, and refactor wishes before prioritizing or organizing them.
 
 ### Roughly Prioritized and Vaguely Refined
 
-- Explore selective warnings and manual overrides beyond [BL-090](#explain-and-calculate-dd-skill-and-saving-throw-modifiers).
+- Explore selective warnings and manual overrides beyond [BL-090](../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/design.md).
   - _Possible uses_ — Flag missing maximum HP or explain manual to-hit and damage values if those calculations are introduced. A future character creation flow could reuse the distinction between an unset value and a recorded zero.
   - _Constraints_ — Keep sparse characters usable and agree on each important field individually. Preserve player-entered values. Avoid a blanket requirement to fill in the sheet.
   - _Refinement trigger_ — Revisit a specific field when the modifier proof or playtest shows a missed input or confusion about where a number came from, or when character creation work needs that distinction.
@@ -611,6 +605,7 @@ This content is a work in progress to dump rough thoughts, brainstorms, and refa
   - _Constraints_: Preserve stable identities and annotations, avoid duplicating editable content across canonical records and grants, retain offline ownership, and do not add provider-specific fields to generic core records prematurely.
   - _Refinement trigger_: Refine before background features become action sources or before an external compendium begins adding or enriching character-owned features.
 - Reconcile existing OpenSpec specifications with OpenSpec 2.x `--strict` validation warnings in an isolated spec-hygiene pass.
+  - **2026-12-20 after BL-090 archive** — All 23 items pass regular validation. All four merged specs pass strict validation. Nine other main specs and BL-066 retain the same length or placeholder-purpose warnings seen before the merge.
   - _Why_: Upgrading `@fission-ai/openspec` to `2.4.1` keeps `openspec validate --all` passing (`22/22`), but `openspec validate --all --strict` now warns on 12 existing specs/changes (requirements exceeding 500 characters and the placeholder `## Purpose` in `openspec/specs/developer-workflow/spec.md`). Rewriting approved normative specs during a dependency upgrade would add unnecessary churn and risk drifting requirement meaning.
   - _Current direction_: Keep non-strict `openspec validate --all` as the baseline for existing specs until a dedicated, isolated spec-hygiene pass splits overly long requirement statements into focused requirements/scenarios and fills in `developer-workflow`'s Purpose without changing behavior. Keep future new specs concise enough to satisfy `--strict`.
   - _Constraints_: Perform in isolation from feature work or dependency upgrades; preserve all approved behavioral intent and scenarios without weakening normative coverage.
@@ -648,12 +643,12 @@ Success:
 
 ## Done Recently
 
+- `2026-12-20 13:12 EST` completed `BL-090`. The owner approved explainable ability, skill and saving throw modifiers in D&D 2014 and 2024. Missing inputs stay unrecorded, and manual overrides survive score edits, reload and JSON backup. [Archived verification](../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/verify.md#integrated-rollout) covers the rollout and final review. [BL-093](#explain-shadowdark-ability-modifiers) tracks Shadowdark separately.
+
 - `2026-12-14` completed `BL-071`. The owner approved the Shadowdark sheet for crawlers and sparse hirelings, carried-slot tracking, mixed-system backups, example reset and external rules outlines. All three systems expose Source notices. [Archived verification](../openspec/changes/archive/2026-12-14-bl-071-add-shadowdark-sheet/verify.md) records the proof and rollout. BL-072 owns device and readiness checks.
 
-- `2026-12-06` completed `BL-088`. Both D&D sheets now support direct field activation, focused skill and save dialogs, and signed modifiers. The owner approved the ordinary-sheet rollout. [Archived verification](../openspec/changes/archive/2026-12-06-bl-088-improve-field-editing-ergonomics/verify.md) records both proofs and the final checks. BL-090 owns calculated skill and save totals.
+- `2026-12-06` completed `BL-088`. Both D&D sheets now support direct field activation, focused skill and save dialogs, and signed modifiers. The owner approved the ordinary-sheet rollout. [Archived verification](../openspec/changes/archive/2026-12-06-bl-088-improve-field-editing-ergonomics/verify.md) records both proofs and the final checks.
 
 - `2026-11-06` completed `BL-089`: extended shared Tier 1 controls to booleans and text, placed both editions' Inspiration in Live state and made 2024 Conditions editable inline, preserving optional values, notes and validation. Final approval includes mobile short-text geometry and split browser journeys with passing default-concurrency smoke evidence. [Archived verification](../openspec/changes/archive/2026-11-06-bl-089-edit-first-boolean-text-fields/verify.md) retains the proof, reproduction and closure results; BL-088 and the sheet-coverage ideation entry retain broader tap-to-edit and 2014 Conditions follow-ups.
 
 - `2026-10-28` completed `BL-070`: delivered the owner-approved authored 2024 sheet, minimal system lifecycle/dispatch, protected rejected-data recovery and mixed JSON workflows, shared interaction/navigation/source-detail controls, and paired official-sheet coverage decisions. Archived six capability deltas and verified the major toolchain maintenance; the bounded deepmerge audit exception, browser watches and device gaps remain explicitly owned by BL-072.
-
-- `2026-10-16` completed `BL-086`: reorganized shared UI and system-owned compositions, delivered isolated production-backed Bryltin/Zindra/Saturated Pages and generic Tier 1/2/3 sandboxes, retired superseded proofs with mapped evidence, and documented naming, ownership, reuse, and contributor navigation. Final approval and archival preserve accepted verification limitations and backlog-owned follow-ups.

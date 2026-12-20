@@ -11,6 +11,16 @@ import {
 	saturatedCharacter5e2024
 } from './characters-5e2024';
 
+// These two existing examples previously inherited these recorded values from the factory.
+const originalAbilities = () => ({
+	str: { score: 10, mod: 0 },
+	dex: { score: 10, mod: 0 },
+	con: { score: 10, mod: 0 },
+	int: { score: 10, mod: 0 },
+	wis: { score: 10, mod: 0 },
+	cha: { score: 10, mod: 0 }
+});
+
 export const bryltin: CharacterDocument5e2014 = create5e2014Character({
 	name: 'Bryltin Brewhammer',
 	meta: {
@@ -23,6 +33,7 @@ export const bryltin: CharacterDocument5e2014 = create5e2014Character({
 			ancestryLineage: 'hill dwarf'
 		},
 		level: 8,
+		abilities: originalAbilities(),
 		proficiencyBonus: 2,
 		race: { name: 'hill dwarf' },
 		classes: [
@@ -46,6 +57,7 @@ export const zindra: CharacterDocument5e2014 = create5e2014Character({
 			ancestryLineage: 'wood elf'
 		},
 		level: 8,
+		abilities: originalAbilities(),
 		proficiencyBonus: 2,
 		race: { name: 'wood elf' },
 		classes: [

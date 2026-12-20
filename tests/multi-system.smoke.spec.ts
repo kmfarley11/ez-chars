@@ -1,4 +1,6 @@
 // Real-route evidence complements the isolated production-backed catalog examples.
+import { createShadowdarkCharacter } from '../src/schema/system-shadowdark';
+import { create5e2024Character } from '../src/schema/system-5e2024';
 import { expect } from '@playwright/test';
 import { test, saturatedTest } from './fixtures/sheet-test';
 import { e2eCharacter } from './fixtures/characters';
@@ -54,10 +56,136 @@ for (const { route, character, sheetName, characterName } of [
 	});
 }
 
+test('mixed backup restores the active total, inactive override, adjustment and notes on both sheets', async ({
+	page
+}) => {
+	const old = structuredClone(e2eCharacter);
+	const modern = create5e2024Character({ name: 'Saved 2024' });
+	const other = createShadowdarkCharacter();
+	const note = {
+		id: 'save-note',
+		kind: 'note',
+		origin: 'user',
+		text: 'Shield adjustment'
+	} as const;
+	Object.assign(old.systemData, {
+		abilities: {
+			...old.systemData.abilities,
+			int: { score: 18, mod: 0, modifierSource: 'calculated' }
+		},
+		skills: { Arcana: { bonus: 0, modifierSource: 'manual' } },
+		saves: { int: { additionalModifier: -2 } },
+		annotations: { saves: { int: { additionalModifier: { _annotations: { [note.id]: note } } } } }
+	});
+	modern.systemData.abilities = { int: { score: 18, modifier: 0, modifierSource: 'calculated' } };
+	modern.systemData.skills = { arcana: { bonus: 0, modifierSource: 'manual' } };
+	modern.systemData.saves = { int: { additionalModifier: -2 } };
+	modern.systemData.fieldNotes = { '/systemData/saves/int/additionalModifier': [note] };
+	const backup = {
+		kind: 'ez-chars.character-export',
+		version: 1,
+		exportedAt: '2026-12-20T00:00:00.000Z',
+		characters: [old, modern, other]
+	};
+	await page.goto('/ez-chars/');
+	const choose = page.waitForEvent('filechooser');
+	await page.getByRole('button', { name: 'Import Characters' }).click();
+	await (
+		await choose
+	).setFiles({
+		name: 'mixed.json',
+		mimeType: 'application/json',
+		buffer: Buffer.from(JSON.stringify(backup))
+	});
+	const dialog = page.getByRole('dialog').filter({ visible: true });
+	await dialog.getByRole('button', { name: 'Replace All' }).click();
+	await expect(dialog).toContainText('Replaced local characters with 3 imported');
+	for (const [route, id, save] of [
+		['5e', old.meta.id, 'INT Save'],
+		['5e2024', modern.meta.id, 'Intelligence Save']
+	]) {
+		await page.goto(`/ez-chars/charsheets/${route}?id=${id}`);
+		const row = (name: string) => page.getByRole('group', { name, exact: true });
+		await expect(row('Intelligence')).toContainText('+4');
+		await expect(row('Arcana')).toContainText('+0 mod');
+		await expect(row(save)).toContainText('+2 mod');
+		await row(save)
+			.getByRole('button', { name: /View .*Save details/ })
+			.click();
+		await dialog
+			.getByRole('region', { name: 'Additional modifier', exact: true })
+			.getByRole('button', { name: '1 note', exact: true })
+			.click();
+		await expect(dialog).toContainText('Shield adjustment');
+		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+		await row('Intelligence').getByRole('button', { name: 'View Modifier details' }).click();
+		await dialog.getByRole('button', { name: 'Restore manual +0' }).click();
+		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+		await expect(row(save)).toContainText('-2 mod');
+	}
+});
+
 for (const [route, id] of [
 	['5e', e2eCharacter.meta.id],
 	['5e2024', sparseCharacter5e2024.meta.id]
 ]) {
+	test(`modifier choices survive score edits, clearing and reload on ${route}`, async ({
+		page
+	}) => {
+		const dialog = page.getByRole('dialog').filter({ visible: true });
+		const button = (name: string) => page.getByRole('button', { name, exact: true });
+		const number = async (label: string, value: string) => {
+			await button('Edit ' + label).click();
+			await dialog.getByRole('spinbutton', { name: label, exact: true }).fill(value);
+			await button('Save ' + label).click();
+		};
+		await page.goto(`/ez-chars/charsheets/${route}?id=${id}`);
+		const strength = page.getByRole('group', { name: 'Strength', exact: true });
+		const score = strength.getByRole('button', { name: 'View Score details', exact: true });
+		const skill = button('View Athletics details');
+		const warning = strength.getByRole('img', { name: /Strength score missing/ });
+		await score.click();
+		await number('Ability modifier', '3');
+		await number('Score', '20');
+		await expect(dialog).toContainText('Manual +3');
+		await expect(dialog).toContainText('Calculated +5');
+		await button('Close').click();
+		await expect(score).toBeFocused();
+		await skill.click();
+		await expect(dialog).toContainText('Calculated +3');
+		await number('Roll modifier', '8');
+		await button('Close').click();
+		await score.click();
+		await button('Use calculation').click();
+		await button('Close').click();
+		await page.reload();
+		await skill.click();
+		await expect(dialog).toContainText('Manual +8');
+		await expect(dialog).toContainText('Calculated +5');
+		await button('Use calculation').click();
+		await button('Close').click();
+		await score.click();
+		await expect(button('Restore manual +3')).toBeVisible();
+		await number('Score', '');
+		await expect(dialog).toContainText('Provisional +0');
+		await button('Close').click();
+		await page.reload();
+		await expect(warning).toBeVisible();
+		await skill.click();
+		await expect(button('Restore manual +8')).toBeVisible();
+		await expect(dialog.getByRole('definition').first()).toHaveText(
+			/\+0\s*\(not recorded, using 10\)/
+		);
+		await button('Close').click();
+		await score.click();
+		await button('Restore manual +3').click();
+		await button('Close').click();
+		await expect(warning).toBeVisible();
+		await expect(page.getByRole('group', { name: 'Athletics', exact: true })).toContainText(
+			'+3 mod'
+		);
+	});
+
 	test(`field editing scopes Stealth and preserves independent saves on ${route}`, async ({
 		page,
 		isMobile
@@ -74,40 +202,40 @@ for (const [route, id] of [
 		await expect(dialog.getByRole('heading', { name: 'Score', exact: true })).toHaveCount(0);
 		const proficiency = dialog.getByRole('region', { name: 'Stealth: Proficiency', exact: true });
 		await proficiency.getByText(/^(Yes|No|Not recorded|Proficient|None|Expertise)$/).click();
-		await expect(proficiency.getByRole(route === '5e' ? 'checkbox' : 'combobox')).toBeFocused();
+		await expect(proficiency.getByRole('combobox')).toBeFocused();
 		await proficiency.getByRole('button', { name: 'Cancel Stealth: Proficiency edit' }).click();
-		await dialog
-			.getByRole('button', { name: 'Edit (Optional) Stealth: Roll modifier', exact: true })
-			.click();
+		await dialog.getByRole('button', { name: 'Edit Roll modifier', exact: true }).click();
 		await dialog.getByRole('spinbutton').fill('8');
-		await dialog
-			.getByRole('button', { name: 'Save (Optional) Stealth: Roll modifier', exact: true })
-			.click();
+		await dialog.getByRole('button', { name: 'Save Roll modifier', exact: true }).click();
 		const bonus = dialog.getByRole('region', {
-			name: '(Optional) Stealth: Roll modifier',
+			name: 'Roll modifier',
 			exact: true
 		});
-		const explanation = await bonus.getByText(/Leave blank to track proficiency alone/).innerText();
-		await bonus.getByText('+8', { exact: true }).click();
+		await expect(bonus.getByRole('term')).toHaveText(['DEX', 'Proficiency', 'Other mod']);
+		const terms = await bonus.getByRole('definition').allInnerTexts();
+		await bonus.getByText('Manual +8', { exact: true }).click();
 		await expect(dialog.getByRole('spinbutton')).toHaveValue('8');
 		await dialog.getByRole('spinbutton').fill('9');
-		await dialog
-			.getByRole('button', { name: 'Cancel (Optional) Stealth: Roll modifier edit' })
-			.click();
+		await dialog.getByRole('button', { name: 'Cancel Roll modifier edit' }).click();
 		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 		await expect(entry).toBeFocused();
 		expect(Math.abs((await page.evaluate(() => window.scrollY)) - sheetY)).toBeLessThanOrEqual(2);
 		await page.reload();
 		await expect(page.getByRole('note', { name: 'Field editing proof' })).toHaveCount(0);
 		if (!isMobile) {
-			const summary = page.getByText('Roll modifier: +8', { exact: true }).first();
+			const summary = page
+				.getByRole('group', { name: 'Stealth', exact: true })
+				.getByText('+8 mod', { exact: true });
 			await summary.hover();
-			await expect(page.getByRole('tooltip')).toHaveText(explanation);
+			const tooltip = page.getByRole('tooltip');
+			await expect(tooltip).toContainText('Manual +8');
+			for (const [index, label] of ['DEX', 'Proficiency', 'Other mod'].entries())
+				await expect(tooltip).toContainText(label + ' ' + terms[index].replace(/\s+/g, ' '));
 			await expect(dialog).toHaveCount(0);
 			await page.keyboard.press('Escape');
 		}
 		await entry.click();
-		await expect(bonus.getByText('+8', { exact: true })).toBeVisible();
+		await expect(bonus.getByText('Manual +8', { exact: true })).toBeVisible();
 		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 		await page
 			.getByRole('button', {
@@ -117,7 +245,9 @@ for (const [route, id] of [
 			.first()
 			.click();
 		await expect(dialog.getByRole('region', { name: 'Score', exact: true })).toBeVisible();
-		await expect(dialog.getByRole('region', { name: 'Modifier', exact: true })).toBeVisible();
+		await expect(
+			dialog.getByRole('region', { name: 'Ability modifier', exact: true })
+		).toBeVisible();
 		await expect(dialog.getByRole('region', { name: /Proficiency/ })).toHaveCount(0);
 	});
 }
@@ -400,7 +530,11 @@ test('2024 optional regions support focused authorship, spell sources and reload
 	await dialog.getByRole('button', { name: 'Save Arcana: Proficiency', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 	await expect(page.getByRole('img', { name: 'Arcana: Expertise', exact: true })).toBeVisible();
-	await expect(page.getByText('Expertise (×2, skills only)', { exact: false })).toBeVisible();
+	const legend = page.getByRole('button', { name: 'Legend', exact: true });
+	await expect(legend).toHaveAttribute('aria-expanded', 'false');
+	await legend.click();
+	await expect(page.getByText('Expertise ×2 (skills only)', { exact: false })).toBeVisible();
+	await legend.click();
 	const slot = page.getByRole('region', { name: 'Level 1 spell slots', exact: true });
 	await slot.getByRole('button', { name: 'View Level 1 details', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Edit Max', exact: true }).click();

@@ -66,6 +66,7 @@
 		}>
 	>([]);
 	let sourceError = $state('');
+	let commandError = $state<{ key: string; message: string }>();
 	let sourceInvoker: HTMLElement | undefined;
 	let editor = $state.raw<Editor>();
 	let operation = $state.raw<{
@@ -182,6 +183,16 @@
 			});
 		});
 	};
+	const runAlternative = (
+		field: SmallEditField,
+		command: NonNullable<SmallEditField['alternative']>,
+		invoker: HTMLElement
+	) =>
+		navigate(() => {
+			const result = command.commit();
+			commandError = result.ok ? undefined : { key: field.key, message: result.message };
+			void restore(invoker);
+		});
 	const startOperation = (action: SmallEditAction, invoker: HTMLElement) =>
 		navigate(() => {
 			removingRecord = false;
@@ -211,6 +222,7 @@
 		noteIndex?: number
 	) =>
 		navigate(() => {
+			commandError = undefined;
 			const before = field.read();
 			const unset = !!field.canClear && before === undefined;
 			removingRecord = false;
@@ -439,7 +451,7 @@
 					>
 						<p
 							class={[
-								'min-w-0 whitespace-pre-wrap break-words',
+								'min-w-0 whitespace-pre-wrap wrap-break-word',
 								surfaceEdit && 'grow select-text',
 								surfaceEdit &&
 									field.kind === 'number' &&
@@ -469,7 +481,35 @@
 						{/if}
 					</div>
 				{/if}
-				{#if field.hint}<p class="theme-text-muted text-sm">{field.hint}</p>{/if}
+				{#if editor?.field.key === field.key && editor.kind === 'value' && field.editHint}
+					<p class="theme-text-muted text-sm">{field.editHint}</p>
+				{:else}
+					{@const breakdown = field.breakdown}
+					{#if field.hint}<p class="theme-text-muted text-sm">{field.hint}</p>{/if}
+					{#if breakdown}
+						<dl class="mt-1 grid grid-cols-[auto_auto_1fr] gap-x-2 text-sm">
+							{#each breakdown as term (term.label)}
+								<dt class="font-medium">{term.label}</dt>
+								<dd class="contents">
+									<span class="text-right font-semibold tabular-nums">{term.value}</span>
+									<span class="theme-text-muted">({term.detail})</span>
+								</dd>
+							{/each}
+						</dl>
+					{/if}
+				{/if}
+				{#if editor?.field.key !== field.key || editor.kind !== 'value'}
+					{@const command = field.alternative}
+					{#if command}
+						<button
+							class={buttonClass}
+							onclick={(event) => runAlternative(field, command, event.currentTarget)}
+						>
+							{command.label}
+						</button>
+					{/if}
+				{/if}
+				{#if commandError?.key === field.key}<p role="alert">{commandError.message}</p>{/if}
 				{#if field.explanation}<details class="text-sm">
 						<summary class="touch-target cursor-pointer">
 							About {field.label}

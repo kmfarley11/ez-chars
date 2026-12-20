@@ -3,8 +3,8 @@
 - **Status:** Approved
 - **Author:** Codex with project owner direction
 - **Date:** 2026-07-18
-- **Last reviewed:** 2026-12-13
-- **Latest refinement:** BL-071 adds a distinct unstable Shadowdark v0 to the existing storage and backup envelope.
+- **Last reviewed:** 2026-12-20
+- **Latest refinement:** [BL-090](../../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/design.md) preserves absent D&D inputs and authored modifiers in both v0 schemas.
 
 ## Context & Problem Statement
 
@@ -136,3 +136,11 @@ This is an allowed in-place change to the explicitly unstable pre-playtest `dnd5
 ### 2026-12-13 · BL-071 Shadowdark rollout
 
 Shadowdark validates its own rules and schema identifiers before use. Optional gameplay values stay absent, zero is an authored value, and record-owned notes follow stable IDs. Used slots are derived from committed gear. D&D documents retain their layouts. Unknown versions or invalid entries reject the complete collection and retain the existing recovery path.
+
+### 2026-12-20 · BL-090 preserve absent inputs and reversible modifiers
+
+Blank 2014 characters retain all six ability groups but omit scores, modifiers and proficiency bonus. Guessing which old values came from defaults would erase player choices. Preserve every recorded number, including 10 and zero, and treat an existing modifier or check total without an explicit source as manual.
+
+Both strict D&D schemas accept an optional source choice beside the original value and a signed integer adjustment on each check. A manual choice requires a number. Calculation can retain an inactive override. Missing-score assumptions and calculated results are display values only. Notes retain their original paths.
+
+The pre-playtest v0 identifiers and backup envelope stay unchanged. Current readers accept earlier supported v0 data without migration. Earlier builds can reject new fields or absent 2014 inputs. Keep a compatible backup before downgrade and use protected recovery for incompatible documents. The frozen schema and sequential migration rules still apply from v1 onward.
