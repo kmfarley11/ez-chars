@@ -4,7 +4,7 @@
 - **Author:** Project owner with Codex
 - **Date:** 2026-10-26
 - **Last reviewed:** 2026-12-20
-- **Latest refinement:** [BL-090](../../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/design.md) supersedes the manual-only modifier rule for both editions.
+- **Latest refinement:** BL-093 (2026-12-20) extends BL-090’s provisional calculations to untouched skills and saves in both editions.
 
 ## Context and drivers
 
@@ -54,3 +54,7 @@ The [backlog](../backlog.md#ideation-sandbox-raw--rough-ideas) owns the Hit Dice
 Use the active ability modifier, confirmed proficiency and an optional adjustment for a check. Expertise doubles confirmed skill proficiency only. Keep the 2014 flags independent and the 2024 level selector intact. Explain the contributions through the same reading in Detail and on the sheet.
 
 A recorded modifier or total can represent an exception the sheet cannot infer. Keep it active through input edits until the player switches or clears it. Retain inactive overrides and note ownership. Warn at missing scores and proficiency bonus, show a provisional ability modifier of +0 for an absent score, and leave unused checks quiet. This decision leaves leveling, attack, damage, spell and class automation outside the calculation.
+
+### 2026-12-20 · BL-093 show totals for untouched D&D checks
+
+This supersedes BL-090’s empty display for unused checks. A player can roll before completing the sheet. Both editions show _+0 mod_ when every contribution is missing and explain the provisional total in the value tooltip and editor. This adds numbers on sparse sheets, so keep warnings at the score and proficiency bonus fields only. Preserve manual totals and never write assumed inputs.

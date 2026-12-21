@@ -13,8 +13,8 @@
 	setupSheetNavigation(sheetLandmarks, () => navigation);
 	function buildGrid({ data, title, selectedKey }: SmallGridRequest): SmallEditModel | undefined {
 		const fields = Object.keys(data).flatMap((key) => {
-			const field = session.fieldByKey.get(key);
-			return field ? [{ ...field, entryKey: toGridJsonPointer([key]) }] : [];
+			const field = session.openField(key, toGridJsonPointer([key]));
+			return field ? [field] : [];
 		});
 		const selected = fields.find((field) => field.entryKey === selectedKey);
 		if (selected && session.identityFields.some((field) => field.key === selected.key)) {

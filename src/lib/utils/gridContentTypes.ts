@@ -73,6 +73,8 @@ export type GridContentField = {
 		value: number | undefined;
 		/** A compact result for reference alongside the primary inputs. */
 		secondary?: boolean;
+		/** Optional value explanation, separate from the cue's own hint. */
+		hint?: string;
 		suffix?: string;
 		cue?: { icon: 'pen-nib' | 'warning'; label: string; hint?: string };
 	};

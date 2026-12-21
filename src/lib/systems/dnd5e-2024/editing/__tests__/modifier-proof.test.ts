@@ -88,7 +88,7 @@ describe('focused modifier edits', () => {
 		const [, , arcana] = skill(scope);
 		expect(modifier.display!()).toBe('Provisional +0');
 		expect(modifier.hint).toContain('Assuming 10');
-		expect(arcana.display!()).toBe('—');
+		expect(arcana.display!()).toBe('Provisional +0');
 		expect(scope.writes).toHaveLength(0);
 		expect(modifier.commit!(undefined, 0).ok).toBe(true);
 		expect(arcana.display!()).toBe('Calculated +0');
@@ -105,7 +105,7 @@ describe('focused modifier edits', () => {
 		expect(score.commit!(11, undefined).ok).toBe(true);
 		expect(modifier.display!()).toBe('Provisional +0');
 		expect(modifier.alternative!.label).toBe('Restore manual +0');
-		expect(arcana.display!()).toBe('—');
+		expect(arcana.display!()).toBe('Provisional +0');
 		expect(scope.read().systemData.abilities?.int?.score).toBeUndefined();
 	});
 	it('clears a manual zero without retaining it or filling the assumed score', () => {
@@ -160,13 +160,13 @@ describe('focused modifier edits', () => {
 		expect(save.commit!(undefined, 0)).toEqual({ ok: true });
 		expect(
 			scope.session.project(['saves.int.bonus'])['saves.int.bonus'].displayExplanation
-		).toContain('Manual +0 · No calculated total');
+		).toContain('Manual +0 · Provisional +0');
 		expect(scope.writes).toHaveLength(1);
 		expect(scope.read().systemData.saves?.int).toEqual({ bonus: 0, modifierSource: 'manual' });
 		const note = { id: 'saved', origin: 'user', kind: 'note', text: 'Shield' } as const;
 		expect(save.notes!.commit({ before: undefined, after: note }).ok).toBe(true);
 		expect(save.alternative!.commit().ok).toBe(true);
-		expect(save.display!()).toBe('—');
+		expect(save.display!()).toBe('Provisional +0');
 		expect(save.alternative!.label).toBe('Restore manual +0');
 		expect(save.alternative!.commit().ok).toBe(true);
 		expect(save.commit!(0, undefined).ok).toBe(true);
@@ -240,12 +240,15 @@ describe('modifier data', () => {
 			'saves.dex.bonus',
 			'initiative'
 		]);
-		expect(formatFieldValue(fields[key])).toBe('—');
-		expect(fields[key].displayExplanation).toBeUndefined();
+		for (const check of [key, 'skills.history.bonus', 'saves.dex.bonus']) {
+			expect(formatFieldValue(fields[check])).toBe('+0');
+			expect(fields[check].reading?.suffix).toBe('mod');
+			expect(fields[check].displayExplanation).toContain('Provisional +0');
+			expect(fields[check].reading?.cue).toBeUndefined();
+		}
 		expect(fields['abilities.int.score'].reading?.cue?.icon).toBe('warning');
 		expect(fields.proficiencyBonus.reading?.cue?.icon).toBe('warning');
-		for (const other of ['skills.history.bonus', 'abilities.str.modifier', 'saves.dex.bonus'])
-			expect(fields[other].reading).toBeDefined();
+		expect(fields['abilities.str.modifier'].reading).toBeDefined();
 		expect(fields.initiative.reading).toBeUndefined();
 		expect(writes).toHaveLength(0);
 	});

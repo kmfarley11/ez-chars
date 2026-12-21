@@ -64,7 +64,6 @@ These lightweight queues record priority membership only. Detailed definitions l
 #### Preferred before the first playtest — time permitting
 
 - [`BL-094` — Support offline PWA installation and background rules caching](#support-offline-pwa-installation-and-background-rules-caching)
-- [`BL-093` — Explain Shadowdark ability modifiers](#explain-shadowdark-ability-modifiers)
 - [`BL-087` — Bring contextual rules references into focused editing](#bring-contextual-rules-references-into-focused-editing)
 - [`BL-092` — Keep dialog dismissal controls in a consistent position](#keep-dialog-dismissal-controls-in-a-consistent-position)
 
@@ -86,12 +85,11 @@ _Goal: First External Playtest_
 
 The queues above record strategic priority membership; this list records the dependency-aware action order and may omit blocked or trigger-deferred items.
 
-1. If time permits (especially for offline/spotty-Wi-Fi table playtesting), use [BL-094](#support-offline-pwa-installation-and-background-rules-caching) to add zero-dependency offline PWA caching, Home Screen install guidance and quiet NavBar offline status.
-2. If time permits, use [BL-093](#explain-shadowdark-ability-modifiers) to compare calculated and manual ability modifiers on a Shadowdark crawler and a sparse hireling.
-3. Follow with `BL-087` for contextual rules alongside editing if time remains.
-4. If time permits, use [BL-092](#keep-dialog-dismissal-controls-in-a-consistent-position) to align dialog footers across the app and all three sheets.
-5. `BL-072` is the next required step. Rehearse representative, sparse and saturated characters across all three systems, including any selected improvements (and physical-phone Airplane Mode / Home Screen checks if `BL-094` lands first). Resolve readiness gaps before external handoff.
-6. `BL-081` closes the invitation prerequisites. Finalize the survey questions and verify the voluntary in-app feedback path.
+1. If time permits, use [BL-094](#support-offline-pwa-installation-and-background-rules-caching) to prove offline cold launch and recovery from interrupted setup on spotty travel Wi-Fi before polishing Home Screen installation.
+2. Follow with `BL-087` for contextual rules alongside editing if time remains.
+3. If time permits, use [BL-092](#keep-dialog-dismissal-controls-in-a-consistent-position) to align dialog footers across the app and all three sheets.
+4. `BL-072` is the next required step. Rehearse representative, sparse and saturated characters across all three systems, including any selected improvements (and physical-phone Airplane Mode / Home Screen checks if `BL-094` lands first). Resolve readiness gaps before external handoff.
+5. `BL-081` closes the invitation prerequisites. Finalize the survey questions and verify the voluntary in-app feedback path.
 
 The three sheets now share navigation, focused editing, collection controls and reference access. Each system owns its data and vocabulary. Use rehearsal evidence to decide whether to open the scene-aware investigation (`BL-083`). The separate 2014 PDF export proof (`BL-066`) remains P1 and depends on exact-template processing and output rights.
 
@@ -392,44 +390,25 @@ ID: `BL-092`
 - **Success** — Repeat the dismissal checks on Home and all three sheets with touch and keyboard. Verify that scrolling and wrapping leave the footer usable, Escape respects unsaved changes, and focus returns to the invoking control or a stable fallback.
 - **Recommended workflow** — Use a compact OpenSpec change to add a placement requirement to [accessible sheet interactions](../openspec/specs/accessible-sheet-interactions/spec.md). A short proposal, design and task list can coordinate the shared layout, exceptions and review. Reuse the existing split footer. No ADR is needed.
 
-### Explain Shadowdark ability modifiers
-
-ID: `BL-093`
-
-- **Purpose** — Shadowdark players currently enter a score and its modifier separately. Let them see the modifier from a recorded score and immediately recognize a value they entered themselves.
-- **Included behavior** — Calculate signed modifiers for all six abilities using Shadowdark’s own rules. Distinguish a missing score from a manual modifier with compact, separately explained cues before the values. Keep every recorded modifier manual, including +0 and values equal to the calculation. Editing or clearing the score preserves an active override. **Use calculation** keeps the manual value available to restore. Clearing the override removes it. Preserve notes and the selected source across reload and mixed JSON backups. Never save an assumed score or a computed result as authored data.
-- **Excluded behavior** — D&D proficiency, skills and saves, attack and damage calculations, character generation and new rules content. Stay within the [external-source baseline](active-goals.md) for user-authored characters.
-- **Ambiguities** — Confirm score boundaries and what to show when a score is absent, including after switching away from a manual value. Try keeping untouched pairs quiet on a sparse hireling and showing **!** at a missing score when a modifier exists. Decide whether a provisional +0 helps when calculation is selected without a score.
-- **Human checkpoint — Missing scores and overrides** — Compare Strength in the existing Shadowdark Character Sheet / Crawler and Hireling stories at phone and desktop widths. Review the missing-score cue, pen nib and source explanation before extending the behavior to the remaining abilities.
-- **Success** — Vale Flint’s Strength 14 and manual +2 retain the nib until the player chooses calculation. Changing the score updates the calculated result while +2 remains restorable. On Nell Reed, record a standalone +0, add a note and restore a three-system backup. Verify that the score remains absent, the manual zero and note survive, and the other characters are unchanged.
-- **Recommended workflow** — Use a focused full OpenSpec change. The [Shadowdark sheet](../openspec/specs/shadowdark-sheet/spec.md) and [character data](../openspec/specs/character-data-evolution/spec.md) requirements need coordinated changes for sparse presentation, editing and backup compatibility. Amend the [versioning ADR](decisions/2026-07-18-version-and-normalize-5e-character-data.md) for the saved v0 source choice.
-
 ### Support offline PWA installation and background rules caching
 
 ID: `BL-094`
 
-- **Purpose** — Let phone-first players load `ez-chars` once on brief or spotty Wi-Fi (for example before or during travel) and continue creating, viewing, editing, exporting/importing characters and reading self-hosted SRD rules completely offline, with optional Home Screen installation and clear readiness feedback.
+- **Purpose** — Let a player prepare for a game on a cruise using brief stretches of Wi-Fi or cellular service. They should know when they can disconnect, start the app from a closed state and play through a session without a signal. If setup stalls, the next connection should let them finish without clearing character data.
 - **Included behavior** —
-  - Add a Web App Manifest and static app icons so Android/desktop browsers can offer native installation and iOS Safari users can **Add to Home Screen** cleanly.
-  - Add a zero-dependency SvelteKit Service Worker using a two-tier caching lifecycle:
-    - **Tier 1 (atomic install):** Pre-cache the lightweight app shell (~3.1 MB) and all prerendered routes (`/`, `/charsheets/5e`, `/charsheets/5e2024`, `/charsheets/shadowdark`) with query-string-insensitive navigation matching (`?id=...`) so opening any character works offline immediately.
-    - **Tier 2 (resumable background warm-up):** After initial load settles, quietly warm a separately versioned rules cache 1–2 files at a time off the main thread with the verified redistributable CC BY 4.0 SRDs (`SRD 5.1`, `SRD 5.2.1`) and only the `pdfjs/` runtime assets required to view them. Preserve already-cached files if connectivity drops mid-warm-up and resume on reconnect; skip automatic warm-up when the device signals Data Saver (`saveData`); keep app-shell updates from re-downloading unchanged SRD PDFs; never cache `docs/ext/local-only/` or external origins.
-  - Ensure cached SRD PDFs open and search reliably offline inside the in-app PDF reader, handling HTTP `Range` / `206 Partial Content` interactions safely with Cache Storage.
-  - Add a quiet **Offline & Install** entry in the NavBar menu (no persistent sheet chrome) opening a compact shared dialog that shows honest readiness status (`App ready offline`, `App + SRD rules ready offline`, `Caching rules...`, or partial/offline retry state with a manual **Retry rules download** action), platform-appropriate install guidance (native **Install app** button when supported, or a concise iOS **Share -> Add to Home Screen** tip warning that iOS Home Screen apps keep separate `localStorage` from regular Safari tabs), and a non-disruptive **Update ready — reload** prompt when a newer deployment finishes downloading so active unsaved edits are never discarded.
-  - Keep external links (Shadowdark publisher links, D&D Beyond, Source Notices) truthfully online-only without breaking offline use.
-- **Excluded behavior** — Native iOS/Android wrappers (Capacitor/React Native), App Store/TestFlight/Play Store distribution, desktop shells (Electron/Tauri), downloadable self-host `.zip` bundles or local LAN server tooling, push notifications, cloud sync, accounts, user-owned local PDF persistence (`BL-080`), caching `docs/ext/local-only/` or external URLs, and persistent offline banners on character sheets.
-- **Ambiguities** —
-  - Which exact `pdfjs/` runtime files are required for offline viewing and Find in SRD 5.1 and SRD 5.2.1, versus skipping unused `cmaps` (169 files), `.map` files and license text files?
-  - Which `Range` / `206` strategy (`disableRange` vs. full-`200` / sliced-`206` Service Worker handling) behaves most reliably across Chromium, WebKit and Firefox offline?
-  - Where in `NavBar.svelte` (desktop vs. phone menu) should **Offline & Install** live without crowding, and should an available update show a subtle indicator on the menu trigger?
-  - What concise copy explains `saveData` deferral and iOS Home Screen storage separation without feeling technical?
-  - What minimal static PNG icon sizes and artwork (derived from `static/favicon.png`) satisfy Android/iOS Home Screen installation?
+  - **App first.** Prepare Home and all three sheets together, independently of rules downloads. Once ready, players can create, open, edit and reopen characters and export or import local JSON backups offline. Support direct sheet links with character IDs and preserve existing wrong-system and missing-character recovery.
+  - **Rules second.** Automatically prepare both self-hosted D&D SRDs and the files needed for in-app reading and Find, regardless of the player's system. Start after initial load, limit concurrent downloads and keep completed files across interruptions. Resume missing files on reconnect or the next online launch. When the device signals Data Saver, defer automatic rules downloads and offer **Download rules**.
+  - **Readiness and retry.** A quiet **Offline & Install** dialog in the navigation menu shows the app, SRD 5.1 and SRD 5.2.1 separately. Recheck availability on launch. Mark each book ready only when the document and its reader are available. If preparation fails or files are missing, explain what still works and offer a retry when connected. An interrupted file can restart from the beginning.
+  - **Optional installation.** Support browser installation with a manifest, icons and an **Install app** action where available. On iOS, recommend **Share → Add to Home Screen** before editing, then open the installed app online and check readiness there. Safari and the installed app keep separate characters and downloads. For existing characters, explain JSON transfer, including that **Merge New** skips edited examples with matching IDs and **Replace All** discards the destination list.
+  - **Safe updates.** Keep the working version if an update fails. Let successful updates take effect after existing sessions close, without forcing a reload, interrupting edits or fetching unchanged SRDs again. Keep publisher links and Source notices visibly online-only.
+- **Excluded behavior** — Native wrappers, app stores, desktop shells, downloadable bundles, LAN hosting, accounts, sync, push, user-owned PDFs (`BL-080`), caching external or local-only sources, and persistent sheet banners. No guarantee of downloads continuing while closed or of permanent browser storage. Defer storage diagnostics, automatic repair and immediate update controls unless travel testing exposes a failure that ordinary retry or reopening cannot resolve.
+- **Ambiguities** — Measure the production shell size and identify the PDF.js module, worker and support files required by both books. Try complete `200` responses with reader range requests disabled before adding custom range handling. Never store a partial `206` as a complete book. Check menu placement, install icons and guidance on actual phones.
+- **Early proof — Offline cold launch** — Use a fresh production preview under `/ez-chars/` and an early physical iPhone check. Visit only Home online. Once the app and one SRD report ready, disconnect, close the app and reopen it offline. Open a previously unvisited sheet, edit and reload it, then open the previously unread SRD, run Find and follow a result. Prove this path before polishing the dialog and installation guidance or expanding the verification matrix.
 - **Success** —
-  - After one online visit, going offline (Playwright `setOffline(true)` and physical-phone Airplane Mode) lets a player reload Home, open/edit/reload D&D 2014, D&D 2024 and Shadowdark sheets, export/import JSON, and open/search both self-hosted SRD PDFs in the in-app reader.
-  - Dropping network connectivity during Tier 2 warm-up leaves the app shell and any completed PDF usable offline and resumes remaining assets on reconnect without failing Service Worker installation.
-  - Deploying a new build refreshes the app shell without wiping unsaved edits or re-fetching unchanged SRD PDFs.
-  - External links remain clearly online-only; desktop and physical phone checks confirm touch targets, keyboard/dialog accessibility and iOS Add-to-Home-Screen behavior.
-- **Recommended workflow** — Use a **full OpenSpec change** (`bl-094-offline-pwa-support`) introducing a durable `offline-app-availability` capability. Include architecture, two-tier caching/fetch-routing flow, and readiness/update state-machine diagrams in `design.md`, and keep a change-local `verify.md` for Storybook dialog review and physical iOS/Android Airplane Mode verification. Author **two lightweight ADRs** under `docs/decisions/`: (1) adopting a zero-dependency web PWA over native wrappers, desktop shells and `.zip`/`file://` downloads, and (2) the two-tier Service Worker caching, `Range`-safe PDF serving and non-disruptive update lifecycle. Skip an artificial mid-apply propagation gate (UI scope is one compact NavBar dialog) and rely on the mandatory post-apply human review and physical-phone verification gate before archival.
+  - Interrupt initial app setup, reconnect and retry without clearing site data or losing characters. The app stays marked unready until Home and all three sheets are available. A Wi-Fi sign-in page returned in place of a PDF must leave that book retryable.
+  - Disconnect during the second book's download. The app and first book remain usable. Reopen online, finish the missing files and verify both books offline. With Data Saver signaled, verify manual download still works.
+  - From a cold launch in Airplane Mode, exercise all three sheets, direct links, JSON backup and restore, and reading and Find in both SRDs. Verify the iOS handoff with an edited example and a new character. Check keyboard, focus and touch behavior on desktop and phone.
+- **Recommended workflow** — Use a **full OpenSpec change** (`bl-094-offline-pwa-support`) adding `offline-app-availability`. Record two lightweight ADRs covering web installation without new dependencies and the two-tier SvelteKit service worker. In design, scope cache cleanup to this app, ignore query strings only for known page cache lookups and preserve the requested character ID. Sequence the cold-launch proof first, without a separate approval stop. Keep production-preview Playwright checks, Storybook dialog review and physical iOS/Android Airplane Mode evidence in `verify.md` for final owner approval before archive.
 
 ## Ideation Sandbox (Raw / Rough Ideas)
 
@@ -438,6 +417,7 @@ This content is a work in progress to dump rough thoughts, brainstorms, and refa
 ### Roughly Prioritized and Vaguely Refined
 
 - Explore selective warnings and manual overrides beyond [BL-090](../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/design.md).
+  - _Shadowdark warning density_ — Keep the BL-093 warnings on untouched scores through playtesting. Reconsider quiet empty pairs if the owner finds that repeated warnings distract from a specific task. Record the character, viewport and interrupted task.
   - _Possible uses_ — Flag missing maximum HP or explain manual to-hit and damage values if those calculations are introduced. A future character creation flow could reuse the distinction between an unset value and a recorded zero.
   - _Constraints_ — Keep sparse characters usable and agree on each important field individually. Preserve player-entered values. Avoid a blanket requirement to fill in the sheet.
   - _Refinement trigger_ — Revisit a specific field when the modifier proof or playtest shows a missed input or confusion about where a number came from, or when character creation work needs that distinction.
@@ -641,7 +621,7 @@ This content is a work in progress to dump rough thoughts, brainstorms, and refa
   - _Constraints_: Preserve stable identities and annotations, avoid duplicating editable content across canonical records and grants, retain offline ownership, and do not add provider-specific fields to generic core records prematurely.
   - _Refinement trigger_: Refine before background features become action sources or before an external compendium begins adding or enriching character-owned features.
 - Reconcile existing OpenSpec specifications with OpenSpec 2.x `--strict` validation warnings in an isolated spec-hygiene pass.
-  - **2026-12-20 after BL-090 archive** — All 23 items pass regular validation. All four merged specs pass strict validation. Nine other main specs and BL-066 retain the same length or placeholder-purpose warnings seen before the merge.
+  - **2026-12-21 after BL-093 archive** — All 23 items pass regular validation. All three merged specs pass strict validation. Eight other main specs and BL-066 retain pre-existing warnings.
   - _Why_: Upgrading `@fission-ai/openspec` to `2.4.1` keeps `openspec validate --all` passing (`22/22`), but `openspec validate --all --strict` now warns on 12 existing specs/changes (requirements exceeding 500 characters and the placeholder `## Purpose` in `openspec/specs/developer-workflow/spec.md`). Rewriting approved normative specs during a dependency upgrade would add unnecessary churn and risk drifting requirement meaning.
   - _Current direction_: Keep non-strict `openspec validate --all` as the baseline for existing specs until a dedicated, isolated spec-hygiene pass splits overly long requirement statements into focused requirements/scenarios and fills in `developer-workflow`'s Purpose without changing behavior. Keep future new specs concise enough to satisfy `--strict`.
   - _Constraints_: Perform in isolation from feature work or dependency upgrades; preserve all approved behavioral intent and scenarios without weakening normative coverage.
@@ -679,12 +659,12 @@ Success:
 
 ## Done Recently
 
-- `2026-12-20 13:12 EST` completed `BL-090`. The owner approved explainable ability, skill and saving throw modifiers in D&D 2014 and 2024. Missing inputs stay unrecorded, and manual overrides survive score edits, reload and JSON backup. [Archived verification](../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/verify.md#integrated-rollout) covers the rollout and final review. [BL-093](#explain-shadowdark-ability-modifiers) tracks Shadowdark separately.
+- `2026-12-21 06:42 EST` completed `BL-093`. Shadowdark now calculates all six ability modifiers and preserves manual overrides across edits and backup restore. Both D&D sheets show provisional totals for untouched skills and saves. [Archived verification](../openspec/changes/archive/2026-12-21-bl-093-explain-shadowdark-ability-modifiers/verify.md#integrated-review) records owner approval and cross-browser results.
+
+- `2026-12-20 13:12 EST` completed `BL-090`. The owner approved explainable ability, skill and saving throw modifiers in D&D 2014 and 2024. Missing inputs stay unrecorded, and manual overrides survive score edits, reload and JSON backup. [Archived verification](../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/verify.md#integrated-rollout) covers the rollout and final review.
 
 - `2026-12-14` completed `BL-071`. The owner approved the Shadowdark sheet for crawlers and sparse hirelings, carried-slot tracking, mixed-system backups, example reset and external rules outlines. All three systems expose Source notices. [Archived verification](../openspec/changes/archive/2026-12-14-bl-071-add-shadowdark-sheet/verify.md) records the proof and rollout. BL-072 owns device and readiness checks.
 
 - `2026-12-06` completed `BL-088`. Both D&D sheets now support direct field activation, focused skill and save dialogs, and signed modifiers. The owner approved the ordinary-sheet rollout. [Archived verification](../openspec/changes/archive/2026-12-06-bl-088-improve-field-editing-ergonomics/verify.md) records both proofs and the final checks.
 
 - `2026-11-06` completed `BL-089`: extended shared Tier 1 controls to booleans and text, placed both editions' Inspiration in Live state and made 2024 Conditions editable inline, preserving optional values, notes and validation. Final approval includes mobile short-text geometry and split browser journeys with passing default-concurrency smoke evidence. [Archived verification](../openspec/changes/archive/2026-11-06-bl-089-edit-first-boolean-text-fields/verify.md) retains the proof, reproduction and closure results; BL-088 and the sheet-coverage ideation entry retain broader tap-to-edit and 2014 Conditions follow-ups.
-
-- `2026-10-28` completed `BL-070`: delivered the owner-approved authored 2024 sheet, minimal system lifecycle/dispatch, protected rejected-data recovery and mixed JSON workflows, shared interaction/navigation/source-detail controls, and paired official-sheet coverage decisions. Archived six capability deltas and verified the major toolchain maintenance; the bounded deepmerge audit exception, browser watches and device gaps remain explicitly owned by BL-072.

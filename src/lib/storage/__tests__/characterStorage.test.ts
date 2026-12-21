@@ -42,6 +42,15 @@ describe('character storage adapter', () => {
 		next.systemData.skills = { arcana: { bonus: 0, modifierSource: 'manual', proficient: true } };
 		next.systemData.saves = { int: { additionalModifier: -2 } };
 		next.systemData.fieldNotes = { '/systemData/saves/int/additionalModifier': [note] };
+		other.systemData.abilities = {
+			Strength: { score: 16, modifier: 2, modifierSource: 'calculated' },
+			Dexterity: { modifier: 0, modifierSource: 'manual' },
+			Wisdom: { score: 14, modifier: 2 }
+		};
+		other.systemData.fieldNotes = {
+			'Strength.score': [{ ...note, id: 'rolled', text: 'Rolled at creation' }],
+			'Strength.modifier': [{ ...note, id: 'ring', text: 'Ring effect' }]
+		};
 		const collection = [old, next, other];
 		const expected = structuredClone(collection);
 		expect(saveStoredCharacters(collection)).toBe(true);
@@ -60,20 +69,26 @@ describe('character storage adapter', () => {
 		expect(collection).toEqual(expected);
 	});
 
-	it('protects healthy bytes and rejected originals when either edition carries inconsistent modifier data', () => {
+	it('protects healthy bytes and rejected originals when a character carries inconsistent modifier data', () => {
 		const healthy = [create5e2014Character(), create5e2024Character()];
 		const backup = createCharacterExportEnvelope(healthy);
 		const first = create5e2014Character();
 		first.systemData.abilities.str = { modifierSource: 'manual' };
 		const second = create5e2024Character();
 		second.systemData.skills = { arcana: { additionalModifier: 0.5 } };
-		for (const invalid of [first, second]) {
+		const missing = createShadowdarkCharacter();
+		missing.systemData.abilities = { Strength: { modifierSource: 'manual' } };
+		const unknown = createShadowdarkCharacter();
+		Object.assign(unknown.systemData, {
+			abilities: { Wisdom: { modifier: 0, modifierSource: 'unknown' } }
+		});
+		for (const invalid of [first, second, missing, unknown]) {
 			expect(saveStoredCharacters(healthy)).toBe(true);
 			const original = localStorage.getItem(CHARS_STORAGE_KEY);
 			expect(saveStoredCharacters([invalid])).toBe(false);
-			expect(safeParseCharacterExportEnvelope({ ...backup, characters: [invalid] }).success).toBe(
-				false
-			);
+			expect(
+				safeParseCharacterExportEnvelope({ ...backup, characters: [...healthy, invalid] }).success
+			).toBe(false);
 			expect(localStorage.getItem(CHARS_STORAGE_KEY)).toBe(original);
 			const bytes = JSON.stringify({ version: 1, characters: [...healthy, invalid] });
 			localStorage.setItem(CHARS_STORAGE_KEY, bytes);

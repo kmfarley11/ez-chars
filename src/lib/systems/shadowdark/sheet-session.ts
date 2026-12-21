@@ -6,6 +6,8 @@ import type {
 	SmallEditResult
 } from '$lib/utils/smallEdit';
 import { mergeSmallNoteChange, type SmallEditNotes } from '$lib/utils/smallEdit';
+import { formatSignedNumber } from '$lib/utils/displayHelpers';
+import { abilityReading } from './ability-modifier';
 
 import type { CarriedGear } from './carried-gear';
 import {
@@ -113,26 +115,83 @@ export function createSheetSession(owner: SheetOwner, allocateId = createId) {
 	);
 	const abilityGroups = abilities.map((ability) => ({
 		title: ability,
-		fields: (['score', 'modifier'] as const).map((key) => ({
-			...scalar(
-				ability + '.' + key,
-				key === 'score' ? 'Score' : 'Modifier',
+		fields: [
+			scalar(
+				ability + '.score',
+				'Score',
 				'number',
-				() => owner.read().abilities?.[ability]?.[key],
-				(value) => {
+				() => owner.read().abilities?.[ability]?.score,
+				(score) => {
 					const sheet = owner.read();
 					return {
 						...sheet,
 						abilities: {
 							...sheet.abilities,
-							[ability]: { ...sheet.abilities?.[ability], [key]: value }
+							[ability]: { ...sheet.abilities?.[ability], score }
 						}
 					};
 				}
 			),
-			showPositiveSign: key === 'modifier'
-		}))
+			withFieldNotes({
+				key: ability + '.modifier',
+				label: 'Modifier',
+				kind: 'number',
+				canClear: true,
+				showPositiveSign: true,
+				read: () => owner.read().abilities?.[ability]?.modifier
+			})
+		]
 	}));
+	// Build these at dialog open so the edit baseline belongs to this visit.
+	function openField(key: string, entryKey?: string): SmallEditField | undefined {
+		const base = fieldByKey.get(key);
+		if (!base) return;
+		const field = { ...base, entryKey };
+		const ability = abilities.find((name) => key === name + '.modifier');
+		if (!ability) return field;
+		const read = () => owner.read().abilities?.[ability];
+		const result = () => abilityReading(read());
+		let baseline = read();
+		const update = (
+			before: ScalarValue,
+			modifier: ScalarValue,
+			source?: 'manual' | 'calculated'
+		) => {
+			const sheet = owner.read();
+			const current = sheet.abilities?.[ability];
+			if (
+				before !== current?.modifier ||
+				current?.modifier !== baseline?.modifier ||
+				current?.modifierSource !== baseline?.modifierSource
+			)
+				return stale();
+			if (modifier !== undefined && !Number.isSafeInteger(modifier))
+				return fail('Enter a whole number.');
+			const next = { ...current, modifier, modifierSource: source };
+			const saved = save({ ...sheet, abilities: { ...sheet.abilities, [ability]: next } });
+			if (saved.ok) baseline = read();
+			return saved;
+		};
+		return {
+			...field,
+			display: () => result().display,
+			get hint() {
+				return result().hint;
+			},
+			editHint: 'Enter a manual override. Save a blank field to remove it and use calculation.',
+			commit: (before, after) => update(before, after, after === undefined ? undefined : 'manual'),
+			get alternative() {
+				const manual = read()?.modifier;
+				if (manual === undefined) return;
+				return result().source === 'manual'
+					? { label: 'Use calculation', commit: () => update(manual, manual, 'calculated') }
+					: {
+							label: 'Restore manual ' + formatSignedNumber(manual),
+							commit: () => update(manual, manual, 'manual')
+						};
+			}
+		};
+	}
 	const coinFields = denominations.map((key) =>
 		scalar(
 			key,
@@ -318,6 +377,15 @@ export function createSheetSession(owner: SheetOwner, allocateId = createId) {
 			]
 		};
 	}
+	const fieldByKey = new Map(
+		[
+			currentHpField,
+			...identityFields,
+			...vitalFields,
+			...abilityGroups.flatMap((group) => group.fields),
+			...coinFields
+		].map((field) => [field.key, field])
+	);
 	return {
 		detail,
 		capabilityDetail,
@@ -326,16 +394,8 @@ export function createSheetSession(owner: SheetOwner, allocateId = createId) {
 		identityFields,
 		vitalFields,
 		abilityGroups,
+		openField,
 		coinFields,
-		fieldByKey: new Map(
-			[
-				currentHpField,
-				...identityFields,
-				...vitalFields,
-				...abilityGroups.flatMap((group) => group.fields),
-				...coinFields
-			].map((field) => [field.key, field])
-		),
 		addGear: (name: string, slots?: number) => writeEntry(allocateId(), name, slots, true),
 		removeGear(id: string) {
 			const gear = owner.read().gear;

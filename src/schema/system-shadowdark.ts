@@ -49,6 +49,15 @@ const identity = z.strictObject({
 	alignment: name.optional(),
 	xp: slotCount.optional()
 });
+const ability = z
+	.strictObject({
+		score: z.number().int().optional(),
+		modifier: z.number().int().optional(),
+		modifierSource: z.enum(['manual', 'calculated']).optional()
+	})
+	.refine((entry) => entry.modifierSource !== 'manual' || entry.modifier !== undefined, {
+		message: 'Enter a modifier or use calculation.'
+	});
 const scalarNoteKeys = [
 	...Object.keys(identity.shape),
 	'currentHp',
@@ -63,12 +72,7 @@ export const shadowdarkDataSchema = z.strictObject({
 	currentHp: slotCount.optional(),
 	maxHp: slotCount.optional(),
 	ac: z.number().int().optional(),
-	abilities: z
-		.partialRecord(
-			z.enum(abilities),
-			z.strictObject({ score: z.number().int().optional(), modifier: z.number().int().optional() })
-		)
-		.optional(),
+	abilities: z.partialRecord(z.enum(abilities), ability).optional(),
 	coins: z.partialRecord(z.enum(denominations), slotCount).optional(),
 	gear: z.strictObject({
 		entries: z.array(gearEntry).refine(uniqueIds, 'Repeated gear ID'),

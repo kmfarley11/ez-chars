@@ -21,6 +21,7 @@
 	import DetailLabelButton from '$lib/ui/atoms/detail-label-button.svelte';
 	import { getSmallEditAccess } from '$lib/ui/organisms/small-edit-context';
 	import type { GridContentListRowAction } from '$lib/ui/molecules/grid-content-list';
+	import { abilityReading } from '../ability-modifier';
 	import { summarizeGear } from '../carried-gear';
 	import type { createSheetSession, ShadowdarkSheet } from '../sheet-session';
 	import AddEntryDialog from './add-entry-dialog.svelte';
@@ -48,6 +49,38 @@
 				}
 			])
 		);
+	}
+	function projectAbility(group: (typeof session.abilityGroups)[number]) {
+		const data = project(group.fields);
+		const ability = group.title;
+		const entry = sheet.abilities?.[ability];
+		const result = abilityReading(entry);
+		data[ability + '.score'].reading = {
+			value: entry?.score,
+			cue: result.assumedScore
+				? {
+						icon: 'warning',
+						label: ability + ' score missing',
+						hint:
+							result.source === 'manual'
+								? 'The manual modifier applies without a score.'
+								: 'Calculations assume 10 (+0).'
+					}
+				: undefined
+		};
+		data[ability + '.modifier'].reading = {
+			value: result.value,
+			hint: `${result.display}\n${result.hint}`,
+			cue:
+				result.source === 'manual'
+					? {
+							icon: 'pen-nib',
+							label: ability + ' manual override',
+							hint: 'This value replaces the calculation. Select the field name to edit it.'
+						}
+					: undefined
+		};
+		return data;
 	}
 	const detail = getSmallEditAccess();
 	const summary = $derived(summarizeGear(sheet.gear));
@@ -172,7 +205,9 @@
 							<PanelSurface classes="m-0 py-1">
 								<h3 class="font-semibold">{group.title}</h3>
 								<GridContentCard
-									data={project(group.fields)}
+									data={projectAbility(group)}
+									displayMaxCols={1}
+									compactMobileRows="pair"
 									detailTitle={group.title}
 									inlineFieldControls={false}
 								/>

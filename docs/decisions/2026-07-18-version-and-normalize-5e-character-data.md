@@ -4,7 +4,7 @@
 - **Author:** Codex with project owner direction
 - **Date:** 2026-07-18
 - **Last reviewed:** 2026-12-20
-- **Latest refinement:** [BL-090](../../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/design.md) preserves absent D&D inputs and authored modifiers in both v0 schemas.
+- **Latest refinement:** [BL-093](../../openspec/changes/archive/2026-12-21-bl-093-explain-shadowdark-ability-modifiers/design.md) preserves Shadowdark modifier choices in v0.
 
 ## Context & Problem Statement
 
@@ -144,3 +144,9 @@ Blank 2014 characters retain all six ability groups but omit scores, modifiers a
 Both strict D&D schemas accept an optional source choice beside the original value and a signed integer adjustment on each check. A manual choice requires a number. Calculation can retain an inactive override. Missing-score assumptions and calculated results are display values only. Notes retain their original paths.
 
 The pre-playtest v0 identifiers and backup envelope stay unchanged. Current readers accept earlier supported v0 data without migration. Earlier builds can reject new fields or absent 2014 inputs. Keep a compatible backup before downgrade and use protected recovery for incompatible documents. The frozen schema and sequential migration rules still apply from v1 onward.
+
+### 2026-12-20 · BL-093 preserve Shadowdark modifier choices
+
+Keep the Shadowdark v0 identifier and existing backup envelope. A recorded modifier without a source stays manual, including zero and numbers that match the calculation. Inferring intent by equality would lose overrides when the score changes. A missing modifier defaults to calculation. The optional source lets a player use calculation while retaining a manual value for later. Reject unknown sources and manual selections without a number through the existing collection recovery and import checks.
+
+Keep score and modifier notes on their original keys. Never persist assumed scores or derived modifiers. Earlier supported records need no rewrite. Older strict readers may reject records with the source field, so retain a compatible backup before downgrading. Do not remove source choices to force a downgrade.

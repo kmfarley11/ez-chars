@@ -171,7 +171,11 @@ for (const [route, id] of [
 		await button('Close').click();
 		await page.reload();
 		await expect(warning).toBeVisible();
+		await expect(page.getByRole('group', { name: 'Athletics', exact: true })).toContainText(
+			'+0 mod'
+		);
 		await skill.click();
+		await expect(dialog).toContainText('Provisional +0');
 		await expect(button('Restore manual +8')).toBeVisible();
 		await expect(dialog.getByRole('definition').first()).toHaveText(
 			/\+0\s*\(not recorded, using 10\)/
@@ -886,7 +890,10 @@ test('mixed list dispatches safely and rejects mismatched or missing characters'
 });
 
 for (const edition of ['2024', '2014']) {
-	test(`character creation retains the selected ${edition} edition`, async ({ page }) => {
+	test(`character creation retains the selected ${edition} edition and shows provisional checks`, async ({
+		page,
+		isMobile
+	}) => {
 		await page.goto('/');
 		await page.getByRole('button', { name: 'Create Character', exact: true }).click();
 		await page
@@ -894,6 +901,14 @@ for (const edition of ['2024', '2014']) {
 			.click();
 		await expect(page.getByRole('main', { name: `${edition} character sheet` })).toBeVisible();
 		await expect(page).toHaveURL(edition === '2024' ? /\/5e2024\?id=/ : /\/5e\?id=/);
+		await expect(page.getByText('+0 mod', { exact: true })).toHaveCount(24);
+		await expect(page.getByRole('img', { name: /Proficiency bonus missing/ })).toBeVisible();
+		if (!isMobile) {
+			await page.getByRole('group', { name: 'Arcana', exact: true }).getByText('+0 mod').hover();
+			await expect(page.getByRole('tooltip')).toHaveText(
+				'Provisional +0\nINT +0 (not recorded, using 10)\nProficiency +0 (not recorded)\nOther mod +0 (not recorded)'
+			);
+		}
 	});
 }
 

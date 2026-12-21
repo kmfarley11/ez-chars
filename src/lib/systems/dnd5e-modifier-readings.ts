@@ -18,14 +18,11 @@ function totalText(
 	}: Pick<ReturnType<typeof checkModifier>, 'value' | 'source' | 'calculated'>,
 	provisional: boolean
 ) {
-	const calculation =
-		calculated === undefined
-			? undefined
-			: `${provisional ? 'Provisional' : 'Calculated'} ${signed(calculated)}`;
-	const manual = source === 'manual' && value !== undefined;
+	const calculation = `${provisional ? 'Provisional' : 'Calculated'} ${signed(calculated)}`;
+	const manual = source === 'manual';
 	return {
-		display: manual ? `Manual ${signed(value)}` : (calculation ?? '—'),
-		comparison: manual ? (calculation ?? 'No calculated total') : undefined
+		display: manual ? `Manual ${signed(value)}` : calculation,
+		comparison: manual ? calculation : undefined
 	};
 }
 
@@ -78,7 +75,7 @@ export function modifierReading(
 		breakdown: [
 			{
 				label: key.toUpperCase(),
-				value: signed(ability.value ?? 0),
+				value: signed(ability.value),
 				detail: abilityDetail
 			},
 			{ label: 'Proficiency', value: signed(result.proficiency), detail: proficiencyDetail },
@@ -117,7 +114,6 @@ export function projectModifier({
 	comparison,
 	breakdown
 }: ReturnType<typeof modifierReading>): Projection {
-	const terms = value === undefined ? undefined : breakdown;
 	const cue =
 		source === 'manual'
 			? {
@@ -127,11 +123,11 @@ export function projectModifier({
 				}
 			: undefined;
 	return {
-		reading: { value, secondary: true, suffix: terms ? 'mod' : undefined, cue },
-		displayExplanation: terms
+		reading: { value, secondary: true, suffix: breakdown ? 'mod' : undefined, cue },
+		displayExplanation: breakdown
 			? [
 					comparison ? `${display} · ${comparison}` : display,
-					...terms.map(({ label, value, detail }) => `${label} ${value} (${detail})`)
+					...breakdown.map(({ label, value, detail }) => `${label} ${value} (${detail})`)
 				].join('\n')
 			: cue?.label
 	};

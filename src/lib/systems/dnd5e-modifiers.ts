@@ -1,12 +1,9 @@
 type Source = 'manual' | 'calculated';
 
-function resolve<T extends number | undefined>(
-	calculated: T,
-	manual: number | undefined,
-	choice?: Source
-) {
-	const source = choice ?? (manual === undefined ? 'calculated' : 'manual');
-	return { source, manual, calculated, value: source === 'manual' ? manual : calculated };
+function resolve(calculated: number, manual: number | undefined, choice?: Source) {
+	const useManual = manual !== undefined && choice !== 'calculated';
+	const source: Source = useManual ? 'manual' : 'calculated';
+	return { source, manual, calculated, value: useManual ? manual : calculated };
 }
 
 export function abilityModifier(score?: number, manual?: number, choice?: Source) {
@@ -33,10 +30,8 @@ export function checkModifier(
 		proficiencyBonus === undefined || !multiplier ? 0 : proficiencyBonus * multiplier;
 	const missingBonus = multiplier > 0 && proficiencyBonus === undefined;
 	const adjustment = check.additionalModifier;
-	// A proficiency choice alone isn't a numeric input. Recorded zero, even as an adjustment, is.
 	const missingAbility = ability.assumedScore && ability.source === 'calculated';
-	const unused = missingAbility && (missingBonus || !multiplier) && adjustment === undefined;
-	const calculated = unused ? undefined : (ability.value ?? 0) + proficiency + (adjustment ?? 0);
+	const calculated = ability.value + proficiency + (adjustment ?? 0);
 	return {
 		...resolve(calculated, check.bonus, check.modifierSource),
 		ability,

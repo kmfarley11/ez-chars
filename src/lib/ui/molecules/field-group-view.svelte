@@ -37,7 +37,7 @@
 		targetEntryStyle?: SmallEditEntryStyle;
 		displayMaxCols?: number;
 		compactColumns?: boolean;
-		compactMobileRows?: boolean;
+		compactMobileRows?: boolean | 'pair';
 		displayAlign?: 'left' | 'center';
 		displayArrayMode?: 'inline' | 'stack';
 		displayPrimitiveMode?: 'inline' | 'stacked';
@@ -138,6 +138,7 @@
 			<div
 				class={[
 					'grid grid-cols-1 gap-2',
+					compactMobileRows === 'pair' && 'paired-rows',
 					compactMobileRows && 'max-md:gap-y-0',
 					compactColumns && 'wrap-anywhere',
 					displayMaxCols >= 2 &&
@@ -375,7 +376,10 @@
 					actionHint={marker.hint}
 				/>
 			{/if}
-			<span class={field.reading.suffix && 'whitespace-nowrap'} {@attach hoverHint(hint)}>
+			<span
+				class={field.reading.suffix && 'whitespace-nowrap'}
+				{@attach hoverHint(field.reading.hint ?? hint)}
+			>
 				{field.reading.suffix ? `${value} ${field.reading.suffix}` : value}
 			</span>
 		</span>
@@ -438,3 +442,21 @@
 			{field.fieldName}{typeof field.value === 'boolean' || !colon ? '' : ':'}
 		</span>{/if}
 {/snippet}
+
+<style>
+	/* The desktop row pitch is 35px. Shift each label 4.5px inward within its 44px
+	   touch target by adding 9px to the outer side of the usual 2px padding. */
+	@media (pointer: coarse), (max-width: 767px) {
+		.paired-rows {
+			row-gap: 0;
+		}
+
+		.paired-rows > :first-child :global(button[aria-haspopup='dialog']) {
+			padding-block-start: 0.6875rem;
+		}
+
+		.paired-rows > :last-child :global(button[aria-haspopup='dialog']) {
+			padding-block-end: 0.6875rem;
+		}
+	}
+</style>

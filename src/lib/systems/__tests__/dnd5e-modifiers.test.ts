@@ -14,9 +14,10 @@ describe('D&D modifiers', () => {
 			value: 0,
 			missingAbility: false
 		});
-		expect(
-			checkModifier(abilityModifier(undefined, 0, 'calculated'), 'skill', {}).value
-		).toBeUndefined();
+		expect(checkModifier(abilityModifier(undefined, 0, 'calculated'), 'skill', {})).toMatchObject({
+			value: 0,
+			missingAbility: true
+		});
 	});
 
 	it('keeps the manual ability through score changes, independent of a manual check', () => {
@@ -37,17 +38,43 @@ describe('D&D modifiers', () => {
 		});
 	});
 
-	it('distinguishes an unused check from a known zero or a partial result', () => {
+	it.each(['skill', 'save'] as const)('keeps a %s usable with every input missing', (kind) => {
+		for (const flags of [
+			{},
+			{ proficient: false },
+			{ proficient: true },
+			{ proficient: true, expertise: true }
+		]) {
+			expect(checkModifier(abilityModifier(), kind, flags)).toMatchObject({
+				value: 0,
+				calculated: 0,
+				source: 'calculated',
+				missingAbility: true,
+				missingBonus: !!flags.proficient
+			});
+		}
+		const proficient = { proficient: true, additionalModifier: -1 };
+		expect(checkModifier(abilityModifier(18), kind, proficient)).toMatchObject({
+			value: 3,
+			missingBonus: true
+		});
+		expect(checkModifier(abilityModifier(), kind, { bonus: 5 })).toMatchObject({
+			value: 5,
+			calculated: 0,
+			source: 'manual'
+		});
+	});
+
+	it('distinguishes a missing bonus from a known zero or an inapplicable bonus', () => {
 		const blank = abilityModifier();
 		for (const flags of [{}, { proficient: false }]) {
-			expect(checkModifier(blank, 'skill', flags, 2).value).toBeUndefined();
+			expect(checkModifier(blank, 'skill', flags, 2).value).toBe(0);
 			expect(checkModifier(abilityModifier(18), 'skill', flags)).toMatchObject({
 				value: 4,
 				missingBonus: false
 			});
 		}
 		const proficient = { proficient: true };
-		expect(checkModifier(blank, 'skill', proficient).value).toBeUndefined();
 		expect(checkModifier(blank, 'skill', proficient, 2).value).toBe(2);
 		expect(checkModifier(blank, 'skill', proficient, 0).value).toBe(0);
 		expect(checkModifier(blank, 'save', { additionalModifier: 0 }).value).toBe(0);

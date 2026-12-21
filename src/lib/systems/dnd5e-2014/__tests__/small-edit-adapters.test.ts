@@ -52,9 +52,14 @@ describe('small-edit proof domain adapters', () => {
 		)!.fields;
 		expect([score.kind, modifier.kind, bonus.kind]).toEqual(['number', 'number', 'number']);
 		expect(bonus.hint).toContain('Missing bonus');
-		expect(roll.display!()).toBe('—');
+		expect(roll.display!()).toBe('Provisional +0');
 		expect(modifier.display!()).toBe('Provisional +0');
 		expect(level.commit!(undefined, true).ok).toBe(true);
+		expect(roll.display!()).toBe('Provisional +0');
+		expect(roll.breakdown?.[1]).toMatchObject({
+			value: '+0',
+			detail: 'proficient, bonus not recorded'
+		});
 		expect(bonus.commit!(undefined, 2).ok).toBe(true);
 		expect(roll.display!()).toBe('Provisional +2');
 		expect(modifier.commit!(undefined, 3).ok).toBe(true);

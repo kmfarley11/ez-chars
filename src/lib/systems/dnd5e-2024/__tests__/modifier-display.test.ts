@@ -60,7 +60,7 @@ describe('Intelligence display', () => {
 		expect(body).toContain('Intelligence score missing');
 		expect(body).toContain('Proficiency bonus missing');
 		expect(body).not.toContain('Arcana: missing');
-		expect(body.match(/\+0/g)).toHaveLength(1);
+		expect(body.match(/\+0 mod/g)).toHaveLength(6);
 		expect(body).not.toContain('— mod');
 		expect(character.systemData.abilities).toBeUndefined();
 		character.systemData.abilities = { int: { modifier: 3 } };

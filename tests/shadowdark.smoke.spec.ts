@@ -102,9 +102,24 @@ test('identity labels isolate their own field while an ability keeps its score a
 	await expect(page.getByText('+2', { exact: true })).toBeVisible();
 	await page.getByRole('button', { name: 'View Score details', exact: true }).first().click();
 	const strength = page.getByRole('dialog', { name: 'Strength', exact: true });
-	await expect(strength.getByText('+2', { exact: true })).toBeVisible();
+	await expect(strength).toContainText('Manual +2');
 	await expect(strength.getByRole('button', { name: 'Edit Score', exact: true })).toBeVisible();
 	await expect(strength.getByRole('button', { name: 'Edit Modifier', exact: true })).toBeVisible();
+	await strength.getByRole('button', { name: 'Edit Score', exact: true }).click();
+	await strength.getByRole('spinbutton', { name: 'Score' }).fill('16');
+	await strength.getByRole('button', { name: 'Save Score', exact: true }).click();
+	await expect(strength).toContainText('Manual +2');
+	await strength.getByRole('button', { name: 'Use calculation' }).click();
+	await expect(strength).toContainText('Calculated +3');
+	await page.keyboard.press('Escape');
+	await expect(
+		page.getByRole('button', { name: 'View Score details', exact: true }).first()
+	).toBeFocused();
+	await page.reload();
+	await expect(page.getByText('+3', { exact: true })).toBeVisible();
+	await page.getByRole('button', { name: 'View Modifier details', exact: true }).first().click();
+	await strength.getByRole('button', { name: 'Restore manual +2' }).click();
+	await expect(strength).toContainText('Manual +2');
 });
 
 test('vitals precede capabilities and coins share the first row of carried gear', async ({
@@ -170,11 +185,39 @@ test('a new Shadowdark character saves identity and recovers from a wrong or mis
 	await expect(page.getByRole('heading', { name: 'Character not found.' })).toBeVisible();
 });
 
-test('a hireling keeps HP, a quick note and carried gear through mixed backup restore', async ({
+test('a hireling keeps ability choices, notes, HP and gear through mixed backup restore', async ({
 	page
 }, info) => {
 	test.setTimeout(30000);
 	await page.goto(path('hireling'));
+	const button = (name: string) => page.getByRole('button', { name, exact: true });
+	const dialog = page.getByRole('dialog').filter({ visible: true });
+	const edit = async (label: string, value: string) => {
+		await button('Edit ' + label).click();
+		await dialog.getByRole('spinbutton', { name: label, exact: true }).fill(value);
+		await button('Save ' + label).click();
+	};
+	const strength = button('View Modifier details').first();
+	const dexterity = button('View Modifier details').nth(1);
+	await expect(page.getByRole('img', { name: /score missing/ })).toHaveCount(6);
+	await strength.click();
+	await edit('Score', '16');
+	await edit('Modifier', '2');
+	await button('Use calculation').click();
+	const notes = [
+		['Score', 'Rolled at creation'],
+		['Modifier', 'Ring effect']
+	];
+	for (const [field, text] of notes) {
+		await button('Add note for ' + field).click();
+		await dialog.getByRole('textbox', { name: 'Text (optional)', exact: true }).fill(text);
+		await button('Save note').click();
+	}
+	await button('Close').click();
+	await dexterity.click();
+	await edit('Modifier', '0');
+	await expect(dialog).toContainText('Manual +0');
+	await button('Close').click();
 	await page.getByRole('button', { name: 'Edit Current HP', exact: true }).click();
 	await page.getByRole('spinbutton', { name: 'Current HP', exact: true }).fill('1');
 	await page.getByRole('button', { name: 'Confirm Current HP' }).click();
@@ -190,6 +233,13 @@ test('a hireling keeps HP, a quick note and carried gear through mixed backup re
 	await page.getByRole('dialog').getByRole('button', { name: 'Export', exact: true }).click();
 	const file = info.outputPath('three-systems.json');
 	await (await pending).saveAs(file);
+	// Diverge from the backup so a no-op restore cannot pass.
+	await page.goto(path('hireling'));
+	await strength.click();
+	await button('Restore manual +2').click();
+	await expect(dialog).toContainText('Manual +2');
+	await button('Close').click();
+	await page.goto('/');
 	const chooser = page.waitForEvent('filechooser');
 	await page.getByRole('button', { name: 'Import Characters' }).click();
 	await (await chooser).setFiles(file);
@@ -202,6 +252,22 @@ test('a hireling keeps HP, a quick note and carried gear through mixed backup re
 		page.getByRole('button', { name: 'Open Mira — 2024 Representative', exact: true })
 	).toBeVisible();
 	await page.getByRole('button', { name: 'Open Nell Reed', exact: true }).click();
+	await expect(page.getByText('+3', { exact: true })).toBeVisible();
+	await page.reload();
+	await expect(page.getByRole('img', { name: /score missing/ })).toHaveCount(5);
+	await expect(page.getByRole('img', { name: /Dexterity manual override/ })).toBeVisible();
+	await dexterity.click();
+	await expect(dialog).toContainText('Manual +0');
+	await button('Close').click();
+	await strength.click();
+	await expect(dialog).toContainText('Calculated +3');
+	await expect(button('Restore manual +2')).toBeVisible();
+	for (const [field, text] of notes) {
+		const region = dialog.getByRole('region', { name: field, exact: true });
+		await region.getByRole('button', { name: '1 note', exact: true }).click();
+		await expect(region).toContainText(text);
+	}
+	await button('Close').click();
 	await expect(page.getByRole('button', { name: 'Open Meet at the ford.' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Open Ford marker' })).toBeVisible();
 	await page.getByRole('button', { name: 'Edit Current HP', exact: true }).click();

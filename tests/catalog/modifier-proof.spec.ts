@@ -223,7 +223,9 @@ test.describe('narrow sheet', () => {
 		expect(saveBox.height).toBeGreaterThanOrEqual(44);
 		expect(saveBox.width).toBeGreaterThanOrEqual(44);
 		expect(saveBox.y + saveBox.height).toBe(arcanaBox.y);
+		await expect(row(page, 'Intelligence Save')).toContainText('+0 mod');
 		await save.tap();
+		await expect(dialog).toContainText('Provisional +0');
 		await expect(button(page, 'Edit Intelligence Save: Proficiency')).toBeVisible();
 		await button(page, 'Close').tap();
 		await arcana.tap();
@@ -238,6 +240,10 @@ test.describe('narrow sheet', () => {
 		await button(page, 'Edit Arcana: Proficiency').tap();
 		await dialog.getByRole('combobox', { name: 'Arcana: Proficiency' }).selectOption('Proficient');
 		await button(page, 'Save Arcana: Proficiency').tap();
+		await expect(dialog).toContainText('Provisional +0');
+		await expect(dialog.getByRole('definition').nth(1)).toHaveText(
+			/\+0\s*\(proficient, bonus not recorded\)/
+		);
 		await button(page, 'Close').tap();
 		await button(page, 'View Prof. Bonus details').tap();
 		await edit(page, 'Prof. Bonus', '2');
