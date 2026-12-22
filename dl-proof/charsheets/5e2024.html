@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="../favicon.png" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script>
+			(() => {
+				try {
+					const key = location.pathname.startsWith('/ez-chars/dl-proof/')
+						? 'ez-chars-dl-proof-theme'
+						: 'ez-chars-theme';
+					const stored = localStorage.getItem(key);
+					// Runtime validation in src/lib/theme.ts is the theme source of truth.
+					if (typeof stored === 'string' && stored.length > 0) {
+						document.documentElement.dataset.theme = stored;
+					}
+				} catch {
+					// Fall back to the default :root theme variables.
+				}
+			})();
+		</script>
+		<link href="../_app/immutable/entry/start.Dey9qoNn.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DUTjbZNf.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DasP_AZ4.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DFuJaRiY.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DQ-vRDVO.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/CvSH7NfF.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.CgBWQSBb.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/0.DtXIUfCs.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DV2VblVL.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/Bh7o9JDA.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/4.COQCs6h7.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/Bya8Oubp.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DFhbIKRc.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/B8QFdWe5.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/a598eoxs.js" rel="modulepreload">
+		
+		<link href="../_app/immutable/assets/store.Bg4Bxilf.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/app.DgVt6Bfp.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/sheet-navigation-host.CdlYsXRb.css" rel="stylesheet">
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">
+			<script>
+				{
+					__sveltekit_e8zuza = {
+						base: new URL("..", location).pathname.slice(0, -1),
+						version: "1797900709408",
+						assets: "/ez-chars/dl-proof"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../_app/immutable/entry/start.Dey9qoNn.js").then(async (kit) => {
+						kit.init(__sveltekit_e8zuza);
+						const app = await import("../_app/immutable/entry/app.CgBWQSBb.js");
+						kit.start(app, element);
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>
