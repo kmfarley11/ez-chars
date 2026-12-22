@@ -77,6 +77,7 @@ These lightweight queues record priority membership only. Detailed definitions l
 
 - [`BL-080` — Connect user-owned rules PDFs locally](#connect-user-owned-rules-pdfs-locally)
 - [`BL-079` — Consolidate inline SVGs into a unified Icon atom](#consolidate-inline-svgs-into-a-unified-icon-atom)
+- [`BL-095` — Roll dice offline from Home and any character sheet](#roll-dice-offline-from-home-and-any-character-sheet)
 
 ## Next Recommended Sequence
 
@@ -392,6 +393,20 @@ ID: `BL-092`
   - In D&D 2014, edit a field and try to close with unsaved changes. Verify that every choice remains reachable and Keep editing retains the draft.
 - **Success** — Repeat the dismissal checks on Home and all three sheets with touch and keyboard. Verify that scrolling and wrapping leave the footer usable, Escape respects unsaved changes, and focus returns to the invoking control or a stable fallback.
 - **Recommended workflow** — Use a compact OpenSpec change to add a placement requirement to [accessible sheet interactions](../openspec/specs/accessible-sheet-interactions/spec.md). A short proposal, design and task list can coordinate the shared layout, exceptions and review. Reuse the existing split footer. No ADR is needed.
+
+### Roll dice offline from Home and any character sheet
+
+ID: `BL-095`
+
+- **Purpose** — Let players roll without leaving their place at the table or needing a connection. Keep this optional utility outside the [first playtest scope](active-goals.md#out-of-scope).
+- **Included behavior** — Open a small tray from a persistent Dice button on Home and all three sheets. Tap a die to roll immediately and show a large, readable number. Keep the tray open so another tap rolls again or switches dice. Start with d4, d6, d8, d10, d12, d20 and d100. If a quantity is selected before tapping, show each result and the total.
+- **Excluded behavior** — No separate Roll step, mixed dice pools, formula parser, character modifiers, saved roll history or changes to character data. Rolling must work without a remote widget, haptics or a physics engine.
+- **Ambiguities** — Can the lower-left button stay within thumb reach without covering the sheet outline on short phones? Is a quantity selector worth the space in the first version? Which animation still feels quick after several rolls?
+- **Human checkpoint — Dice Tray Playground** — Compare the following in one Storybook sandbox before rolling out the tray to Home and the sheets.
+  - On a short phone and desktop, open the tray and tap d20 several times. Compare an instant number, a brief illustrated die spin and a short tumble within the tray. Check that rapid taps never let an earlier animation replace the latest result.
+  - Try 3d6 and then a single d20. Check that the quantity and results are clear and the sheet navigation stays reachable.
+- **Success** — After preparing only the app from Home and restarting offline, a player can make their first roll in two taps and roll again in one. Verify touch and keyboard operation, immediate results with reduced motion, and dismissal without losing focus or scroll position on Home and all three sheets.
+- **Recommended workflow** — Use a compact OpenSpec change to add a shared dice-rolling requirement and coordinate the proof, placement and offline checks. No ADR is needed for the proposed scope. Revisit if adopting a new dependency.
 
 ## Ideation Sandbox (Raw / Rough Ideas)
 
