@@ -191,6 +191,7 @@ Agents MUST avoid bleeding implementation details into the Proposal or Specifica
 
 ### Artifact Quality & Writing Guidelines
 
+- **Mermaid diagrams:** Some Markdown previews clip long labels. Keep nodes, arrows, messages and notes short. Use `<br/>` at natural breaks where supported, and move longer explanations into adjacent prose. When possible, render at the intended reading width and check for clipped or overlapping text. Syntax validation alone can miss layout problems.
 - **Proposal and proof handoffs:** Lead with a brief summary of intent, non-goals, what the player will see and any decision needed now. Link the detailed artifacts for reference. For visual decisions, identify the smallest useful interactive proof and what can wait until the owner sees it. At proof review, lead with where to look, what to try and the expected result. Keep the existing approval gates.
 - **Focus on Observable Behavior:** Keep `proposal.md` and `specs/` readable and free of technical jargon. Do not list specific filenames, code imports, class properties, or store names in these files. Describe the system requirements in terms of what the user or developer observes and what behavior MUST be preserved.
 - **Clearly Delineate Scope Limits:** Explicitly define "Non-Goals" early in the proposal to establish strict boundaries and avoid feature creep during refactoring.

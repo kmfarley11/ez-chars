@@ -50,7 +50,7 @@
 				? 'Free external source'
 				: 'Requires your copy';
 	const deliveryLabel = (delivery: ResourceDisposition['resource']['delivery']): string =>
-		delivery === 'self-hosted' ? 'In-app document' : 'External link only';
+		delivery === 'self-hosted' ? 'In-app document' : 'External link only · Internet required';
 	const healthLabel = (health: ResourceDisposition['locator']['health']): string =>
 		health === 'verified' ? 'Verified' : 'Needs review';
 </script>
@@ -175,7 +175,7 @@
 					target="_blank"
 					rel="external noopener noreferrer"
 				>
-					Open source (external)
+					Open source (external, online only)
 				</a>
 			{/if}
 		{:else}

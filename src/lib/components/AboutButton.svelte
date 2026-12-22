@@ -42,7 +42,7 @@
 				</a>.
 			</p>
 			<p>
-				Full notices:
+				Full notices (online only)
 				<a
 					class="theme-link underline"
 					href={noticesHref}

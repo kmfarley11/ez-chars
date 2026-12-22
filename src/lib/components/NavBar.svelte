@@ -1,16 +1,42 @@
 <script lang="ts">
+	import { version } from '$app/env';
 	import { resolve } from '$app/paths';
 	import AboutButton from '$lib/components/AboutButton.svelte';
 	import GitButton from '$lib/components/GitButton.svelte';
 	import HomeButton from '$lib/components/HomeButton.svelte';
 	import MenuButton from '$lib/ui/molecules/menu-button.svelte';
 	import MenuItemButton from '$lib/ui/molecules/menu-item-button.svelte';
+	import OfflineDialog from '$lib/offline/offline-dialog.svelte';
+	import { installation } from '$lib/offline/install';
+	import {
+		downloadAll,
+		checkUpdate,
+		reloadUpdate,
+		refreshOffline,
+		offlineEnabled,
+		offlineStatus,
+		offlineSupported
+	} from '$lib/offline/client';
+
 	import { setTheme, theme, THEME_OPTIONS } from '$utils/theme';
 
+	import { canApply, updatePhase } from '$lib/offline/updates';
+	let waiting = $derived(canApply($updatePhase));
+	const installMode = installation.mode;
 	const appVersion = __APP_VERSION__;
 	const gitShortSha = __GIT_SHA__;
 	const aboutText = `ez-chars v${appVersion} (${gitShortSha})`;
 	const homeHref = resolve('/');
+	let offlineOpen = $state(false);
+	let mobileTrigger = $state<HTMLButtonElement>();
+	let desktopTrigger = $state<HTMLButtonElement>();
+	let restoreFocus: HTMLButtonElement | undefined;
+
+	function showOffline(trigger: HTMLButtonElement | undefined) {
+		void refreshOffline();
+		restoreFocus = trigger;
+		offlineOpen = true;
+	}
 
 	const goHome = () => {
 		location.href = homeHref;
@@ -70,10 +96,44 @@
 						<AboutButton shadingVariant="dark" />
 					</div>
 				</li>
+				{#if offlineEnabled}
+					<li>
+						<MenuButton
+							shadingVariant="dark"
+							align="right"
+							iconVariant="kebab"
+							ariaLabel="More options"
+							title={waiting ? 'Update ready' : undefined}
+							buttonClasses={waiting
+								? 'relative after:absolute after:top-1 after:right-1 after:size-2 after:rounded-full after:bg-amber-300'
+								: undefined}
+							bind:triggerEl={desktopTrigger}
+						>
+							<MenuItemButton onclick={() => showOffline(desktopTrigger)} shadingVariant="dark">
+								Offline &amp; Install{waiting ? ' · Update ready' : ''}
+							</MenuItemButton>
+						</MenuButton>
+					</li>
+				{/if}
 			</ul>
 		</div>
 		<div class="block sm:hidden" id="navbar-menu">
-			<MenuButton shadingVariant="dark" align="right" iconVariant="kebab" ariaLabel="More options">
+			<MenuButton
+				shadingVariant="dark"
+				align="right"
+				iconVariant="kebab"
+				ariaLabel="More options"
+				title={waiting ? 'Update ready' : undefined}
+				buttonClasses={waiting
+					? 'relative after:absolute after:top-1 after:right-1 after:size-2 after:rounded-full after:bg-amber-300'
+					: undefined}
+				bind:triggerEl={mobileTrigger}
+			>
+				{#if offlineEnabled}
+					<MenuItemButton onclick={() => showOffline(mobileTrigger)} shadingVariant="dark">
+						Offline &amp; Install{waiting ? ' · Update ready' : ''}
+					</MenuItemButton>
+				{/if}
 				<MenuItemButton onclick={showAbout} shadingVariant="dark">About</MenuItemButton>
 				{#each THEME_OPTIONS as option (option.id)}
 					<MenuItemButton onclick={() => setTheme(option.id)} shadingVariant="dark">
@@ -84,3 +144,20 @@
 		</div>
 	</div>
 </nav>
+
+{#if offlineEnabled}
+	<OfflineDialog
+		bind:open={offlineOpen}
+		status={$offlineStatus}
+		mode={$installMode}
+		release={version}
+		update={$updatePhase}
+		onCheck={checkUpdate}
+		onApply={reloadUpdate}
+		supported={offlineSupported}
+		firstVisit={offlineSupported && !navigator.serviceWorker.controller}
+		onDownload={downloadAll}
+		onInstall={installation.install}
+		onClose={() => restoreFocus?.focus()}
+	/>
+{/if}

@@ -13,7 +13,8 @@ export const THEME_OPTIONS: ThemeOption[] = [
 ];
 
 export const THEMES: ThemeName[] = THEME_OPTIONS.map((option) => option.id);
-export const THEME_STORAGE_KEY = 'ez-chars-theme';
+export const THEME_STORAGE_KEY =
+	import.meta.env.DL_PROOF === true ? 'ez-chars-dl-proof-theme' : 'ez-chars-theme';
 const DEFAULT_THEME: ThemeName = 'ocean';
 
 export const theme: Writable<ThemeName> = writable(DEFAULT_THEME);

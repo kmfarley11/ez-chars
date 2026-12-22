@@ -199,7 +199,7 @@
 	<div class="space-y-4 pb-4">
 		<div class="pl-0">
 			<p class="theme-text-muted text-base">
-				Need the official 2014 D&D 5e form-fillable sheet? Grab it&nbsp;
+				Need the official 2014 D&D 5e form-fillable sheet? Get it online&nbsp;
 				<a
 					class="theme-link underline"
 					href={OFFICIAL_2014_CHAR_SHEET_HREF}

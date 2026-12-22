@@ -26,6 +26,15 @@ describe('character storage adapter', () => {
 		installMemoryLocalStorage();
 	});
 
+	it('keeps the ordinary collection separate from the Pages download proof', () => {
+		const proofKey = 'ez-chars.dl-proof.characters.v1';
+		localStorage.setItem(proofKey, 'invalid proof data');
+		expect(loadStoredCharacters([])).toEqual({ characters: [], issue: null });
+		expect(saveStoredCharacters([])).toBe(true);
+		expect(localStorage.getItem(CHARS_STORAGE_KEY)).toBeTruthy();
+		expect(localStorage.getItem(proofKey)).toBe('invalid proof data');
+	});
+
 	it('round-trips inactive overrides, independent notes and absent inputs through mixed storage and JSON', () => {
 		const deps = (id: string) => ({ createId: () => id, nowIso: () => '2026-12-20T00:00:00.000Z' });
 		const old = create5e2014Character({}, deps('2014'));

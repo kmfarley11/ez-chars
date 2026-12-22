@@ -28,4 +28,5 @@
 {@render outline?.()}
 <p id={guidanceId} class="theme-text-muted text-sm">
 	{disposition.resource.accessGuidance ?? 'Source not included; opens at the publisher.'}
+	Publisher links need an internet connection.
 </p>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <title>ez-chars — Character journal and die</title>
+  <defs>
+    <linearGradient id="sea" x2=".65" y2="1">
+      <stop stop-color="#155f71"/>
+      <stop offset="1" stop-color="#14243e"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sea)" d="M0 0H512V512H0z"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#11233f" stroke="#79d6cd" stroke-width="12" d="M112 198q78-18 144 28 66-46 144-28v156q-78-15-144 30-66-45-144-30z"/>
+    <path fill="#fff5dc" d="M124 164q76-7 124 40v151q-54-37-124-35zM388 164q-76-7-124 40v151q54-37 124-35z"/>
+    <path fill="none" stroke="#348790" stroke-width="11" d="M151 256q36 0 67 20m-67 9q36 0 67 20m143-49q-36 0-67 20m67 9q-36 0-67 20"/>
+    <path fill="#ffb24e" stroke="#142d46" stroke-width="14" d="m256 89 81 49v94l-81 49-81-49v-94z"/>
+    <path fill="#ffdc86" d="m256 99 68 42-68 20-68-20z"/>
+    <path fill="#e77641" d="m256 267-71-41 71-76 71 76z"/>
+    <path fill="#ffc75e" stroke="#183449" stroke-width="8" d="m256 128 57 94H199z"/>
+    <path fill="none" stroke="#183449" stroke-width="8" d="M256 128V98m0 30-76 14m76-14 76 14m-133 80-17-79m17 79-18 8m18-8 57 48 57-48 17 8m-17-8 17-79"/>
+  </g>
+</svg>

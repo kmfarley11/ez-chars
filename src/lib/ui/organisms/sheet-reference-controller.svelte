@@ -254,7 +254,7 @@
 													? 'Requires your copy'
 													: source.resource.access === 'included'
 														? 'Included with app'
-														: 'Free external source'}
+														: 'Free external source · Online only'}
 											</p>
 											<BaseButton
 												size="sm"
@@ -295,6 +295,7 @@
 				>
 					Source notices<span class="sr-only"> (opens in a new tab)</span>
 				</a>
+				<span class="theme-text-muted text-xs">Online only</span>
 			</footer>
 		</PanelSurface>
 	</aside>

@@ -63,7 +63,6 @@ These lightweight queues record priority membership only. Detailed definitions l
 
 #### Preferred before the first playtest — time permitting
 
-- [`BL-094` — Support offline PWA installation and background rules caching](#support-offline-pwa-installation-and-background-rules-caching)
 - [`BL-087` — Bring contextual rules references into focused editing](#bring-contextual-rules-references-into-focused-editing)
 - [`BL-092` — Keep dialog dismissal controls in a consistent position](#keep-dialog-dismissal-controls-in-a-consistent-position)
 
@@ -85,11 +84,10 @@ _Goal: First External Playtest_
 
 The queues above record strategic priority membership; this list records the dependency-aware action order and may omit blocked or trigger-deferred items.
 
-1. If time permits, use [BL-094](#support-offline-pwa-installation-and-background-rules-caching) to prove offline cold launch and recovery from interrupted setup on spotty travel Wi-Fi before polishing Home Screen installation.
-2. Follow with `BL-087` for contextual rules alongside editing if time remains.
-3. If time permits, use [BL-092](#keep-dialog-dismissal-controls-in-a-consistent-position) to align dialog footers across the app and all three sheets.
-4. `BL-072` is the next required step. Rehearse representative, sparse and saturated characters across all three systems, including any selected improvements (and physical-phone Airplane Mode / Home Screen checks if `BL-094` lands first). Resolve readiness gaps before external handoff.
-5. `BL-081` closes the invitation prerequisites. Finalize the survey questions and verify the voluntary in-app feedback path.
+1. If time permits, use [BL-087](#bring-contextual-rules-references-into-focused-editing) for contextual rules alongside editing.
+2. If time permits, use [BL-092](#keep-dialog-dismissal-controls-in-a-consistent-position) to align dialog footers across the app and all three sheets.
+3. [BL-072](#harden-the-three-system-external-playtest-matrix) is the next required step. Rehearse representative, sparse and saturated characters across all three systems. Include offline play, installation and updates on physical phones. Resolve readiness gaps before external handoff.
+4. `BL-081` closes the invitation prerequisites. Finalize the survey questions and verify the voluntary in-app feedback path.
 
 The three sheets now share navigation, focused editing, collection controls and reference access. Each system owns its data and vocabulary. Use rehearsal evidence to decide whether to open the scene-aware investigation (`BL-083`). The separate 2014 PDF export proof (`BL-066`) remains P1 and depends on exact-template processing and output rights.
 
@@ -209,6 +207,11 @@ Sequencing context:
 - BL-071 completed the third sheet on 2026-12-14. Use the existing fixtures across all three systems for rehearsal and address readiness gaps here. Keep new product features separate.
 - **Shadowdark rehearsal:** Check swipe scrolling on a gear row, short-screen dialog footers, source switching and the Source notices link on a physical phone and with assistive technology. Confirm the published build opens the correct notice sections. On the saturated sheet, rename a filtered record so it stops matching, then repeat with a viewport change while Detail is open. Check that focus returns to a visible row or the active list heading, including Browse. Retain the 2014 focused-list checks if changes are needed.
 - **Browser timing watch:** Several BL-071 Chromium checks timed out during setup or on D&D journeys and passed unchanged on rerun. If failures recur, capture traces and compare worker counts before attributing a cause or adjusting timeouts.
+- **Chromium reset reopening (2026-12-21, BL-094)** — One serial matrix run restored focus after Cancel but timed out waiting for the dialog to reopen on Enter. The smoke run and three isolated reruns passed. If repeated, preserve the trace before another test run and compare dialog close and keyboard event order. See the [reproduction and retest](../openspec/changes/archive/2026-12-21-bl-094-offline-pwa-support/verify.md#chromium-reset-retest).
+- **Offline phone rehearsal (BL-094)** — The owner accepted the automated evidence and confirmed a one-book iPhone Safari restart. On physical iOS/Safari and Android/Chrome, repeat the [integrated checks](../openspec/changes/archive/2026-12-21-bl-094-offline-pwa-support/verify.md#integrated-review) in the browser and from the Home Screen. Record OS and browser versions, first-tab guidance, setup time, both books and Find, interrupted setup, three-system edits and JSON transfer. Include an edited example and a new character to check merge and replacement behavior.
+- **Pages release (BL-094)** — The nested proof remains live. Before a separately authorized main release, follow the [scoped retirement plan](verification.md#release-and-rollback-rehearsal). Preserve the main collection and worker. Check deployed direct links and offline restart after release.
+- **Firefox PDF timing (BL-094)** — One concurrent run timed out waiting for selectable text on page 8 during the 2014 offline draft test. All 20 Firefox cases passed unchanged in isolation. If it recurs, retain the trace and compare isolated and concurrent runs before changing timeouts.
+- **Offline upgrade (2026-12-21, BL-094)** — The owner reported the same stale release in Safari seen during the [Chromium Pages upgrade](../openspec/changes/archive/2026-12-21-bl-094-offline-pwa-support/verify.md#pages-upgrade). Rehearse **Update & reload** from a version with the new controls. Verify cancellation, another tab with a draft and switching without quitting Safari. Retest automatic activation after an interrupted install in WebKit. Record release IDs and book readiness and investigate repeated stale launches before external handoff.
 - **WebKit reset focus (agent reproduction, 2026-12-19, BL-091)** — On macOS with Playwright 1.66.0 desktop WebKit, run `npx playwright test tests/characterSheet.smoke.spec.ts --project=webkit --grep 'resets example characters' --workers=1 --repeat-each=2`. Playwright starts or reuses Vite. On Home with the seeded E2E Test Adventurer, click **Reset example characters**, then **Cancel**. The trigger remained unfocused for the full five-second assertion in the two-worker matrix and both isolated runs. Failure traces are under `test-results/` until the next run. Cause unknown. Retest with the same command and across projects. Confirm focus returns, cancellation leaves the list unchanged and the subsequent confirmed reset survives reload.
 - **Reset focus fix and retest (2026-12-19)** — Home now explicitly focuses the invoking button after the dialog closes. The [reset regression](../tests/characterSheet.smoke.spec.ts) passed twice in serial WebKit and once each in Chromium, Firefox, WebKit and Mobile Chrome with two workers. It checks Cancel, keyboard reopening and Escape, confirmation, and reload. The routine smoke suite passed. The full 520-case matrix was not repeated.
 - **Physical-phone field editing:** During rehearsal, try selecting and copying text inside a long Appearance entry, then editing it with the native keyboard open. Check for accidental edit activation or a scroll jump when the keyboard opens or closes. Record the device and browser. The [BL-088 verification record](../openspec/changes/archive/2026-12-06-bl-088-improve-field-editing-ergonomics/verify.md) distinguishes automated checks from physical-device observations.
@@ -390,26 +393,6 @@ ID: `BL-092`
 - **Success** — Repeat the dismissal checks on Home and all three sheets with touch and keyboard. Verify that scrolling and wrapping leave the footer usable, Escape respects unsaved changes, and focus returns to the invoking control or a stable fallback.
 - **Recommended workflow** — Use a compact OpenSpec change to add a placement requirement to [accessible sheet interactions](../openspec/specs/accessible-sheet-interactions/spec.md). A short proposal, design and task list can coordinate the shared layout, exceptions and review. Reuse the existing split footer. No ADR is needed.
 
-### Support offline PWA installation and background rules caching
-
-ID: `BL-094`
-
-- **Purpose** — Let a player prepare for a game on a cruise using brief stretches of Wi-Fi or cellular service. They should know when they can disconnect, start the app from a closed state and play through a session without a signal. If setup stalls, the next connection should let them finish without clearing character data.
-- **Included behavior** —
-  - **App first.** Prepare Home and all three sheets together, independently of rules downloads. Once ready, players can create, open, edit and reopen characters and export or import local JSON backups offline. Support direct sheet links with character IDs and preserve existing wrong-system and missing-character recovery.
-  - **Rules second.** Automatically prepare both self-hosted D&D SRDs and the files needed for in-app reading and Find, regardless of the player's system. Start after initial load, limit concurrent downloads and keep completed files across interruptions. Resume missing files on reconnect or the next online launch. When the device signals Data Saver, defer automatic rules downloads and offer **Download rules**.
-  - **Readiness and retry.** A quiet **Offline & Install** dialog in the navigation menu shows the app, SRD 5.1 and SRD 5.2.1 separately. Recheck availability on launch. Mark each book ready only when the document and its reader are available. If preparation fails or files are missing, explain what still works and offer a retry when connected. An interrupted file can restart from the beginning.
-  - **Optional installation.** Support browser installation with a manifest, icons and an **Install app** action where available. On iOS, recommend **Share → Add to Home Screen** before editing, then open the installed app online and check readiness there. Safari and the installed app keep separate characters and downloads. For existing characters, explain JSON transfer, including that **Merge New** skips edited examples with matching IDs and **Replace All** discards the destination list.
-  - **Safe updates.** Keep the working version if an update fails. Let successful updates take effect after existing sessions close, without forcing a reload, interrupting edits or fetching unchanged SRDs again. Keep publisher links and Source notices visibly online-only.
-- **Excluded behavior** — Native wrappers, app stores, desktop shells, downloadable bundles, LAN hosting, accounts, sync, push, user-owned PDFs (`BL-080`), caching external or local-only sources, and persistent sheet banners. No guarantee of downloads continuing while closed or of permanent browser storage. Defer storage diagnostics, automatic repair and immediate update controls unless travel testing exposes a failure that ordinary retry or reopening cannot resolve.
-- **Ambiguities** — Measure the production shell size and identify the PDF.js module, worker and support files required by both books. Try complete `200` responses with reader range requests disabled before adding custom range handling. Never store a partial `206` as a complete book. Check menu placement, install icons and guidance on actual phones.
-- **Early proof — Offline cold launch** — Use a fresh production preview under `/ez-chars/` and an early physical iPhone check. Visit only Home online. Once the app and one SRD report ready, disconnect, close the app and reopen it offline. Open a previously unvisited sheet, edit and reload it, then open the previously unread SRD, run Find and follow a result. Prove this path before polishing the dialog and installation guidance or expanding the verification matrix.
-- **Success** —
-  - Interrupt initial app setup, reconnect and retry without clearing site data or losing characters. The app stays marked unready until Home and all three sheets are available. A Wi-Fi sign-in page returned in place of a PDF must leave that book retryable.
-  - Disconnect during the second book's download. The app and first book remain usable. Reopen online, finish the missing files and verify both books offline. With Data Saver signaled, verify manual download still works.
-  - From a cold launch in Airplane Mode, exercise all three sheets, direct links, JSON backup and restore, and reading and Find in both SRDs. Verify the iOS handoff with an edited example and a new character. Check keyboard, focus and touch behavior on desktop and phone.
-- **Recommended workflow** — Use a **full OpenSpec change** (`bl-094-offline-pwa-support`) adding `offline-app-availability`. Record two lightweight ADRs covering web installation without new dependencies and the two-tier SvelteKit service worker. In design, scope cache cleanup to this app, ignore query strings only for known page cache lookups and preserve the requested character ID. Sequence the cold-launch proof first, without a separate approval stop. Keep production-preview Playwright checks, Storybook dialog review and physical iOS/Android Airplane Mode evidence in `verify.md` for final owner approval before archive.
-
 ## Ideation Sandbox (Raw / Rough Ideas)
 
 This content is a work in progress to dump rough thoughts, brainstorms, and refactor wishes before prioritizing or organizing them.
@@ -446,11 +429,17 @@ This content is a work in progress to dump rough thoughts, brainstorms, and refa
   - _Best Guess_: Evaluate if an external library handles card-wide value validation, dirty checking, and array/nested list mutations more concisely and safely than our custom `FieldDraft` implementation.
   - _Critical Question_: Will introducing a third-party form helper conflict with our "platform-native first" preference or cause unnecessary bundle size increases, given we only have local-first state storage?
 
+### Offline download preferences
+
+Keep automatic preparation of both D&D books for the first playtest. The owner confirmed the one-book Safari restart and favored preparing everything in one visit for travel. The two-book BL-094 proof measured about 1.6 MB before the reader, 9.1 MB through the first usable book and 15.1 MB through both in cumulative response bodies. A Shadowdark-only player may spend most of this transfer on unused files. Compare actual phone setup times and player feedback during BL-072. Revisit after playtesting or before adding more books.
+
+If players report unwanted downloads, delays or data costs, consider selecting systems or respecting device Data Saver for automatic transfers. Keep one **Download all** action and reuse completed files on retry.
+
 ### Raw Human Ideation, Unsorted
 
 - Explore a **portable self-hostable static bundle (`.zip` download and configurable `BASE_PATH`)** for GMs or technical users who want to host `ez-chars` on their own server or a private zero-internet LAN (for example a laptop + pocket travel router).
   - _Why_: `sveltekit.config.js` currently pins `base: '/ez-chars'`, and browsers block ES modules, Web Workers, WASM and PDF.js fetches over `file://`, so downloading raw build files cannot be double-clicked and does not work standalone on phones.
-  - _Current direction_: Keep phone-first offline use in [BL-094](#support-offline-pwa-installation-and-background-rules-caching) (zero-install PWA). If self-hosting demand emerges later, support a root-portable static build (`BASE_PATH=""`) plus a packaged `.zip` release artifact with a brief HTTP-server quickstart (`npx serve` / `python3 -m http.server`).
+  - _Current direction_: Keep [offline play](../openspec/specs/offline-app-availability/spec.md) available in a phone browser without installation. If self-hosting demand emerges later, support a root-portable static build (`BASE_PATH=""`) plus a packaged `.zip` release artifact with a brief HTTP-server quickstart (`npx serve` / `python3 -m http.server`).
   - _Constraints_: Never imply `file://` double-click works or that phones can self-host a zip; include `THIRD_PARTY_NOTICES.md` attribution whenever CC BY 4.0 SRD PDFs are bundled; preserve strict exclusion of `docs/ext/local-only/`; disclose that a LAN/self-hosted origin keeps separate `localStorage` from GitHub Pages (bridged via JSON Export/Import).
   - _Refinement trigger_: Revisit if GMs or playtesters need zero-internet LAN onboarding for players who never visited the hosted site beforehand, or request a downloadable self-host archive.
 
@@ -659,6 +648,8 @@ Success:
 
 ## Done Recently
 
+- `2026-12-21 21:31 EST` completed `BL-094`. Offline play covers all three sheets, both searchable D&D books, retry and safe updates. The owner approved the [isolated proof and automated results](../openspec/changes/archive/2026-12-21-bl-094-offline-pwa-support/verify.md#owner-decision). BL-072 retains the physical-phone checks and release follow-up.
+
 - `2026-12-21 06:42 EST` completed `BL-093`. Shadowdark now calculates all six ability modifiers and preserves manual overrides across edits and backup restore. Both D&D sheets show provisional totals for untouched skills and saves. [Archived verification](../openspec/changes/archive/2026-12-21-bl-093-explain-shadowdark-ability-modifiers/verify.md#integrated-review) records owner approval and cross-browser results.
 
 - `2026-12-20 13:12 EST` completed `BL-090`. The owner approved explainable ability, skill and saving throw modifiers in D&D 2014 and 2024. Missing inputs stay unrecorded, and manual overrides survive score edits, reload and JSON backup. [Archived verification](../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/verify.md#integrated-rollout) covers the rollout and final review.
@@ -666,5 +657,3 @@ Success:
 - `2026-12-14` completed `BL-071`. The owner approved the Shadowdark sheet for crawlers and sparse hirelings, carried-slot tracking, mixed-system backups, example reset and external rules outlines. All three systems expose Source notices. [Archived verification](../openspec/changes/archive/2026-12-14-bl-071-add-shadowdark-sheet/verify.md) records the proof and rollout. BL-072 owns device and readiness checks.
 
 - `2026-12-06` completed `BL-088`. Both D&D sheets now support direct field activation, focused skill and save dialogs, and signed modifiers. The owner approved the ordinary-sheet rollout. [Archived verification](../openspec/changes/archive/2026-12-06-bl-088-improve-field-editing-ergonomics/verify.md) records both proofs and the final checks.
-
-- `2026-11-06` completed `BL-089`: extended shared Tier 1 controls to booleans and text, placed both editions' Inspiration in Live state and made 2024 Conditions editable inline, preserving optional values, notes and validation. Final approval includes mobile short-text geometry and split browser journeys with passing default-concurrency smoke evidence. [Archived verification](../openspec/changes/archive/2026-11-06-bl-089-edit-first-boolean-text-fields/verify.md) retains the proof, reproduction and closure results; BL-088 and the sheet-coverage ideation entry retain broader tap-to-edit and 2014 Conditions follow-ups.

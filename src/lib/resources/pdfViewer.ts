@@ -22,6 +22,8 @@ export const openPdfDocument: OpenPdfDocument = async (url) => {
 	pdfjs.GlobalWorkerOptions.workerSrc = pdfJsAssetUrls.workerSrc;
 	const loadingTask = pdfjs.getDocument({
 		url,
+		// The offline reader stores a verified complete PDF. Never request a partial cache entry.
+		disableRange: import.meta.env.PROD,
 		cMapUrl: pdfJsAssetUrls.cMapUrl,
 		cMapPacked: true,
 		iccUrl: pdfJsAssetUrls.iccUrl,

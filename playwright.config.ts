@@ -6,7 +6,11 @@ const baseURL = productionPreview ? 'http://127.0.0.1:4173' : 'http://localhost:
 
 export default defineConfig({
 	testDir: './tests',
-	testIgnore: ['**/catalog/**', ...(env.PLAYWRIGHT_PERF === '1' ? [] : ['**/*.perf.spec.ts'])],
+	testIgnore: [
+		'**/catalog/**',
+		'**/offline/**',
+		...(env.PLAYWRIGHT_PERF === '1' ? [] : ['**/*.perf.spec.ts'])
+	],
 	fullyParallel: true,
 	timeout: 10_000,
 	use: {

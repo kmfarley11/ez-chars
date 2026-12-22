@@ -57,6 +57,7 @@ Character data created during this phase is experimental and is not guaranteed t
 
 This summary covers the three implemented systems. The backlog, archived OpenSpec changes and Git history record delivery dates and verification details.
 
+- BL-094 adds [offline play](../openspec/specs/offline-app-availability/spec.md) for all three sheets, local JSON backup and restore, and both searchable D&D books. The first connected visit prepares the app and books automatically. Installation is optional. The owner approved the implementation on 2026-12-21 after a Safari cold launch and automated browser checks. Only the isolated Pages proof was published.
 - Completed `BL-093` (2026-12-21). Shadowdark shows calculated and manual modifiers for all six abilities. Both D&D editions show provisional totals even on untouched skills and saves. Include sparse characters in the [rollout rehearsal](../openspec/changes/archive/2026-12-21-bl-093-explain-shadowdark-ability-modifiers/verify.md#integrated-review) to assess warning density.
 - Completed `BL-090` (2026-12-20). Both D&D sheets calculate ability, skill and saving throw modifiers, explain missing inputs and preserve manual overrides across edits and backups. See the [approved rollout](../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/verify.md#integrated-rollout).
 
@@ -91,7 +92,7 @@ This summary covers the three implemented systems. The backlog, archived OpenSpe
 ### Missing
 
 - polished empty states
-- BL-072 three-system readiness rehearsal, including physical-device and assistive-technology checks, plus a durable schema decision for each system.
+- BL-072 three-system readiness rehearsal, including physical-device and assistive-technology checks, plus a durable schema decision for each system. Include offline restart, Home Screen installation, JSON transfer and update behavior on iOS and Android.
 - BL-072 follow-up on the owner-accepted development advisory exception (reassess by 2026-11-09 or before external playtest), monitored automated WebKit scroll reset/startup timeout, and unavailable physical Android coverage. BL-070 maintenance fixed its original advisories, but the October 28 full audit reports a new unpatched low-severity deepmerge advisory; the owner explicitly accepted its bounded tooling exception on October 28, with the same November 9/pre-playtest reassessment deadline. No clean current aggregate, scroll fix, or physical Android pass is claimed.
 - an owner-approved external-playtest question set and verified in-app feedback path; the final P0 `BL-081` gate owns delivery before invitations are sent
 - continued owner solo-play rehearsals and external evidence across the PRD matrix; saturated 2014 rehearsal validated the revised spell, inventory, Runtime Action, supporting-collection, and whole-sheet navigation surfaces, while completed `BL-084` and `BL-077` resolved core mobile viability and the read-first interaction baseline, completed `BL-085` resolved the compound-editor follow-up, and completed `BL-082` resolved the reviewed rules-reader issues with explicitly accepted follow-ups under `BL-072`.

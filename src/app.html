@@ -2,12 +2,17 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
+		<link rel="icon" href="%sveltekit.assets%/icon-192.png" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
+		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
+		<meta name="theme-color" content="#14243e" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<script>
 			(() => {
 				try {
-					const key = 'ez-chars-theme';
+					const key = location.pathname.startsWith('/ez-chars/dl-proof/')
+						? 'ez-chars-dl-proof-theme'
+						: 'ez-chars-theme';
 					const stored = localStorage.getItem(key);
 					// Runtime validation in src/lib/theme.ts is the theme source of truth.
 					if (typeof stored === 'string' && stored.length > 0) {

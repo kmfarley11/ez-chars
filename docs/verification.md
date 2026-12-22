@@ -163,6 +163,57 @@ Interpret a headless Firefox delta as a signal to investigate, not as an end-use
 
 The dated calibration evidence and remaining compatibility decision are recorded under [`BL-072`](backlog.md#harden-the-three-system-external-playtest-matrix). Repeat that comparison after meaningful rendering or sheet-density changes; do not treat ordinary run-to-run movement as a durable regression without a warmed headed reproduction or profile.
 
+## Offline cold launch
+
+Run from the repository root. Use the final static output for this check. The development server and ordinary Vite preview do not exercise the adapter's completed release inventory.
+
+```bash
+npm run build
+node_modules/.bin/tsc --noEmit -p src/service-worker
+node_modules/.bin/playwright test --config playwright.offline.config.ts --project=chromium
+```
+
+Each test starts a fresh context and a loopback server for `build/` under `/ez-chars/`. The cold-launch test visits only Home online, disconnects the browser and server, closes the tab and opens a new one in the same profile. It checks a saved note after reload, full-book Find and a distant page. Other checks interrupt downloads and exercise direct links. Reported bytes count response bodies, including ordinary page loads. Loopback timings are for comparison only. This suite is separate from the development smoke tests.
+
+To exercise actual slow transfers and the stall timeout, run the following command against the same build. Three isolated Chromium contexts run in parallel. Allow about three minutes.
+
+```bash
+OFFLINE_SLOW_TESTS=1 node_modules/.bin/playwright test --config playwright.offline.config.ts --project=chromium --grep 'slow link' --fully-parallel --workers=3
+```
+
+The server paces the PDF alone at 512 and 192 kbps. Both must become ready automatically. A third server sends only the first KiB and stalls. The app must stay ready and **Finish download** must fetch only the PDF after the server recovers.
+
+### Release and rollback rehearsal
+
+Keep the ordinary release in `build/`. The adapter emits `service-worker.js` with the digest of `offline-<version>.json`, four HTML entries, app assets, reader support and both reviewed books. Keep all files together and use the production Playwright server to exercise the exact adapter output. The second command builds an independent candidate under `dist/offline-candidate/` with the same public base.
+
+```bash
+npm run build
+EZ_CHARS_CANDIDATE=1 npm run build
+OFFLINE_UPGRADE=1 node_modules/.bin/playwright test --config playwright.offline.config.ts --project=chromium --project=webkit --project=firefox --grep 'manual update|failed update|invalid inventory'
+```
+
+The server alternates builds on one origin. Verify the release ID in **Offline & Install**, preserve a draft while the update waits, close all tabs and verify offline launch, then reverse the release swap and check saved notes. Expect only two PDF requests across the entire run. Neither build command publishes.
+
+For the manual path, check for updates offline and retry online. When an update is ready, cancel the confirmation, then confirm with a draft open in another tab. The app should stay on A. Save that draft and close the other tab. Confirm **Update & reload** offline. Expect B in the same tab with saved edits and both books intact.
+
+Before a separately authorized release, confirm the base, HTML and JavaScript content types, version, worker, manifest and icons. Check both direct links and disconnected launch after publishing. For rollback, rebuild the last compatible release with a fresh version, publish the entire output on the same path and allow the previous tabs to close normally. Keep the active cache usable if installation fails. Never reset character data to update the app.
+
+Before replacing the temporary Pages proof, serve a retirement worker at its exact nested worker URL. On activation, remove only the proof's own cache names and unregister that registration. Keep the retirement URL available for returning testers, then remove the proof artifacts in a separately authorized release. Do not delete the origin's storage or the main app registration. A rollback to a version without a worker needs the same scoped retirement process at the affected URL.
+
+### BL-094 Pages proof
+
+For the phone test, open the [isolated proof](https://kmfarley11.github.io/ez-chars/dl-proof/) directly in Safari. The **Offline download proof** banner shows the release. Use examples only. A separate character key protects the main collection during ordinary use. Clearing website data can remove both collections.
+
+To reproduce that target locally without publishing, run these commands from the repository root.
+
+```bash
+EZ_CHARS_DL_PROOF=1 npm run build
+EZ_CHARS_DL_PROOF=1 node_modules/.bin/playwright test --config playwright.offline.config.ts --project=chromium
+```
+
+For an authorized proof update, publish only the tested `dist/dl-proof/` directory with the installed publisher's `--dest dl-proof` option. Verify the branch diff is confined to that folder and compare the main and proof `_app/version.json` files after publication. Reserve `npm run deploy` for a full release. It replaces the site root and can remove the temporary proof.
+
 ## Manual Firefox Performance Checks
 
 Use this workflow for a Firefox-specific rendering regression or a failing `test:perf` baseline:
