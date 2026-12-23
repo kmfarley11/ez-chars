@@ -48,7 +48,7 @@ Priority may change as goals and evidence change. Reprioritize an item by moving
 
 The owner may intentionally pull forward a P1, P2, or ad hoc task. Agents should surface dependency, scope, and resequencing consequences, but must not reject work solely because a higher-priority item exists.
 
-**Preferred before playtest is not required before playtest.** The P1 group below makes owner-requested, time-permitting improvements visible without promoting them to P0 or blocking invitations. The owner may select or defer them as session scheduling becomes concrete; there is no commitment to exhaust that group before testing. Rehearse any selected changes in the final readiness pass. Other P1/P2 and sandbox items are not implicitly promoted by this scheduling preference.
+P1 improvements can wait until after the first playtest. If rehearsal uncovers a blocker, address the specific problem and repeat the affected checks before handoff.
 
 ## Current Priority Queues
 
@@ -56,12 +56,15 @@ These lightweight queues record priority membership only. Detailed definitions l
 
 ### P0 — Product Prerequisites
 
-- [`BL-072` — Harden the three-system external-playtest matrix](#harden-the-three-system-external-playtest-matrix)
+- [`BL-097` — Find characters on Home by system and text](#find-characters-on-home-by-system-and-text)
+- [`BL-098` — Prepare playable one-shot characters](#prepare-playable-one-shot-characters)
+- [`BL-072` — Harden the three-system external-playtest matrix](#harden-the-three-system-external-playtest-matrix) _(proposal paused until Home and the roster are ready)_
 - [`BL-081` — Prepare playtest feedback collection](#prepare-playtest-feedback-collection) _(final prerequisite before external invitations)_
+- [`BL-096` — Reconcile external playtest evidence](#reconcile-external-playtest-evidence) _(after sessions, required for the product-v1.0 decision only)_
 
 ### P1 — Priority Improvements
 
-#### Preferred before the first playtest — time permitting
+#### Deferred until after the first playtest
 
 - [`BL-087` — Bring contextual rules references into focused editing](#bring-contextual-rules-references-into-focused-editing)
 - [`BL-092` — Keep dialog dismissal controls in a consistent position](#keep-dialog-dismissal-controls-in-a-consistent-position)
@@ -85,10 +88,12 @@ _Goal: First External Playtest_
 
 The queues above record strategic priority membership; this list records the dependency-aware action order and may omit blocked or trigger-deferred items.
 
-1. If time permits, use [BL-087](#bring-contextual-rules-references-into-focused-editing) for contextual rules alongside editing.
-2. If time permits, use [BL-092](#keep-dialog-dismissal-controls-in-a-consistent-position) to align dialog footers across the app and all three sheets.
-3. [BL-072](#harden-the-three-system-external-playtest-matrix) is the next required step. Rehearse representative, sparse and saturated characters across all three systems. Include offline play, installation and updates on physical phones. Resolve readiness gaps before external handoff.
-4. `BL-081` closes the invitation prerequisites. Finalize the survey questions and verify the voluntary in-app feedback path.
+1. [BL-097](#find-characters-on-home-by-system-and-text) — Start with a compact OpenSpec proposal for Home system filters and text search. Verify that players and GMs can find characters on phones and desktop.
+2. [BL-098](#prepare-playable-one-shot-characters) — Review one playable character with the owner, then prepare the one-shot roster for offline use.
+3. [BL-072](#harden-the-three-system-external-playtest-matrix) — Resume the [existing proposal](../openspec/changes/bl-072-harden-playtest-readiness/proposal.md) with the updated Home and roster. Rehearse runtime readability, assess the need for a compact sheet, and verify mixed backups, physical devices, offline updates and the proposed schema transition.
+4. [BL-081](#prepare-playtest-feedback-collection) — Use rehearsal findings to finalize the survey and verify the feedback path before invitations.
+
+Defer [BL-087](#bring-contextual-rules-references-into-focused-editing) and [BL-092](#keep-dialog-dismissal-controls-in-a-consistent-position) until after the playtest unless rehearsal reveals a blocker. Once participants have played, [BL-096](#reconcile-external-playtest-evidence) owns the findings.
 
 The three sheets now share navigation, focused editing, collection controls and reference access. Each system owns its data and vocabulary. Use rehearsal evidence to decide whether to open the scene-aware investigation (`BL-083`). The separate 2014 PDF export proof (`BL-066`) remains P1 and depends on exact-template processing and output rights.
 
@@ -206,6 +211,9 @@ ID:
 Sequencing context:
 
 - BL-071 completed the third sheet on 2026-12-14. Use the existing fixtures across all three systems for rehearsal and address readiness gaps here. Keep new product features separate.
+- **First-use feedback** — Rehearse [BL-097](#find-characters-on-home-by-system-and-text) with the [BL-098 roster](#prepare-playable-one-shot-characters) from a fresh installation as well as a supplied backup. Focus participant tasks on finding and reading information during play. Keep creation, reset, edited examples, mixed restore and stress fixtures in owner and automated regression coverage.
+- **2026-12-22 refinement** — The [December 21 full run](../openspec/changes/archive/2026-12-21-bl-094-offline-pwa-support/verify.md#integrated-review) passed with zero audit findings. The [October 29 retest](verification.md#node-runtime-mismatch) also recorded the peer placement repair. Treat the older dependency observations below as history. Record a fresh candidate audit and reconcile the overdue exception review without inferring a patch or renewing an exception.
+- **Two risks from code inspection, awaiting reproduction** — The [2014 scratchpad flow](../tests/smallEdits.smoke.spec.ts) opens Detail, opens Add Note, then confirms. Count through commit against the two-activation limit. The [ordinary save subscription](../src/lib/storage/store.ts) ignores a failed write. Force a write failure during an edit and each import mode, check feedback and reload, and require a successful retry before reporting persistence.
 - **Shadowdark rehearsal:** Check swipe scrolling on a gear row, short-screen dialog footers, source switching and the Source notices link on a physical phone and with assistive technology. Confirm the published build opens the correct notice sections. On the saturated sheet, rename a filtered record so it stops matching, then repeat with a viewport change while Detail is open. Check that focus returns to a visible row or the active list heading, including Browse. Retain the 2014 focused-list checks if changes are needed.
 - **Browser timing watch:** Several BL-071 Chromium checks timed out during setup or on D&D journeys and passed unchanged on rerun. If failures recur, capture traces and compare worker counts before attributing a cause or adjusting timeouts.
 - **Chromium reset reopening (2026-12-21, BL-094)** — One serial matrix run restored focus after Cancel but timed out waiting for the dialog to reopen on Enter. The smoke run and three isolated reruns passed. If repeated, preserve the trace before another test run and compare dialog close and keyboard event order. See the [reproduction and retest](../openspec/changes/archive/2026-12-21-bl-094-offline-pwa-support/verify.md#chromium-reset-retest).
@@ -233,19 +241,19 @@ Refinement outputs:
 
 - **Purpose:** Turn three independently implemented system proofs into one reliable external-playtest build and make the durable compatibility decision deliberately.
 - **Included behavior:**
-  - Build deterministic fixtures for all six PRD scenarios plus a saturated fixture or stress overlay for each system, and exercise creation/opening, runtime access, focused edits, quick notes, dense collections, annotations, contextual references, reload, JSON export, and isolated restore.
+  - Reuse existing fixtures for the [six PRD scenarios and three stress cases](vision/PRD-v1.md#playtest-scenario-matrix) with deterministic supplements. Give 2014 a minimal sidekick with one action and a note. Include long or repeated notes and a known annotation in the saturated 2024 and Shadowdark cases. Preserve the canonical examples. Exercise creation/opening, runtime access, focused edits, quick notes, dense collections, annotations, contextual references, reload, JSON export and isolated restore.
   - Rehearse at the representative mobile and desktop viewports; verify keyboard order, touch targets/exceptions, focus/modal context, scrolling, assistive semantics, and no document-level mobile overflow.
   - Resolve cross-system import/export, invalid-data recovery, mixed-system list/search, system labeling, and source-unavailable behavior.
   - Record performance and accessibility evidence for the supported browser matrix.
   - Reproduce the owner-observed rapid-scroll black-region artifact in headed Firefox on macOS and at least one non-macOS Firefox environment, compare an equivalent saturated sheet without the persistent Rules control, and use a Firefox profile plus screen recording to distinguish application paint pressure from a browser/platform rendering defect.
   - Decide whether Firefox on macOS belongs in the initial supported browser-platform matrix, then retain, revise, or remove the temporary pre-release compatibility notice and fallback-browser recommendation according to that evidence.
-  - Immediately before external handoff, decide each system's durable schema identifier and whether the final 2014 v0 receives one bounded transition; update fixtures, warnings, migration tests, and recovery documentation.
+  - Propose one strictly validated final-v0 transition per system. Default collections mix all three systems and one incompatible record blocks the whole collection. Review a mixed migration dry run, rejection, failed writes and rollback before production adoption. Freeze each approved v1 at external handoff. Update fixtures, warnings, migration tests and recovery documentation.
   - Run owner solo-play rehearsals, record findings, and identify the external feedback topics that `BL-081` will turn into the final checklist, survey questions, and collection path.
   - Audit the intentionally representative locator sets from the three system proofs against the actual playtest tasks, then add or correct only the high-value curated rules landmarks needed for class or character setup, runtime play, equipment, spells or system equivalents, and recurring table lookup. Keep the review bounded to document navigation rather than pursuing exhaustive compendium coverage.
-  - Ask whether contextual references, empty states, focused editing, and transparent aids provided enough guidance or whether a bounded creation workflow should be promoted.
+  - Observe whether contextual references, empty states, focused editing and transparent aids provide enough guidance during play. Record spontaneous requests for creation help separately from runtime findings.
   - Record whether combat prominence obscures exploration, roleplay, or other system-native scene information and whether the `BL-073` landmark baseline remains sufficient; use that evidence to decide whether to promote `BL-083`.
-  - After external sessions, synthesize survey and qualitative evidence with response count, limitations, decisions, and backlog destinations before a product-v1.0 decision.
 - **Excluded behavior:**
+  - Survey delivery and invitations belong to BL-081 and the owner. [BL-096](#reconcile-external-playtest-evidence) owns post-session synthesis. Deployment requires separate authorization.
   - Adding another system, a builder, a compendium, cloud storage, OCR, or broad automation to improve the milestone cosmetically.
   - Declaring product v1.0 solely because automated checks or owner rehearsals pass.
 - **Ambiguities:**
@@ -255,14 +263,14 @@ Refinement outputs:
     - BL-070's 2026-10-16 refinement keeps one canonical document that can grow from sparse to detailed. If owner rehearsal shows repeated overload or demand for a simpler presentation, evaluate a reversible compact/full view of that same data, not destructive simplification or a second format; coordinate with BL-083 only if scene-aware focus is implicated.
   - With the `BL-073` outline and `BL-078` quick filters available, where do players still struggle to find something? Record the words they try and whether they know which section to open. Use that evidence to revisit [whole-sheet search](#raw-human-ideation-unsorted) or other navigation aids.
   - Which curated rules landmarks are necessary for each playtest scenario, and which lower-value sections should remain reachable through document outline or Find instead of becoming maintained application metadata?
-  - Which optional final-v0 migration, if any, is worth supporting for the owner/test fixtures?
+  - Does the mixed-system proof justify adopting all three final shapes, including the cost of preserving their readers and a compatible rollback?
 - **Success:**
-  - All PRD readiness gates, six owner-run scenarios, and three saturation fixtures pass with no critical blocker.
+  - All [PRD readiness gates](vision/PRD-v1.md#playtest-readiness-gates), six owner-run scenarios and three saturation fixtures pass with no critical blocker. Record 360 × 800 and desktop evidence, one activation for runtime access, two through quick-note commit and 30 seconds to identify a relevant indexed section. Verify failed writes never produce false success.
   - Each external-playtest schema/version promise and recovery path is explicit and tested.
   - Remaining findings have owners and backlog destinations, and external sessions can begin without relying on undocumented setup.
   - The supported browser-platform matrix and any retained compatibility notice accurately reflect headed cross-platform evidence, including the Firefox/macOS rapid-scroll observation, without attributing an unverified root cause to the browser.
   - Each playtest system's curated locator set has an owner-reviewed coverage rationale, verified source/version destinations, and no known high-frequency lookup gap in the rehearsed scenarios.
-- **Recommended workflow:** Full OpenSpec change because it crosses systems, persistence compatibility, accessibility, and release-readiness behavior. Add an ADR only if the compatibility or supported-platform decisions materially change existing approved doctrine.
+- **Recommended workflow:** Full OpenSpec change. Coordinate the rehearsal, compatibility proof and rollout in the [BL-072 plan](../openspec/changes/bl-072-harden-playtest-readiness/proposal.md). Update durable character evolution, linked action, persistence, import and quick-note requirements. Refine the existing versioning ADR for the approved transition and write policy. Record any material change to platform policy in the reader ADR.
 
 ### Investigate scene-aware runtime guidance and focus
 
@@ -315,6 +323,7 @@ Refinement outputs:
 
 - **Purpose:** Give external playtesters one clear, voluntary, low-friction way to report what worked, what obstructed play, and what should change, while giving the owner responses that can be compared and synthesized after sessions.
 - **Included behavior:**
+  - Center the first playtest on veterans and newcomers using seeded characters. Ask what they could read at a glance, where they looked for an action or item, and whether they could change HP and record a clue. Keep participant character creation and level-up evaluation for a later study.
   - Draft the short survey collaboratively with the owner, map each question to a playtest task, PRD gate, or explicit learning goal, and obtain owner approval of the final wording before invitations are sent.
   - Establish a minimum baseline of one clearly named in-app feedback action that opens an owner-controlled external survey, such as a manually created Google Form, with truthful external-destination language and no automatic character-data transmission.
   - Keep the destination configurable or otherwise straightforward to replace before release; a missing or placeholder destination must not ship as a dead feedback action.
@@ -322,7 +331,7 @@ Refinement outputs:
   - Include concise participant context, task-success, usability, confidence, failure, accessibility/device, and open-comment prompts only where each answer will inform a product decision; keep optional identifying or follow-up information visibly optional.
   - Include a bounded annotation question and facilitator observation prompt that distinguishes “I did not need a note” from “I could not find the right attachment point” and “I could not re-find a note later.” Use that evidence to evaluate whether field-level attachment is appropriately selective, too granular, or missing a character-level discovery path rather than assuming every field should accumulate notes.
   - Provide a facilitator-facing checklist for qualitative observations that do not fit the participant survey, including interrupted tasks, workarounds, confusion, and requests made aloud during a session.
-  - Record how the owner will export and preserve an anonymized response snapshot, then synthesize response count, limitations, themes, decisions, and backlog destinations after the playtest without committing raw identifiers.
+  - Record how the owner will export and preserve an anonymized response snapshot for [BL-096](#reconcile-external-playtest-evidence). Keep identifying data outside Git.
   - Evaluate an in-app guided form as an optional higher-cost path. If selected, disclose the external recipient before submission, provide understandable success/failure/retry behavior, and ensure the client contains no reusable email, API, or service credential.
 - **Excluded behavior:**
   - Mandatory survey completion, behavioral analytics, session replay, automatic telemetry, automatic screenshots, character exports, or hidden collection of character, browser, device, account, or contact data.
@@ -336,7 +345,6 @@ Refinement outputs:
   - Should responses be anonymous by default, and should optional contact permission or follow-up scheduling be collected in the same instrument or separately?
   - Which external processor and account owns the form and response retention, and what disclosure or deletion language is proportionate for the selected questions and tester group?
   - Do players naturally attach notes to a small set of meaningful fields or records and later rediscover them, or does the current per-field model expose implausible destinations while failing to provide the retrieval path they expect?
-  - Should playtest scope be limited to using the sheet for runtime reasons only? separate from a playtest that involves user-driven character creation? (seems like character creation may deserve its own dedicated playtest / survey? or we could combine and use the playtest as evidence for a character creation / level up wizard?)
 - **Success:**
   - Before the first invitation, the owner has approved the question set and can follow the in-app action on desktop and phone to a live survey with no placeholder URL, broken navigation, or accidental loss of application state.
   - A keyboard, touch, or assistive-technology user can identify that the destination is external, open it, complete the voluntary survey, and understand what information will be sent.
@@ -344,11 +352,47 @@ Refinement outputs:
   - The owner can export an anonymized snapshot and has a documented synthesis path that maps evidence to decisions and backlog destinations after the playtest.
 - **Recommended workflow:** Resolve the external-link-versus-guided-submission ambiguity during refinement. Prefer a compact OpenSpec change and no ADR for the minimum external-form link because it adds a narrow durable feedback requirement with modest UI, configuration, accessibility, and browser-navigation work. If an in-app form submits through a new external service or introduces retention, secrets, abuse handling, or backend/serverless infrastructure, use a full OpenSpec change and add an ADR for the processor, transport, credential, privacy, and operational boundary. A proof-before-propagation checkpoint is unnecessary for a normal external link; an in-app guided form should prove one real success and one recoverable failure against a non-production test destination before the live endpoint is enabled.
 
+### Find characters on Home by system and text
+
+ID: `BL-097`
+
+- **Purpose** — Help players choose a ready character and GMs switch between NPCs in a single local list, including offline.
+- **Owner feedback, 2026-12-22** — The same unfamiliar examples on every device may confuse participants. The owner prefers filtering existing characters and playing them directly. No participant failure or timing has been reported. Run `npm run dev`, open the printed origin at `/ez-chars/` in a fresh disposable profile and compare desktop and phone. The [current list](../src/routes/components/CharacterList.svelte) shows 11 examples from three systems, including stress cases, with no search or system filter.
+- **Included behavior** — Keep one list. Offer D&D 2014, D&D 2024 and Shadowdark quick filters alongside a case-insensitive partial search of displayed character names and class summaries. Include all systems when no chip is selected. Otherwise match any selected system, then narrow by text. Allow independent resets and distinguish no matches from an empty collection. Reuse [CollectionQuickfilters](../src/lib/ui/molecules/collection-quickfilters.svelte) and [Home summaries](../src/routes/characterSummary.ts) for the desktop table and phone cards.
+- **Excluded behavior** — No separate personal list or template library, copy-on-create, tags, bulk edits, mass deletion or changes to seeding, character ownership, backup contents or recovery. Filters only change what is shown.
+- **Ambiguities** — Test whether retaining filters on return from a sheet helps a GM switch NPCs. Start with system and text. Add a dedicated level filter only if the rehearsal shows a recurring need, after deciding how to handle multiclass totals and unknown levels.
+- **Success** — On a prepared offline phone, select the game and find an agreed hero by partial name or class. On desktop, switch between two NPCs. Combine filters, clear each independently, recover from no matches and open the correct sheet by touch or keyboard. Confirm sparse records remain discoverable by name and exports still contain the full list.
+- **Recommended workflow** — Compact OpenSpec change for a narrow [character-list presentation](../openspec/specs/character-list-presentation/spec.md) requirement. The shared controls and existing summaries keep the work local. No ADR or separate proof gate is needed for these display-only changes.
+
+### Prepare playable one-shot characters
+
+ID: `BL-098`
+
+- **Purpose** — Give newcomers and experienced players characters they can use immediately with minimal GM preparation. The GM can use unchosen characters as NPCs on a separate device. A scheduled game is optional.
+- **Included behavior** — Review the [seeded collection](../src/fixtures/characters.ts) against the owner’s intended one-shots. Start with a small group for the selected 5e edition at a compatible level, with distinct names and roles. Include a sparse NPC and a playable Shadowdark option for a short scene. Use clear, original descriptions, useful HP and defenses, relevant abilities, a recognizable first action, gear and a quick note. Give a spellcaster usable spell choices if included. Keep the three systems represented and separate artificial stress data from ordinary player choices while retaining the full testing fixtures.
+- **Delivery** — Use the existing first-use and confirmed example-reset paths. A release must leave existing lists and edited examples alone. Reset replaces edits to matching examples, so rehearse the new roster in a fresh disposable profile and document how to prepare each device before going offline. Preserve stable identities for returning examples and give genuinely new characters distinct IDs. Never reuse an old ID for an unrelated hero.
+- **Excluded behavior** — No creation exercise, template cloning, character builder, automatic assignment, cross-device synchronization, new rules automation or additional system. Coordinate the choices verbally.
+- **Ambiguities** — Which edition, level, party size and roles fit the likely adventure? Which existing examples can play a full scene as written? Choose these with the owner before expanding the roster.
+- **Owner review — First playable character** — Review one candidate on a phone at 360 × 800 and on desktop. Without setup, locate an action, take damage, use gear and record a clue. Use that result to settle the level of detail and wording before authoring the remaining characters.
+- **Success** — A veteran and a newcomer can each open an agreed example, read the relevant values and play a short scene offline without first building or repairing a character. A GM can find two other characters and run them as NPCs. Rehearse solo if no session occurs. Confirm first use, reset, reload, JSON restore and existing-user upgrade behavior. Retain canonical parity and dense-sheet coverage with explicit test fixtures.
+- **Recommended workflow** — Direct fixture and test updates after roster review if only authored content and default membership change. Existing [example reset](../openspec/specs/multi-system-characters/spec.md) and offline behavior cover that work, with no anticipated durable spec delta or ADR. Use a separate OpenSpec change if delivery would alter reset, storage or import behavior.
+
+### Reconcile external playtest evidence
+
+ID: `BL-096`
+
+- **Purpose** — Give the owner a traceable basis for the [product-v1.0 decision](vision/PRD-v1.md#product-v10-decision-gates) after external sessions.
+- **Included behavior** — Combine the anonymized BL-081 survey snapshot with session observations. Record question wording, counts, system and scenario coverage, limitations, themes, workarounds and guidance gaps. Reconcile findings into goals, backlog, specs and decisions where applicable. Record whether creation guidance or scene-aware navigation merits promotion.
+- **Excluded behavior** — Invitations, hidden telemetry, raw responses or identifiers in Git, and automatic release or feature approval.
+- **Ambiguities** — Which scenarios lack external evidence and which observations require another session? Keep unknowns visible when response counts are low.
+- **Success** — Before a release decision, document at least one external session per system and all six scenarios collectively. Reverify critical fixes, record explicit owner disposition and backlog destinations for high-impact findings, and assess the remaining PRD gates. The owner decides whether to release.
+- **Recommended workflow** — Direct evidence synthesis using the existing PRD and product-scope requirements. No new durable behavior, coordinated implementation or ADR is anticipated for the synthesis itself. Classify resulting changes separately.
+
 ### Bring contextual rules references into focused editing
 
 ID: `BL-087`
 
-- **Evidence and scheduling:** During owner proof rehearsal on 2026-10-25, section-level references were useful but insufficiently close to class editing: the owner wanted the relevant PDF details alongside the active editor. This is a preferred, lower-priority pre-playtest improvement, not a prerequisite or an expansion of the active BL-070 rollout. It promotes the dialog-relevant portion of the earlier catalog-derived guidance idea.
+- **Evidence and scheduling** — During rehearsal on 2026-10-25, the owner found section-level references useful but wanted the relevant PDF details alongside the active class editor. Revisit after the first playtest unless the existing path blocks a rehearsal task.
 - **Purpose:** Let a player consult the correct system's rules while maintaining character data without losing their editing context.
 - **Included behavior:**
   - Begin with class editing and one other representative target, such as equipment or a spell, using reviewed system/version-specific catalog locators. Expand mappings only where they genuinely help the task; do not add a reference button to every leaf.
@@ -413,6 +457,11 @@ ID: `BL-095`
 This content is a work in progress to dump rough thoughts, brainstorms, and refactor wishes before prioritizing or organizing them.
 
 ### Roughly Prioritized and Vaguely Refined
+
+- Explore Nimble 5e support after the first playtest, separately from BL-072.
+  - _Purpose_ — Let a group run a lightweight game with familiar characters and the rules they actually use. [Author desires](vision/author-desires.md#horizon-c--character-building-and-broader-system-support) places Nimble among later systems.
+  - _Refinement trigger_ — A planned game or recurring player request identifies the version and a representative character. Distinguish the [original 5e supplement](https://nimblerpg.com/pages/nimble-5e) from [standalone Nimble](https://nimblerpg.com/collections/nimble/products/nimble-hardcover-books). Compare one encounter and one inventory change with the existing sheets. Record which facts or calculations would be misleading or impossible to express.
+  - _Scope_ — Keep the three-system playtest intact. If a native sheet is warranted, refine a separate full OpenSpec change for system identity, versioned data, offline play, source boundaries and mixed backups. Record the schema decision in an ADR. A preference for fewer fields alone belongs with the compact-view rehearsal.
 
 - Explore selective warnings and manual overrides beyond [BL-090](../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/design.md).
   - _Shadowdark warning density_ — Keep the BL-093 warnings on untouched scores through playtesting. Reconsider quiet empty pairs if the owner finds that repeated warnings distract from a specific task. Record the character, viewport and interrupted task.
@@ -625,6 +674,7 @@ If players report unwanted downloads, delays or data costs, consider selecting s
   - _Constraints_: Preserve stable identities and annotations, avoid duplicating editable content across canonical records and grants, retain offline ownership, and do not add provider-specific fields to generic core records prematurely.
   - _Refinement trigger_: Refine before background features become action sources or before an external compendium begins adding or enriching character-owned features.
 - Reconcile existing OpenSpec specifications with OpenSpec 2.x `--strict` validation warnings in an isolated spec-hygiene pass.
+  - **2026-12-22 BL-072 proposal** — Regular validation passed 25/25 and strict validation passed 16/25. The same eight main specs and BL-066 still warn. The existing long mixed-backup requirement in `import-export-workflow` affects strict archive validation independently of the BL-072 import success delta.
   - **2026-12-21 after BL-093 archive** — All 23 items pass regular validation. All three merged specs pass strict validation. Eight other main specs and BL-066 retain pre-existing warnings.
   - _Why_: Upgrading `@fission-ai/openspec` to `2.4.1` keeps `openspec validate --all` passing (`22/22`), but `openspec validate --all --strict` now warns on 12 existing specs/changes (requirements exceeding 500 characters and the placeholder `## Purpose` in `openspec/specs/developer-workflow/spec.md`). Rewriting approved normative specs during a dependency upgrade would add unnecessary churn and risk drifting requirement meaning.
   - _Current direction_: Keep non-strict `openspec validate --all` as the baseline for existing specs until a dedicated, isolated spec-hygiene pass splits overly long requirement statements into focused requirements/scenarios and fills in `developer-workflow`'s Purpose without changing behavior. Keep future new specs concise enough to satisfy `--strict`.

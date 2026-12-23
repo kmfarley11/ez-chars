@@ -8,7 +8,9 @@ Prepare a local-first, mobile-friendly character-data companion for a first exte
 
 The current application preserves the D&D 5e 2014 baseline and includes the BL-070 authored 2024 sheet, owner-approved on 2026-10-26 and archived on 2026-10-28 with the explicitly accepted tooling-audit exception recorded below. The owner approved the Shadowdark rollout on 2026-12-14. All three sheets are available for rehearsal. External playtesting and durable schema decisions remain ahead.
 
-The backlog also tracks **preferred before playtest, time-permitting** improvements separately from P0 prerequisites. The owner may select or defer these as session scheduling becomes concrete; completing every preferred improvement is not a condition for invitations. Any selected changes belong in the final readiness rehearsal, and BL-081 remains the final required feedback-path gate. Contextual rules inside editing (BL-087) remain optional. The owner-selected BL-089 improvement was approved and archived on 2026-11-06: shared boolean/text controls serve both editions' live-state Inspiration and 2024 Conditions on ordinary sheets, with optional-value protection and consistent mobile sizing. 2014 Conditions remains deferred.
+The [recommended sequence](backlog.md#next-recommended-sequence) puts Home filters and search (BL-097) first, then playable one-shot characters (BL-098). Resume the paused BL-072 readiness proposal with both in place. BL-081 remains the final feedback gate before invitations. Defer contextual rules inside editing (BL-087) and dialog footer alignment (BL-092) until after the playtest unless rehearsal reveals a blocker.
+
+The owner approved BL-089 on 2026-11-06. Shared boolean and text controls support both editions’ live-state Inspiration and 2024 Conditions on ordinary sheets, with optional-value protection and consistent mobile sizing. 2014 Conditions remains deferred.
 
 The owner approved BL-088’s ordinary-sheet rollout on 2026-12-06. Both D&D editions use direct field activation and focused Detail contexts. See the [archived review and verification](../openspec/changes/archive/2026-12-06-bl-088-improve-field-editing-ergonomics/verify.md).
 
@@ -16,6 +18,7 @@ Character data created during this phase is experimental and is not guaranteed t
 
 ## Active Delivery Scope
 
+- focus the first external sessions on runtime use and sheet readability for newcomers and experienced players. Prepare [playable one-shot examples](backlog.md#prepare-playable-one-shot-characters) and [Home filters and search](backlog.md#find-characters-on-home-by-system-and-text) before final rehearsal. Keep blank character creation in owner and automated checks. Participants can begin with an existing character in their local list.
 - preserve and polish the implemented D&D 5e 2014 sheet as the first system proof;
 - maintain explicit D&D 5e 2024 support for the adopted SRD 5.2.1 release, with provenance rechecked before public handoff and any later-version upgrade requiring an explicit owner decision;
 - maintain the system-native Shadowdark sheet using user-authored data and the conservative external-source locator baseline; separately gate any bundled, excerpted, ingested, transformed, branded, or official-form behavior;
@@ -93,9 +96,9 @@ This summary covers the three implemented systems. The backlog, archived OpenSpe
 
 - polished empty states
 - BL-072 three-system readiness rehearsal, including physical-device and assistive-technology checks, plus a durable schema decision for each system. Include offline restart, Home Screen installation, JSON transfer and update behavior on iOS and Android.
-- BL-072 follow-up on the owner-accepted development advisory exception (reassess by 2026-11-09 or before external playtest), monitored automated WebKit scroll reset/startup timeout, and unavailable physical Android coverage. BL-070 maintenance fixed its original advisories, but the October 28 full audit reports a new unpatched low-severity deepmerge advisory; the owner explicitly accepted its bounded tooling exception on October 28, with the same November 9/pre-playtest reassessment deadline. No clean current aggregate, scroll fix, or physical Android pass is claimed.
+- BL-072 must reconcile the October development advisory exceptions whose review was due November 9. The [December 21 full verification](../openspec/changes/archive/2026-12-21-bl-094-offline-pwa-support/verify.md#results-and-decision) passed with zero audit findings. Recheck the handoff candidate and record the outcome without automatically renewing either exception. Keep the WebKit scroll and startup checks enabled. Physical Android evidence remains outstanding.
 - an owner-approved external-playtest question set and verified in-app feedback path; the final P0 `BL-081` gate owns delivery before invitations are sent
-- continued owner solo-play rehearsals and external evidence across the PRD matrix; saturated 2014 rehearsal validated the revised spell, inventory, Runtime Action, supporting-collection, and whole-sheet navigation surfaces, while completed `BL-084` and `BL-077` resolved core mobile viability and the read-first interaction baseline, completed `BL-085` resolved the compound-editor follow-up, and completed `BL-082` resolved the reviewed rules-reader issues with explicitly accepted follow-ups under `BL-072`.
+- owner rehearsal across the PRD matrix under BL-072. Preserve the earlier saturated 2014 evidence and include quick-note activation counts, failed saves and mixed backup recovery. The proposed final-v0 transition across all three systems awaits owner review. After external sessions, [BL-096](backlog.md#reconcile-external-playtest-evidence) owns evidence synthesis before a product-v1.0 decision.
 
 ### Deferred
 

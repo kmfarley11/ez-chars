@@ -1,0 +1,39 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Runtime information and quick notes are within reach
+
+From a freshly opened sheet in any supported system, current state, the scenario’s primary action or capability and quick notes SHALL each be visible or reachable within one deliberate control activation. A player SHALL be able to record a new freeform note within two activations including confirmation. Count commands that change the view, start an operation or commit it. Scrolling, moving focus and entering text do not count.
+
+#### Scenario: Finding play information on a phone
+
+- **WHEN** a player or GM opens a representative, sparse or saturated sheet at 360 × 800 CSS pixels
+- **THEN** the player SHALL be able to find current HP, inspect the designated action or capability and locate the quick notes within the access limit for each
+- **AND** no unrelated field completion or separate character mode SHALL be required
+
+#### Scenario: Capturing a clue
+
+- **WHEN** a player records “Look under the bridge.” from the open sheet by keyboard, pointer or touch
+- **THEN** a path within the two-activation limit SHALL save that text to the current character’s own notes without requiring a title or editing unrelated data
+- **AND** the saved note SHALL be readable after reload and isolated JSON restore
+
+#### Scenario: Cancelling a new note
+
+- **WHEN** a player cancels the draft without saving it
+- **THEN** no empty note SHALL be added and focus SHALL return to the initiating control or its stable equivalent
+
+### Requirement: A failed local save preserves the player's work
+
+When local storage refuses a sheet change, the sheet SHALL retain the previous committed values, communicate the failure accessibly and allow retry. The player SHALL retain any active draft and its context.
+
+#### Scenario: Retrying an edit
+
+- **WHEN** saving a focused field, runtime value, note or collection record fails while the player has a draft
+- **THEN** the draft SHALL remain editable with its entered values and the player SHALL be able to cancel or retry
+- **AND** a successful retry SHALL apply the intended change once and preserve unrelated values after reload
+
+#### Scenario: An immediate action fails
+
+- **WHEN** the browser refuses an immediate change such as a pin or checkbox toggle
+- **THEN** the action SHALL reflect the previously saved state and remain operable with an accessible failure message
