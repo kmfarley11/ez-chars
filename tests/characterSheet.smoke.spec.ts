@@ -1,4 +1,7 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { representativeCharacter5e2024 } from '../src/fixtures/characters-5e2024';
+import { shadowdarkExamples } from '../src/fixtures/characters-shadowdark';
 import { expectNoBrowserErrors, installBrowserErrorGuard } from './browserTestGuards';
 import {
 	e2eCharacter,
@@ -824,4 +827,63 @@ test('preserves rejected outdated local data and offers non-destructive recovery
 	expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBe(
 		originalStoredValue
 	);
+});
+
+test('exports the entire local collection during partial and zero-match Home filtering', async ({
+	page
+}, testInfo) => {
+	const mixedCharacters = [e2eCharacter, representativeCharacter5e2024, ...shadowdarkExamples];
+	await page.addInitScript(
+		({ key, characters }) => {
+			localStorage.setItem(key, JSON.stringify({ version: 1, characters }));
+		},
+		{ key: storageKey, characters: mixedCharacters }
+	);
+	await page.setViewportSize({ width: 1024, height: 768 });
+	await page.goto('/ez-chars/');
+
+	const expectedIds = mixedCharacters.map((character) => character.meta.id);
+	const search = page.getByRole('searchbox', { name: 'Search Characters', exact: true });
+	const shadowdark = page
+		.getByRole('group', { name: 'Quick filters: Systems', exact: true })
+		.getByRole('button', { name: 'Shadowdark', exact: true });
+	const exportButton = page.getByRole('button', { name: 'Export Characters', exact: true });
+	const exportDialog = page.getByRole('dialog', { name: 'Export Characters', exact: true });
+
+	const exportAndVerifyIds = async (fileName: string) => {
+		await exportButton.click();
+		await expect(exportDialog).toBeVisible();
+		await expect(exportDialog).toContainText(
+			`Are you sure you want to export all ${mixedCharacters.length} characters to a JSON file?`
+		);
+		const downloadPromise = page.waitForEvent('download');
+		await exportDialog.getByRole('button', { name: 'Export', exact: true }).click();
+		const download = await downloadPromise;
+		const outputPath = testInfo.outputPath(fileName);
+		await download.saveAs(outputPath);
+		await expect(exportDialog).not.toBeVisible();
+		await expect(exportButton).toBeFocused();
+
+		const parsed = JSON.parse(await readFile(outputPath, 'utf8'));
+		expect(
+			parsed.characters.map((character: { meta: { id: string } }) => character.meta.id)
+		).toEqual(expectedIds);
+	};
+
+	// Partial match (1 of 5 visible)
+	await shadowdark.click();
+	await search.fill('nell');
+	await expect(page.getByRole('button', { name: 'Open Nell Reed', exact: true })).toBeVisible();
+	await expect(page.getByRole('button', { name: /^Open / })).toHaveCount(1);
+	await exportAndVerifyIds('partial-filter-export.json');
+
+	// Zero matches (0 of 5 visible)
+	await search.fill('zz-no-match');
+	await expect(
+		page
+			.getByRole('status')
+			.filter({ hasText: 'No characters match. Clear search or reset systems.' })
+	).toBeVisible();
+	await expect(page.getByRole('button', { name: /^Open / })).toHaveCount(0);
+	await exportAndVerifyIds('zero-match-export.json');
 });

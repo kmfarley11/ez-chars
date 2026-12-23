@@ -31,9 +31,8 @@
 			not guaranteed during ongoing updates.
 		</p>
 		<p>
-			Known preview issue: Firefox on macOS may briefly show black areas during rapid
-			character-sheet scrolling. If this disrupts play, try another current browser such as Chrome
-			or Safari.
+			Known preview issue: Firefox on macOS may glitch during rapid character-sheet scrolling. Try a
+			different browser if encountered.
 		</p>
 	</NoticeBanner>
 	<StorageRecoveryNotice />

@@ -1,14 +1,14 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { expectNoBrowserErrors, installBrowserErrorGuard } from './browserTestGuards';
 import { e2eCharacter, e2eStoredCharacters } from './fixtures/characters';
+import {
+	collectOverlapFailures,
+	collectTouchTargetFailures as collectTargetFailures,
+	getHomeFilterControls,
+	rectanglesOverlap
+} from './fixtures/homeFilters';
 
 const storageKey = 'ez-chars.characters.v1';
-const minimumTouchTarget = 44;
-
-type NamedTarget = {
-	name: string;
-	locator: Locator;
-};
 
 test.beforeEach(async ({ page }, testInfo) => {
 	test.skip(
@@ -33,30 +33,6 @@ async function openSeededCharacter(page: Page) {
 	await expect(page.getByRole('button', { name: 'Edit Current HP' })).toBeVisible();
 }
 
-async function collectTargetFailures(targets: NamedTarget[], failures: string[]) {
-	for (const target of targets) {
-		await expect(target.locator, `${target.name} should be visible`).toBeVisible();
-		const box = await target.locator.boundingBox();
-		if (!box || box.width < minimumTouchTarget || box.height < minimumTouchTarget) {
-			failures.push(
-				`${target.name}: ${box ? `${box.width.toFixed(2)}x${box.height.toFixed(2)}` : 'no box'}`
-			);
-		}
-	}
-}
-
-function rectanglesOverlap(
-	first: { x: number; y: number; width: number; height: number },
-	second: { x: number; y: number; width: number; height: number }
-) {
-	return !(
-		first.x + first.width <= second.x ||
-		second.x + second.width <= first.x ||
-		first.y + first.height <= second.y ||
-		second.y + second.height <= first.y
-	);
-}
-
 test('representative phone controls expose non-overlapping 44 CSS-pixel targets', async ({
 	page
 }) => {
@@ -65,6 +41,7 @@ test('representative phone controls expose non-overlapping 44 CSS-pixel targets'
 	const openCharacter = page.getByRole('button', {
 		name: `Open ${e2eCharacter.systemData.identity.name}`
 	});
+	const { targets: homeFilterControls } = getHomeFilterControls(page);
 	await collectTargetFailures(
 		[
 			{ name: 'Create character', locator: page.getByRole('button', { name: 'Create Character' }) },
@@ -76,6 +53,7 @@ test('representative phone controls expose non-overlapping 44 CSS-pixel targets'
 				name: 'Export characters',
 				locator: page.getByRole('button', { name: 'Export Characters' })
 			},
+			...homeFilterControls,
 			{ name: 'Open character', locator: openCharacter },
 			{
 				name: 'Delete character',
@@ -86,6 +64,7 @@ test('representative phone controls expose non-overlapping 44 CSS-pixel targets'
 		],
 		failures
 	);
+	await collectOverlapFailures(homeFilterControls, failures);
 	await openCharacter.click();
 	await expect(page).toHaveURL(/\/charsheets\/5e\?id=e2e-character/);
 	await expect(page.getByRole('button', { name: 'Edit Current HP' })).toBeVisible();

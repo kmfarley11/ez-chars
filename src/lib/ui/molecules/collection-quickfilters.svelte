@@ -8,6 +8,7 @@
 		options,
 		selected = $bindable([]),
 		query = $bindable(''),
+		searchInputEl = $bindable<HTMLInputElement>(),
 		extra
 	}: {
 		title: string;
@@ -16,6 +17,7 @@
 		options: ReadonlyArray<{ key: string; label: string }>;
 		selected?: string[];
 		query?: string;
+		searchInputEl?: HTMLInputElement;
 		extra?: Snippet;
 	} = $props();
 	const uid = $props.id();
@@ -54,6 +56,7 @@
 		<label for={`${uid}-query`} class="min-w-0 flex-1">
 			<span class="sr-only">Search {title}</span>
 			<input
+				bind:this={searchInputEl}
 				id={`${uid}-query`}
 				type="search"
 				class="theme-input touch-target w-full rounded-md border px-3 py-1.5 text-base md:text-sm"

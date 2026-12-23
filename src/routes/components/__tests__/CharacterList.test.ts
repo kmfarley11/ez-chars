@@ -20,10 +20,21 @@ describe('CharacterList component markup contract', () => {
 			}
 		});
 
+		// Filter controls mounted once for populated lists
+		expect(body).toContain('Search Characters');
+		expect(body).toContain('type="search"');
+		expect(body).toContain('Quick filters: Systems');
+		expect(body).toContain('aria-label="Quick filters: Systems"');
+		expect(body).toContain('D&amp;D 5e (2014)');
+		expect(body).toContain('D&amp;D 5e (2024)');
+		expect(body).toContain('Shadowdark');
+		expect(body).toContain('Clear search');
+		expect(body).toContain('Reset systems');
+		expect(body.match(/type="search"/g)).toHaveLength(1);
+
 		// Desktop table assertions
 		expect(body).toContain('<table');
 		expect(body).toContain('Bryltin Brewhammer');
-		expect(body).toContain('D&amp;D 5e (2014)');
 		expect(body).toContain('warrior 8');
 
 		// Mobile card list assertions
@@ -36,7 +47,7 @@ describe('CharacterList component markup contract', () => {
 		expect(body).toContain('aria-label="Delete Bryltin Brewhammer"');
 	});
 
-	it('renders empty state when no characters are present', () => {
+	it('renders empty state without filter controls when no characters are present', () => {
 		const { body } = render(CharacterList, {
 			props: {
 				characters: [],
@@ -44,7 +55,10 @@ describe('CharacterList component markup contract', () => {
 			}
 		});
 
-		expect(body).toContain('No characters found.');
+		expect(body).toContain('No characters found. Create or import a character to get started.');
+		expect(body).not.toContain('Search Characters');
+		expect(body).not.toContain('Quick filters: Systems');
+		expect(body).not.toContain('No characters match.');
 		expect(body).not.toContain('<table');
 		expect(body).not.toContain('<ul role="list"');
 	});

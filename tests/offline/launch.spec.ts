@@ -676,3 +676,88 @@ test('offline creation, edits, mixed JSON restore and external source limits', a
 	);
 	await expect(tab.getByText('Online only', { exact: true })).toBeVisible();
 });
+
+test('prepared Home filters by touch offline and clears filters on return', async ({
+	browser,
+	site
+}, testInfo) => {
+	test.skip(
+		testInfo.project.name === 'firefox',
+		'Firefox desktop does not support isMobile touch context emulation.'
+	);
+	const context = await browser.newContext({
+		viewport: { width: 360, height: 800 },
+		hasTouch: true,
+		isMobile: true
+	});
+	try {
+		const online = await context.newPage();
+		await online.goto(site.home);
+		const dialog = await preparation(online);
+		await expect(dialog.getByText('App ready offline')).toBeVisible();
+
+		site.network.disconnected = true;
+		await context.setOffline(true);
+		await online.close();
+
+		const cold = await context.newPage();
+		await cold.goto(site.home);
+
+		const search = cold.getByRole('searchbox', { name: 'Search Characters', exact: true });
+		const clearSearch = cold.getByRole('button', { name: 'Clear search', exact: true });
+		const filterGroup = cold.getByRole('group', { name: 'Quick filters: Systems', exact: true });
+		const shadowdark = filterGroup.getByRole('button', { name: 'Shadowdark', exact: true });
+		const resetSystems = filterGroup.getByRole('button', { name: 'Reset systems', exact: true });
+		const cardList = cold.getByRole('list', { name: 'Characters list', exact: true });
+
+		const expectClearedOfflineHome = async () => {
+			await expect(cold).toHaveURL(/\/ez-chars\/$/);
+			await expect(search).toHaveValue('');
+			await expect(clearSearch).toBeDisabled();
+			await expect(resetSystems).toBeDisabled();
+			await expect(shadowdark).toHaveAttribute('aria-pressed', 'false');
+			await expect(
+				cardList.getByRole('button', { name: 'Open Theren Vael', exact: true })
+			).toBeVisible();
+			await expect(
+				cardList.getByRole('button', { name: 'Open Mira — 2024 Representative', exact: true })
+			).toBeVisible();
+			await expect(
+				cardList.getByRole('button', { name: 'Open Vale Flint', exact: true })
+			).toBeVisible();
+		};
+
+		// Touch filter -> open Vale Flint -> return via explicit Home while disconnected
+		await shadowdark.tap();
+		await expect(shadowdark).toHaveAttribute('aria-pressed', 'true');
+		await search.fill('fight');
+		await expect(
+			cardList.getByRole('button', { name: 'Open Vale Flint', exact: true })
+		).toBeVisible();
+		await expect(cardList.getByRole('button', { name: /^Open / })).toHaveCount(1);
+
+		await cardList.getByRole('button', { name: 'Open Vale Flint', exact: true }).tap();
+		await expect(cold).toHaveURL(/\/ez-chars\/charsheets\/shadowdark\?id=char-shadowdark-crawler$/);
+		await expect(
+			cold.getByRole('heading', { level: 1, name: 'Vale Flint', exact: true })
+		).toBeVisible();
+
+		await cold.getByRole('button', { name: 'Main menu', exact: true }).tap();
+		await cold.getByRole('button', { name: 'Home', exact: true }).tap();
+		await expectClearedOfflineHome();
+
+		// Repeat -> return via browser Back while disconnected
+		await shadowdark.tap();
+		await search.fill('fight');
+		await cardList.getByRole('button', { name: 'Open Vale Flint', exact: true }).tap();
+		await expect(cold).toHaveURL(/\/ez-chars\/charsheets\/shadowdark\?id=char-shadowdark-crawler$/);
+		await expect(
+			cold.getByRole('heading', { level: 1, name: 'Vale Flint', exact: true })
+		).toBeVisible();
+
+		await cold.goBack();
+		await expectClearedOfflineHome();
+	} finally {
+		await context.close();
+	}
+});

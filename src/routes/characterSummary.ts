@@ -5,6 +5,7 @@ import {
 } from '../schema/index.js';
 import { SYSTEM_ID_5E2014 } from '../schema/versions.5e2014.js';
 import { SYSTEM_ID_5E2024 } from '../schema/versions-5e2024';
+import { SHADOWDARK_ID } from '../schema/system-shadowdark';
 
 export interface CharacterSummary {
 	id: string;
@@ -89,4 +90,38 @@ export const toCharacterSummary = (character: CharacterWithSystemData): Characte
 		createdAtRaw: character.meta?.createdAt ?? '',
 		raw: character
 	};
+};
+
+export const homeSystemFilterOptions = [
+	{ key: SYSTEM_ID_5E2014, label: formatSystemLabel(SYSTEM_ID_5E2014) },
+	{ key: SYSTEM_ID_5E2024, label: formatSystemLabel(SYSTEM_ID_5E2024) },
+	{ key: SHADOWDARK_ID, label: formatSystemLabel(SHADOWDARK_ID) }
+] as const satisfies ReadonlyArray<{ key: string; label: string }>;
+
+export interface CharacterSummaryFilter {
+	systems?: ReadonlyArray<string>;
+	query?: string;
+}
+
+const matchesNormalizedSummary = (
+	summary: CharacterSummary,
+	systems: ReadonlyArray<string>,
+	normalizedQuery: string
+): boolean => {
+	if (systems.length > 0 && !systems.includes(summary.systemId)) return false;
+	if (!normalizedQuery) return true;
+	return (
+		summary.name.toLowerCase().includes(normalizedQuery) ||
+		summary.classSummary.toLowerCase().includes(normalizedQuery)
+	);
+};
+
+export const filterCharacterSummaries = (
+	summaries: ReadonlyArray<CharacterSummary>,
+	filter: CharacterSummaryFilter = {}
+): CharacterSummary[] => {
+	const systems = filter.systems ?? [];
+	const normalizedQuery = filter.query?.trim().toLowerCase() ?? '';
+	if (systems.length === 0 && !normalizedQuery) return [...summaries];
+	return summaries.filter((summary) => matchesNormalizedSummary(summary, systems, normalizedQuery));
 };

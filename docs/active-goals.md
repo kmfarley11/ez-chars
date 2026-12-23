@@ -8,7 +8,7 @@ Prepare a local-first, mobile-friendly character-data companion for a first exte
 
 The current application preserves the D&D 5e 2014 baseline and includes the BL-070 authored 2024 sheet, owner-approved on 2026-10-26 and archived on 2026-10-28 with the explicitly accepted tooling-audit exception recorded below. The owner approved the Shadowdark rollout on 2026-12-14. All three sheets are available for rehearsal. External playtesting and durable schema decisions remain ahead.
 
-The [recommended sequence](backlog.md#next-recommended-sequence) puts Home filters and search (BL-097) first, then playable one-shot characters (BL-098). Resume the paused BL-072 readiness proposal with both in place. BL-081 remains the final feedback gate before invitations. Defer contextual rules inside editing (BL-087) and dialog footer alignment (BL-092) until after the playtest unless rehearsal reveals a blocker.
+The [recommended sequence](backlog.md#next-recommended-sequence) puts playable one-shot characters (BL-098) next after the completed Home filters and search (BL-097). Resume the paused BL-072 readiness proposal with both in place. BL-081 remains the final feedback gate before invitations. Defer contextual rules inside editing (BL-087) and dialog footer alignment (BL-092) until after the playtest unless rehearsal reveals a blocker.
 
 The owner approved BL-089 on 2026-11-06. Shared boolean and text controls support both editions’ live-state Inspiration and 2024 Conditions on ordinary sheets, with optional-value protection and consistent mobile sizing. 2014 Conditions remains deferred.
 
@@ -18,7 +18,7 @@ Character data created during this phase is experimental and is not guaranteed t
 
 ## Active Delivery Scope
 
-- focus the first external sessions on runtime use and sheet readability for newcomers and experienced players. Prepare [playable one-shot examples](backlog.md#prepare-playable-one-shot-characters) and [Home filters and search](backlog.md#find-characters-on-home-by-system-and-text) before final rehearsal. Keep blank character creation in owner and automated checks. Participants can begin with an existing character in their local list.
+- focus the first external sessions on runtime use and sheet readability for newcomers and experienced players. Prepare [playable one-shot examples](backlog.md#prepare-playable-one-shot-characters) alongside the implemented [Home filters and search](../openspec/specs/character-list-presentation/spec.md) before final rehearsal. Keep blank character creation in owner and automated checks. Participants can begin with an existing character in their local list.
 - preserve and polish the implemented D&D 5e 2014 sheet as the first system proof;
 - maintain explicit D&D 5e 2024 support for the adopted SRD 5.2.1 release, with provenance rechecked before public handoff and any later-version upgrade requiring an explicit owner decision;
 - maintain the system-native Shadowdark sheet using user-authored data and the conservative external-source locator baseline; separately gate any bundled, excerpted, ingested, transformed, branded, or official-form behavior;
@@ -60,6 +60,7 @@ Character data created during this phase is experimental and is not guaranteed t
 
 This summary covers the three implemented systems. The backlog, archived OpenSpec changes and Git history record delivery dates and verification details.
 
+- Completed `BL-097` (2026-12-22). Home now supports multi-system quick filters and case-insensitive name/class-summary search across desktop and mobile layouts, including offline, while keeping filters temporary on return and preserving full-collection backups. See [character-list-presentation](../openspec/specs/character-list-presentation/spec.md) and [archived verification](../openspec/changes/archive/2026-12-22-bl-097-filter-home-characters/verify.md).
 - BL-094 adds [offline play](../openspec/specs/offline-app-availability/spec.md) for all three sheets, local JSON backup and restore, and both searchable D&D books. The first connected visit prepares the app and books automatically. Installation is optional. The owner approved the implementation on 2026-12-21 after a Safari cold launch and automated browser checks. Only the isolated Pages proof was published.
 - Completed `BL-093` (2026-12-21). Shadowdark shows calculated and manual modifiers for all six abilities. Both D&D editions show provisional totals even on untouched skills and saves. Include sparse characters in the [rollout rehearsal](../openspec/changes/archive/2026-12-21-bl-093-explain-shadowdark-ability-modifiers/verify.md#integrated-review) to assess warning density.
 - Completed `BL-090` (2026-12-20). Both D&D sheets calculate ability, skill and saving throw modifiers, explain missing inputs and preserve manual overrides across edits and backups. See the [approved rollout](../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/verify.md#integrated-rollout).
