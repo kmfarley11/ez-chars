@@ -2,6 +2,31 @@
 
 **2026-12-22 — Planning only.** No BL-072 application run, device result, release, migration approval or final owner approval yet. Use [tasks](tasks.md) for progress and the [PRD](../../../docs/vision/PRD-v1.md#playtest-readiness-gates) for acceptance. Append dated evidence here. Keep original failure sequences alongside retests.
 
+## The review loop at a glance
+
+Start with the [10-minute test drive](#first-sitting). Coming back after a break? Pick up at the last [round log](#round-log) entry.
+
+```mermaid
+flowchart TD
+    A["Agent hands over a build"] --> B["You test locally or deploy<br/>and report findings"]
+    B --> C["Agent proposes priorities<br/>and where each belongs"]
+    C --> D{"You review<br/>and choose"}
+    D -->|More feedback| C
+    D -->|Fix here| E["Work on BL-072"]
+    D -->|Pivot| F["Log the pause<br/>Run a separate change"]
+    F --> G["Resume BL-072<br/>on the combined build"]
+    E --> H["Retest affected paths"]
+    G --> H
+    H --> A
+    D -->|Assess readiness| I{"All checks passed<br/>and owner approved?"}
+    I -->|No| E
+    I -->|Yes| J["Archive BL-072<br/>Prepare feedback in BL-081"]
+```
+
+Use [triage](#feedback-and-triage) to park optional ideas without holding up the next round. For a detour like **BL-095 dice**, log the paused task and build first. On return, try rolling offline and check that closing the tray leaves you in the same place on the sheet.
+
+Approving priorities only selects the next work. The [runtime proof](#first-sitting), [compatibility proof](#mixed-system-compatibility-proof) and [final review](#readiness-summary) each need their own decision.
+
 ## First sitting
 
 **Budget about 10 minutes once the proof is ready.** This is a solo usability check on the existing v0 format. No adventure, group, survey or new character is needed. Stop after any prompt. The agent records where to resume. A skipped prompt stays pending.
@@ -15,7 +40,7 @@
 3. On Maren, save **Look under the bridge.** without a title. Reload and find it again.
 4. Compare Doran Crag’s Greataxe with Tamsin’s Fire Bolt. Which was easier to read? Use the desktop comparison to flag anything still hidden. If something feels awkward, try it your own way and say where you expected it to be.
 
-**What to send back.** A sentence or two is enough. For example, “I could read Fire Bolt. I went to Spells because I thought the action list ended. The clue saved. Please revise the list.” Include any unexpected behavior and whether to approve the approach or revise it. The agent fills in technical details, leaving unknowns explicit.
+**What to send back.** A sentence or two is enough. For example, “I could read Fire Bolt. I went to Spells because I thought the action list ended. The clue saved.” Send more observations whenever you have time. The agent handles [triage](#feedback-and-triage). You can wait to decide what to change until you see the list.
 
 **Agent checks and retest.** Compare Rowan’s Longsword with the three prompts above. From an open sheet, count commands through reading the primary action (at most one) and committing the clue (at most two). Exclude typing, focus movement and scrolling. Report what was readable without Detail. For Maren, check the unfiltered preview, Browse and search for `lesser restoration`, then clear search and check Bonus action. Check that the full list includes all 13 spells among 16 actions. Record discoverability separately from missing content. The one-command limit applies to the designated primary choice.
 
@@ -63,18 +88,52 @@
 | 2024       | Character creation, equipment, actions and spells. Confirm the 2024 destination.                                                                         | Pending       |
 | Shadowdark | Publisher acquisition, Characters, Gear and Gameplay. Switch between Quickstart and owned-book citations, retain topic and confirm online-only guidance. | Pending       |
 
+## Feedback and triage
+
+Use this cycle at the runtime proof, during rehearsal and at post-apply review. The owner can report rough notes, screenshots or several messages over time. No form, deadline or full matrix rerun is required to report an issue.
+
+1. **Hand over a build and pause.** Give the owner the revision, what changed, verification and known gaps, a local entry point, [deployment checks](../../../docs/verification.md#static-deployment-routing) and a short suggested retest. Say whether the build is local or published. Offer time to deploy and test independently. Keep publication by an agent subject to separate authorization. Record the release actually tested, especially after offline updates.
+2. **Capture each observation.** Give it a stable local reference such as F01. Split unrelated issues and link duplicates without losing their reports. Record the affected task, expected and observed behavior, steps, device and build when known. Distinguish owner reports, agent reproductions and hypotheses. Keep unknowns explicit. Flag possible data loss or other urgent risks immediately.
+3. **Propose a disposition.** Classify each finding as a bug or regression, usability or accessibility friction, content or guidance issue, feature request, or question needing investigation. Infer priority separately from type. Give one reason based on impact, frequency, workaround and the affected readiness criterion. Include a destination, the smallest useful response and a retest. Keep uncertain calls provisional.
+4. **Stop for the owner.** Present the whole batch with blockers first, proposed backlog changes and a recommended next move. Let the owner add findings, correct interpretations, reprioritize, defer or choose a different change. Revise the list and wait for direction before implementing fixes or starting a pivot. Silence, deployment, a report and acceptance of triage do not grant checkpoint approval.
+5. **Act and return.** Reconcile agreed destinations in the backlog, address selected issues and record the resulting revision. Reproduce the original steps and rerun affected checks on the combined build. Offer the owner a focused retest and another feedback round. Keep unresolved items visible and reopen failures. Repeat final candidate checks before handoff.
+
+### Priority and destination
+
+Use the [backlog priority classes](../../../docs/backlog.md#priority-classes). Record whether each finding blocks handoff separately from its roadmap priority.
+
+| Inferred priority | Decision and destination                                                                                                                                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| P0                | Required before external play. Identify the failed criterion. Use BL-072 for an in-scope fix or link the existing item that owns it. Refine and queue a new P0 only for independent work without an owner. Keep handoff blocked until resolved and verified. |
+| P1                | High-value improvement with a viable workaround. Reuse or refine a backlog item. Recommend doing it before the playtest only if time permits.                                                                                                                |
+| P2                | Defined future capability. Reuse or refine an item when the scope and success criteria are clear.                                                                                                                                                            |
+| Someday           | Lowest urgency. Capture a rough wish in the unnumbered Ideation Sandbox with a reason to revisit. Leave it out of the queues.                                                                                                                                |
+
+A duplicate inherits the linked finding’s priority and destination. For expected behavior, record the explanation and any remaining usability issue. A resolved question needs no new ticket. Preserve the backlog’s stable IDs and use one entry per concern. Reconcile deferred work before leaving the round.
+
+### Round log
+
+The agent appends dated rounds below. Keep original reports, decisions and retests together. A local finding reference is only for tracing the report to its owning backlog item.
+
+- **Build and context** — revision or release, local or deployed, device, review stage and what changed.
+- **Owner review** — pending or dated corrections and choices, including which work to start or defer. Record gate approval separately.
+- **Resume point** — paused BL-072 task, linked work, last tested revision, next prompt and checks to repeat.
+
+| Ref | Observation and evidence | Type | Priority, reason and handoff impact | Destination and proposed response | Owner decision | Retest and status |
+| --- | ------------------------ | ---- | ----------------------------------- | --------------------------------- | -------------- | ----------------- |
+
 ## Readiness summary
 
 The agent updates this summary after each sitting. A short review can end with a useful finding even if a row is unfinished.
 
-| Output                                                                  | Current state                                 |
-| ----------------------------------------------------------------------- | --------------------------------------------- |
-| First-turn decision and most confusing interaction                      | Pending proof                                 |
-| Owner checks passed and next unfinished row                             | 0 of 9 phone, 0 of 6 desktop                  |
-| Open blockers, reproduction steps, retest and owner                     | See [suspected failures](#suspected-failures) |
-| Compatibility decision for each system and rollback limits              | Pending isolated proof                        |
-| Actual phone, assistive technology and release coverage                 | [Pending](#device-and-release-evidence)       |
-| Handoff recommendation, remaining risks and feedback prompts for BL-081 | Pending candidate review                      |
+| Output                                                                  | Current state                                                                 |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| First-turn decision and most confusing interaction                      | Pending proof                                                                 |
+| Owner checks passed and next unfinished row                             | 0 of 9 phone, 0 of 6 desktop                                                  |
+| Open blockers, reproduction steps, retest and owner                     | See [suspected failures](#suspected-failures) and [review rounds](#round-log) |
+| Compatibility decision for each system and rollback limits              | Pending isolated proof                                                        |
+| Actual phone, assistive technology and release coverage                 | [Pending](#device-and-release-evidence)                                       |
+| Handoff recommendation, remaining risks and feedback prompts for BL-081 | Pending candidate review                                                      |
 
 The owner decides whether to accept the completed change after reviewing this record. BL-081 prepares voluntary feedback before invitations. Real sessions, including any cruise game, contribute to the later BL-096 synthesis. The product v1.0 decision needs at least one completed external session per system covering the six scenarios collectively. A solo pass supplies no participant evidence.
 

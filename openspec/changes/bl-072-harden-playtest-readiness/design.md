@@ -32,6 +32,16 @@ Use [verify.md](verify.md) to pair specific owner journeys with automated eviden
 
 Count navigation and confirmation commands through the first saved new note. Record amendment separately. The [2014 scratchpad test](../../../tests/smallEdits.smoke.spec.ts) suggests a third command. If confirmed, reuse the existing creation action and validation from a compact direct Add entry near the scratchpad, retaining Detail for existing records. Prefer the established collection Add and dialog controls over a new editor or implicit blur save. Keep 2024 and Shadowdark paths that meet the limit. Use existing Page stories for density and actual routes for persistence.
 
+### Keep readiness open across review rounds
+
+BL-072 owns the [record of findings and retests](verify.md#feedback-and-triage) until the owner accepts the handoff candidate. At the first proof and after apply, give the owner a specific build to try at their own pace. The owner can deploy it for their own review or test locally. Distinguish an owner deployment from a request for the agent to publish and from an invitation to external players. Keep the relevant review open through as many rounds as needed.
+
+Triage each report by the effect on the playtest. Separate the observed problem from a proposed remedy. For example, a hidden primary action can block a turn even if adding a new filter remains optional. Present inferred priorities and destinations together for owner review before implementing responses. Preserve the original report when a diagnosis or priority changes.
+
+Keep fixes to existing readiness requirements in BL-072. Route independent work through the [backlog workflow](../../../docs/backlog.md#backlog-triage--refinement-workflow). Each separate OpenSpec change owns its scope, spec deltas, approvals and archive. Record the paused task, last tested build, affected checks and return point here in [verify.md](verify.md#feedback-and-triage). Another change can finish while this one stays open. Resume BL-072 explicitly, compare any overlapping requirements with the latest main specs and repeat affected checks on the combined build. A side change cannot approve a paused checkpoint.
+
+For example, after the first review and initial device checks the owner may choose [BL-095](../../../docs/backlog.md#roll-dice-offline-from-home-and-any-character-sheet). On return, check the Dice control against the outline and Rules on short screens, focus and scroll after dismissal, and offline launch on Home and all three sheets. Keep unrelated evidence linked to its original revision. Revisit compatibility approval if a change affects the reviewed layouts, writes or rollback assumptions.
+
 ### Mixed-system compatibility proof
 
 Before production wiring, run an isolated dry run with copies of final v0 and candidate v1 documents. Show the owner a readable before/after comparison by system and stable ID, the unchanged original on rejection, a failed first save and retry, and what a v0-only reader does with v1 output. Include an edited example, a newly created character, custom and linked actions, overrides, zeroes and omissions. A valid record changes only its layout tag. Repeat hydration and restore to expose accidental allocation or drift.
