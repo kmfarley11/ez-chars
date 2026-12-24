@@ -199,20 +199,25 @@ For the manual path, check for updates offline and retry online. When an update 
 
 Before a separately authorized release, confirm the base, HTML and JavaScript content types, version, worker, manifest and icons. Check both direct links and disconnected launch after publishing. For rollback, rebuild the last compatible release with a fresh version, publish the entire output on the same path and allow the previous tabs to close normally. Keep the active cache usable if installation fails. Never reset character data to update the app.
 
-Before replacing the temporary Pages proof, serve a retirement worker at its exact nested worker URL. On activation, remove only the proof's own cache names and unregister that registration. Keep the retirement URL available for returning testers, then remove the proof artifacts in a separately authorized release. Do not delete the origin's storage or the main app registration. A rollback to a version without a worker needs the same scoped retirement process at the affected URL.
+A rollback to a version without a service worker requires a retirement worker at the affected script URL. Limit cleanup to that registration and its own caches.
 
-### BL-094 Pages proof
+### Check the menu on desktop and phone
 
-For the phone test, open the [isolated proof](https://kmfarley11.github.io/ez-chars/dl-proof/) directly in Safari. The **Offline download proof** banner shows the release. Use examples only. A separate character key protects the main collection during ordinary use. Clearing website data can remove both collections.
+Use the [main app](https://kmfarley11.github.io/ez-chars/) or the final build served by the offline suite. On Home or a sheet, open **More options** (three dots at the upper right, beside About on desktop) → **Offline & Install**. Check **App ready offline** and the individual books. The separate **Install app** action appears only when the browser offers installation. The development server, Storybook and unit tests omit the live offline menu at all widths.
 
-To reproduce that target locally without publishing, run these commands from the repository root.
+Run the focused production checks after `npm run build`:
 
 ```bash
-EZ_CHARS_DL_PROOF=1 npm run build
-EZ_CHARS_DL_PROOF=1 node_modules/.bin/playwright test --config playwright.offline.config.ts --project=chromium
+node_modules/.bin/playwright test --config playwright.offline.config.ts --project=chromium --grep 'Home exposes Offline|offline menu dismisses|retired proof worker'
 ```
 
-For an authorized proof update, publish only the tested `dist/dl-proof/` directory with the installed publisher's `--dest dl-proof` option. Verify the branch diff is confined to that folder and compare the main and proof `_app/version.json` files after publication. Reserve `npm run deploy` for a full release. It replaces the site root and can remove the temporary proof.
+<a id="bl-094-pages-proof"></a>
+
+### Retire the temporary BL-094 site
+
+The proof build has been removed. The [retirement worker](../static/dl-proof/service-worker.js) is the only file retained at that path. Keep it available at the old script URL for browsers returning with a nested registration. After old clients close, activation removes only that scope’s app and rules caches and unregisters that worker. It leaves the main installation, character data, theme and unrelated caches alone. Never clear site data to retire the proof.
+
+After a separately authorized release, check that `/ez-chars/dl-proof/service-worker.js` returns JavaScript, then verify that a returning proof profile online loses the nested registration after updating and closing any old tabs. Reopen the main app offline and check its data and books. A 404 alone does not demonstrate retirement. Remove the temporary worker only in a later release after verifying returning clients.
 
 ## Manual Firefox Performance Checks
 

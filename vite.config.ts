@@ -4,7 +4,6 @@ import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { type Plugin, type ResolvedConfig, type ViteDevServer, defineConfig } from 'vite';
 import kitConfig, { sourceAliases } from './sveltekit.config.js';
-import { downloadProof } from './src/lib/offline/build-target.js';
 import { createReadStream, existsSync, readFileSync } from 'node:fs';
 import { copyFile, mkdir, readdir, stat } from 'node:fs/promises';
 import { extname, isAbsolute, join, relative, resolve as pathResolve } from 'node:path';
@@ -208,7 +207,6 @@ export default defineConfig({
 		)
 	},
 	define: {
-		'import.meta.env.DL_PROOF': JSON.stringify(downloadProof),
 		'import.meta.env.OFFLINE_BUILD': JSON.stringify(
 			!process.env.STORYBOOK && !process.env.STORYBOOK_TEST && !process.env.VITEST
 		),

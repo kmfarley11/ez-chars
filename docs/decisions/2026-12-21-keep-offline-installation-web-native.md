@@ -2,8 +2,9 @@
 
 - Status — Approved
 - Author — Codex
-- Date and last reviewed — 2026-12-21
-- Latest refinement — [BL-094 approval and phone rehearsal](../../openspec/changes/archive/2026-12-21-bl-094-offline-pwa-support/verify.md#owner-decision)
+- Date — 2026-12-21
+- Last reviewed — 2026-12-23
+- Latest refinement — [Retire the temporary BL-094 site](../verification.md#retire-the-temporary-bl-094-site)
 
 ## Context and drivers
 
@@ -26,3 +27,5 @@ Use the browser's service worker and optional Home Screen installation on the ex
 **2026-12-21 — Distinguish installations.** The nested proof has its own manifest ID, name and scope. Both targets start at their own Home even when installed from a sheet. The owner confirmed the one-book cold launch in Safari.
 
 **2026-12-21 — Owner approval.** The owner accepted the Safari cold launch and automated coverage for closure. Physical Home Screen installation and JSON transfer remain part of the [BL-072 rehearsal](../backlog.md#harden-the-three-system-external-playtest-matrix).
+
+**2026-12-23 — Retire the nested build.** The main site now serves the worker. The old script URL returned 404, which leaves the state of previously installed copies unverified. Remove the separate build, manifest overrides and runtime storage switches. Retain only a scope-checked retirement script at the old URL for returning clients. Keep the production worker, local keys and independent upgrade rehearsal output unchanged. No proof data is copied or erased. Verify retirement after a separately authorized deployment.

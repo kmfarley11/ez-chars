@@ -10,11 +10,8 @@
 		<script>
 			(() => {
 				try {
-					const key = location.pathname.startsWith('/ez-chars/dl-proof/')
-						? 'ez-chars-dl-proof-theme'
-						: 'ez-chars-theme';
-					const stored = localStorage.getItem(key);
-					// Runtime validation in src/lib/theme.ts is the theme source of truth.
+					const stored = localStorage.getItem('ez-chars-theme');
+					// Runtime validation in src/lib/utils/theme.ts is the theme source of truth.
 					if (typeof stored === 'string' && stored.length > 0) {
 						document.documentElement.dataset.theme = stored;
 					}

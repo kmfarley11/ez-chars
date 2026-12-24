@@ -26,7 +26,7 @@ Use [active goals](docs/active-goals.md) for the approved playtest boundary and 
 To prepare a phone or laptop for an offline one-shot:
 
 1. Open the app online in the exact browser (or installed Home Screen app) you will use at the table.
-2. Open **Offline & Install** and wait until it reports **App ready offline** (and confirm any desired rules-book downloads).
+2. Open **More options** (three dots at the top right) → **Offline & Install** on desktop or phone. Wait for **App ready offline** and check the books you want. The [production app](https://kmfarley11.github.io/ez-chars/) includes this menu. The development server omits it. **Install app** appears only when the browser offers it.
 3. Before making session edits on a clean profile, use **Export Characters** to save an unedited copy of the starting roster separately from later session backups.
 
 How the local recovery and import controls differ:

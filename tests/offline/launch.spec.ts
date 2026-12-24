@@ -1,6 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { test } from './site';
-import { downloadProof } from '../../src/lib/offline/build-target.js';
 
 async function preparation(page: Page) {
 	await page.getByRole('button', { name: 'More options', exact: true }).click();
@@ -8,22 +7,44 @@ async function preparation(page: Page) {
 	return page.getByRole('dialog', { name: 'Offline & Install' });
 }
 
-if (downloadProof) {
-	test('the Pages proof ignores the main collection and keeps links under its own path', async ({
-		page,
-		site
-	}) => {
-		await page.addInitScript(() =>
-			localStorage.setItem('ez-chars.characters.v1', 'invalid main data')
-		);
-		await page.goto(site.home);
-		await expect(page.getByRole('alert', { name: 'Offline download proof' })).toBeVisible();
-		await expect(page.getByRole('region', { name: 'Character data recovery' })).toHaveCount(0);
-		await page.getByRole('button', { name: 'Open Tamsin Fen (Player)', exact: true }).click();
-		await expect(page).toHaveURL(/\/ez-chars\/dl-proof\/charsheets\/5e\?id=char-5e-2014-wizard$/);
-		await expect(page.getByRole('region', { name: 'Character data recovery' })).toHaveCount(0);
-	});
-}
+test('the retired proof worker leaves the main installation usable offline', async ({
+	page,
+	site,
+	context
+}) => {
+	await page.goto(site.home);
+	await expect((await preparation(page)).getByText('All ready offline')).toBeVisible();
+
+	const proof = new URL('dl-proof/', site.home).href;
+	const prefix = 'ez-chars:' + new URL(proof).pathname;
+	const names = ['app:old', 'app:older', 'rules', 'unrelated'].map((key) => prefix + key);
+	await page.evaluate(
+		async ({ scope, names }) => {
+			for (const name of names) await caches.open(name);
+			await navigator.serviceWorker.register(scope + 'service-worker.js', {
+				scope,
+				type: 'module'
+			});
+		},
+		{ scope: proof, names }
+	);
+	// A self-unregistering worker can already be redundant when activation is observed.
+	await expect
+		.poll(() =>
+			page.evaluate(async (names) => {
+				const keys = await caches.keys();
+				const registrations = await navigator.serviceWorker.getRegistrations();
+				return {
+					remaining: names.filter((name) => keys.includes(name)),
+					scopes: registrations.map((r) => r.scope)
+				};
+			}, names)
+		)
+		.toEqual({ remaining: [prefix + 'unrelated'], scopes: [site.home] });
+	await context.setOffline(true);
+	await page.reload();
+	await expect((await preparation(page)).getByText('All ready offline')).toBeVisible();
+});
 
 // Real clocks and worker fetches. Keep the ordinary cold-launch suite fast.
 if (process.env.OFFLINE_SLOW_TESTS === '1') {
@@ -539,6 +560,16 @@ test('manifest starts at Home even from a sheet and uses same-scope icons', asyn
 		expect((await request.get(url)).headers()['content-type']).toBe('image/png');
 	}
 });
+
+for (const width of [639, 640, 1280]) {
+	test(`Home exposes Offline & Install at ${width}px`, async ({ page, site }) => {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto(site.home);
+		const dialog = await preparation(page);
+		await expect(dialog).toBeVisible();
+		await expect(dialog.getByText('App ready offline')).toBeVisible();
+	});
+}
 
 for (const width of [390, 1100]) {
 	test(`the offline menu dismisses and restores focus at ${width}px`, async ({ page, site }) => {

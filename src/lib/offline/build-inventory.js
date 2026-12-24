@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { extname, join, relative, sep } from 'node:path';
-import { downloadProof, siteBase } from './build-target.js';
 
 const icons = ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest'];
 const routes = [
@@ -67,15 +66,6 @@ export function describeFile(file, bytes, expected) {
 
 /** @param {string} directory */
 export async function emitInventory(directory) {
-	if (downloadProof) {
-		// The manifest id is origin-relative. Give the proof a separate installation.
-		const path = join(directory, 'manifest.webmanifest');
-		const manifest = JSON.parse(await readFile(path, 'utf8'));
-		manifest.id = siteBase + '/';
-		manifest.name = 'ez-chars offline proof';
-		manifest.short_name = 'ez-chars proof';
-		await writeFile(path, JSON.stringify(manifest));
-	}
 	const files = (await readdir(directory, { recursive: true, withFileTypes: true }))
 		.filter((entry) => entry.isFile())
 		.map((entry) => relative(directory, join(entry.parentPath, entry.name)).split(sep).join('/'))

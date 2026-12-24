@@ -6,9 +6,7 @@ import {
 	type CharacterWithSystemData
 } from '../../schema/index.js';
 
-// Pages subdirectories share localStorage. Keep proof edits and recovery separate.
-const CHARS_STORAGE_KEY =
-	import.meta.env.DL_PROOF === true ? 'ez-chars.dl-proof.characters.v1' : 'ez-chars.characters.v1';
+const CHARS_STORAGE_KEY = 'ez-chars.characters.v1';
 const CHARS_STORAGE_ENVELOPE_VERSION = 1;
 
 const storedCharactersEnvelopeHeaderSchema = z
