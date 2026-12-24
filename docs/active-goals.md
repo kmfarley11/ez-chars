@@ -10,7 +10,7 @@ The current application preserves the D&D 5e 2014 baseline and includes the BL-0
 
 The [recommended sequence](backlog.md#next-recommended-sequence) resumes the BL-072 three-system readiness proposal now that Home filters and search (`BL-097`) and the fourteen-character playable one-shot roster (`BL-098`) are complete. BL-081 remains the final feedback gate before invitations. Defer contextual rules inside editing (BL-087) and dialog footer alignment (BL-092) until after the playtest unless rehearsal reveals a blocker.
 
-The owner approved BL-089 on 2026-11-06. Shared boolean and text controls support both editions’ live-state Inspiration and 2024 Conditions on ordinary sheets, with optional-value protection and consistent mobile sizing. 2014 Conditions remains deferred.
+The owner approved BL-089 on 2026-11-06. Shared boolean and text controls support both editions’ live-state Inspiration and 2024 Conditions on ordinary sheets, with optional-value protection and consistent mobile sizing. Manual 2014 Conditions is an optional [BL-099 stretch goal](backlog.md#track-dd-2014-conditions-in-live-state).
 
 The owner approved BL-088’s ordinary-sheet rollout on 2026-12-06. Both D&D editions use direct field activation and focused Detail contexts. See the [archived review and verification](../openspec/changes/archive/2026-12-06-bl-088-improve-field-editing-ergonomics/verify.md).
 
@@ -32,7 +32,7 @@ Character data created during this phase is experimental and is not guaranteed t
 - meet the mobile, keyboard, touch, assistive-technology, empty-state, and error-handling gates in PRD v1;
 - use Storybook and black-box browser tests for isolated and end-to-end evidence where appropriate.
 
-**Cruise playtest stretch goal** — If time permits, include the [BL-095 offline dice tray](backlog.md#roll-dice-offline-from-home-and-any-character-sheet) in the phone rehearsal. A tap-to-roll numeric result is sufficient. Dice rolling remains outside the [required playtest contract](vision/PRD-v1.md#explicit-non-goals) and can be deferred without delaying invitations.
+**Cruise playtest stretch goals** — After the initial BL-072 checks, use spare time for [instant offline dice rolls, manual 2014 Conditions, a phone section description experiment and session-only Rules page recall](backlog.md#desired-before-the-cruise-playtest-if-time-permits), in that order. Include any selected improvements in the final offline phone rehearsal. All four are optional. The [required playtest contract](vision/PRD-v1.md#explicit-non-goals) and invitation criteria stay unchanged.
 
 ## Out Of Scope
 
