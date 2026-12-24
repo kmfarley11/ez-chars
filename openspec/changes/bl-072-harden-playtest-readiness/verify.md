@@ -2,30 +2,59 @@
 
 **2026-12-22 — Planning only.** No BL-072 application run, device result, release, migration approval or final owner approval yet. Use [tasks](tasks.md) for progress and the [PRD](../../../docs/vision/PRD-v1.md#playtest-readiness-gates) for acceptance. Append dated evidence here. Keep original failure sequences alongside retests.
 
+## First sitting
+
+**Budget about 10 minutes once the proof is ready.** This is a solo usability check on the existing v0 format. No adventure, group, survey or new character is needed. Stop after any prompt. The agent records where to resume. A skipped prompt stays pending.
+
+**Agent setup.** Run `npm run dev` and supply the printed origin at `/ez-chars/` in a fresh disposable browser profile with the fourteen defaults. Keep personal collections untouched. Prepare both widths, a before/after comparison and a short list of known limitations. Use the [production build](../../../docs/verification.md#offline-cold-launch) separately for offline checks. The development server does not exercise offline preparation.
+
+**Owner prompts.** Start at 360 × 800. Try the following in your own order, without looking at the expected route first.
+
+1. Choose D&D 2014 and search for **player**. Open Tamsin Fen. A guard is 60 feet away. Can you use Fire Bolt? Say what you target, what you roll and what happens on a hit.
+2. Open Maren Sol. A friend needs **Lesser Restoration**. Find it from Runtime Actions and tell me what it does. Did it look like it was missing?
+3. On Maren, save **Look under the bridge.** without a title. Reload and find it again.
+4. Compare Doran Crag’s Greataxe with Tamsin’s Fire Bolt. Which was easier to read? Use the desktop comparison to flag anything still hidden. If something feels awkward, try it your own way and say where you expected it to be.
+
+**What to send back.** A sentence or two is enough. For example, “I could read Fire Bolt. I went to Spells because I thought the action list ended. The clue saved. Please revise the list.” Include any unexpected behavior and whether to approve the approach or revise it. The agent fills in technical details, leaving unknowns explicit.
+
+**Agent checks and retest.** Compare Rowan’s Longsword with the three prompts above. From an open sheet, count commands through reading the primary action (at most one) and committing the clue (at most two). Exclude typing, focus movement and scrolling. Report what was readable without Detail. For Maren, check the unfiltered preview, Browse and search for `lesser restoration`, then clear search and check Bonus action. Check that the full list includes all 13 spells among 16 actions. Record discoverability separately from missing content. The one-command limit applies to the designated primary choice.
+
+**Runtime ergonomics decision — pending.** Record the revision, widths, owner observations, requested changes and explicit decision here. Approval unlocks wider v0 checks and compatibility preparation only. The agent keeps the other systems, device evidence and handoff decision pending.
+
+### Earlier evidence to reproduce
+
+- **2026-12-23, BL-098.** The owner thought Maren had spells missing from Runtime Actions. On a fresh Chromium profile, open Maren at 360 × 800 and 1280 × 800. The earlier review found all 13 spells. The phone preview exposed five of 16 actions and the desktop list showed 352 of 2,020 px. On Tamsin, Pin and Source squeezed Fire Bolt and clipped its effect. These were browser observations, with no physical-device result.
+- The [shipped roster](../archive/2026-12-23-bl-098-prepare-one-shot-characters/verify.md) aligns Maren’s initial spell and action pins. Repeat the prompts above with current examples. Check the action can be read, the rest of the list can be found and controls remain usable. Record new results separately.
+
 ## Owner rehearsal
 
-Run `npm run dev` and open the printed local origin at `/ez-chars/` in a disposable profile. Record the revision and the validated rehearsal backup location when supplied. Import it into that isolated list. The minimal 2014 sidekick and stress supplements below are planned inputs. Preserve personal collections and use no private source material.
+**After the first review.** The agent checks Mira and Vale, then finds **npc** on desktop and switches among Bryltin, Zindra and Bram. Watch for repeated searches after returning Home, accidental edits to the wrong character and clutter on sparse sheets. These quick comparisons inform later fixes.
 
-Start each row from a fresh sheet at 360 × 800 and repeat at desktop width. The owner exercises all nine phone cases, all three player characters and all three stress cases at desktop. Record separate desktop functional evidence for the sparse rows.
+**Before handoff.** Rehearse short scenes on the integrated candidate. A useful stopping point is one character or one system. There are nine phone checks at 360 × 800 and six desktop repeats for the owner (the three players and three stress cases). The agent supplies separate desktop functional evidence for the three sparse rows. Keep hardware checks [separate](#device-and-release-evidence). No outside group is required.
+
+**Preparation by the agent.** Supply a validated nine-character backup, a reproducible command, the build URL and two disposable profiles. Use the [selected inputs](design.md#rehearse-all-three-systems-in-short-sittings), including rehearsal-only notes and annotations on the stress copies. Record the actual path and revision here when ready. Start each width from the same baseline in an isolated profile. Import via **Replace All** only in those disposable profiles. Avoid private data.
+
+**Resume log.** For each cell below record pending, pass or blocked with a link to results. When pausing, note the build, last completed step and next prompt. Keep separate results for owner, automation and physical devices. Repeat affected checks after a fix or candidate change.
 
 | Character                     | Current HP edit | Primary action or capability | Specific check                                                   | Phone / desktop   |
 | ----------------------------- | --------------- | ---------------------------- | ---------------------------------------------------------------- | ----------------- |
-| Theren Vael                   | 17 to 16        | Longsword                    | Inspect Shield and the linked weapon                             | Pending / pending |
+| Tamsin Fen (Player)           | 20 to 19        | Fire Bolt                    | Find the ferryman’s brass key and inspect Shield                 | Pending / pending |
 | Minimal 2014 sidekick         | 6 to 5          | Guard                        | Keep class, scores and spells absent                             | Pending / pending |
 | Saturated Playtest Adventurer | 41 to 40        | Longsword attack             | Find Random rock and its sage annotation, change quantity        | Pending / pending |
-| Mira                          | 22 to 21        | Quarterstaff strike          | Inspect species, background and the Travel pack note             | Pending / pending |
-| Pip                           | 8 to 7          | Spear thrust                 | Keep class, maximum HP and scores absent                         | Pending / pending |
+| Mira (Player)                 | 20 to 19        | Fire Bolt                    | Inspect species, background and the Travel pack note             | Pending / pending |
+| Pip — 2024 Sparse             | 8 to 7          | Spear thrust                 | Keep class, maximum HP and scores absent                         | Pending / pending |
 | 2024 Saturated Adventurer     | 22 to 21        | Opportunity Attack           | Find Practice spell 28, edit it and recover the Travel pack note | Pending / pending |
-| Vale Flint                    | 7 to 6          | Pick strike                  | Check 3 of 4 carried slots including a zero-cost item            | Pending / pending |
-| Nell Reed                     | 3 to 2          | Signal whistle               | Keep class, capacity and unused scores absent                    | Pending / pending |
+| Vale Flint (Player)           | 13 to 12        | Longsword strike             | Check 17-slot capacity and the zero-slot trail ribbon            | Pending / pending |
+| Nell Reed (NPC)               | 3 to 2          | Signal whistle               | Keep class, capacity and unused scores absent                    | Pending / pending |
 | Ira Cairn                     | 7 to 6          | Route signal 1               | Rename Survey supply 17 and recover its supplied annotation      | Pending / pending |
 
 ### Interactions for each row
 
 - From the open sheet find HP, the named action and notes. Count each from a fresh start. Change HP and add **Look under the bridge.** Count through confirmation, excluding scrolling, focus movement and typing. Separately amend it to **Lower bridge.** Record both counts and any confusing step.
-- Edit a known value through Detail and check an annotation. Try a task outside combat. Record the first section tried, search words, missed facts, provisional warnings or duplicate locations and whether the player needed help. Note where guidance or a compact view might have changed the outcome.
-- Time identification of each assigned topic from the spoken prompt. Open the destination and return. In a supported editing context, inspect a reference with **Unsaved bridge** in a draft and verify the text, focus and location on return. Check an unavailable source too.
-- Reload, export, import the download into a separate disposable profile using Replace All, reopen and compare all changes and meaningful omissions. Search the mixed list and verify correct sheet labels, untouched neighbors and source relationships. Create one new character per system and repeat a save and reload.
+- Try a task outside combat and inspect a relevant reference. On the stress cases, edit the specified collection row through Detail and retrieve its known annotation. Record the first section tried, search words, missed facts, provisional warnings or duplicate locations and whether the player needed help. Note where guidance or a compact view might have changed the outcome.
+- Time identification of each assigned system topic from the spoken prompt (within 30 seconds). Open the destination and return. In a supported editing context, inspect a reference with **Unsaved bridge** in a draft and verify the text, focus and location on return. Check an unavailable source too.
+- Reload, export, import the download into a separate disposable profile using Replace All, reopen and compare all changes and meaningful omissions. One mixed export per sitting can cover several edited characters. Confirm each restored row individually.
+- The agent checks mixed search, system labels, untouched neighbors and source relationships. Create one new character per system and repeat save and reload separately from the owner prompts.
 - Record date, owner or automation, revision or release ID, viewport, device, OS and browser versions, input mode, activation counts, lookup seconds, restore result, failures and retest. Mark unrun checks pending.
 
 | System     | Topic prompts and return checks                                                                                                                          | Owner finding |
@@ -33,6 +62,21 @@ Start each row from a fresh sheet at 360 × 800 and repeat at desktop width. The
 | 2014       | Character creation, equipment and spells. Include a locator during editing.                                                                              | Pending       |
 | 2024       | Character creation, equipment, actions and spells. Confirm the 2024 destination.                                                                         | Pending       |
 | Shadowdark | Publisher acquisition, Characters, Gear and Gameplay. Switch between Quickstart and owned-book citations, retain topic and confirm online-only guidance. | Pending       |
+
+## Readiness summary
+
+The agent updates this summary after each sitting. A short review can end with a useful finding even if a row is unfinished.
+
+| Output                                                                  | Current state                                 |
+| ----------------------------------------------------------------------- | --------------------------------------------- |
+| First-turn decision and most confusing interaction                      | Pending proof                                 |
+| Owner checks passed and next unfinished row                             | 0 of 9 phone, 0 of 6 desktop                  |
+| Open blockers, reproduction steps, retest and owner                     | See [suspected failures](#suspected-failures) |
+| Compatibility decision for each system and rollback limits              | Pending isolated proof                        |
+| Actual phone, assistive technology and release coverage                 | [Pending](#device-and-release-evidence)       |
+| Handoff recommendation, remaining risks and feedback prompts for BL-081 | Pending candidate review                      |
+
+The owner decides whether to accept the completed change after reviewing this record. BL-081 prepares voluntary feedback before invitations. Real sessions, including any cruise game, contribute to the later BL-096 synthesis. The product v1.0 decision needs at least one completed external session per system covering the six scenarios collectively. A solo pass supplies no participant evidence.
 
 ## Mixed-system compatibility proof
 
@@ -46,6 +90,8 @@ Inject an incompatible same-tag record, a future version, a wrong system, a dang
 
 - **2026-12-22, inspection only.** In the [2014 path](../../../tests/smallEdits.smoke.spec.ts) open Misc. Notes & Scratchpad, choose Add Note, enter **Look under the bridge.** and confirm Add Note. Three commands appear necessary. Try the shortest available route on both an empty and populated scratchpad, then repeat after correction and reopen the note.
 - **2026-12-22, inspection only.** The [store](../../../src/lib/storage/store.ts) drops the ordinary write result. With the test storage double refusing its next write, change Theren’s HP, then separately attempt Merge New with a unique record and Replace All. Watch for a closed draft or success message followed by missing changes on reload. For each independent retest expect accessible feedback, unchanged stored bytes and a successful retry without retyping or reselecting. Device, timing and actual runtime outcome remain unobserved.
+
+For the current roster use Tamsin’s HP instead of historical Theren’s. Repeat with character creation, deletion, Runtime Action creation and source resync. Preserve the prior collection and any active draft, explain failure at the point of use, retry once and compare after reload. Check both reset paths separately. Record whether each failure was observed or only simulated.
 
 ## Storybook sandboxes
 

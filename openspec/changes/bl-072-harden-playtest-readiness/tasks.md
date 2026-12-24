@@ -1,11 +1,14 @@
 # Tasks
 
-## 1. Establish the rehearsal baseline
+## 1. Prove runtime usability on the current roster
 
-- [ ] 1.1 Read and maintain [verify.md](verify.md) throughout apply. Record revision, environment, `npm run verify:smoke` results and previous BL-094 evidence separately. Preserve any failure trace before rerunning.
-- [ ] 1.2 Supply the disposable nine-character rehearsal backup and reproducible preparation instructions in [verify.md](verify.md). Cover the minimal 2014 sidekick, repeated notes and stress annotations with nearby Vitest assertions for identity, absence, fixture stability and valid restore. Preserve default examples.
-- [ ] 1.3 Reproduce the two suspected failures in [verify.md](verify.md). Count the shortest 2014 creation path through commit. Use shared storage test doubles for refused writes during an edit, creation, deletion and both import modes. Record actual outcomes after reload and compare successful reset behavior.
-- [ ] 1.4 Exercise mixed list/search, creation, route guards, runtime access, quick notes, annotation retrieval, contextual lookup and isolated restore on v0. Record owner rehearsal results or pending coverage by row, missed vocabulary, locator gaps and any schema-affecting findings before selecting the proof inputs.
+- [ ] 1.1 Read and maintain [verify.md](verify.md). Start from a fresh disposable v0 profile. Record the revision, environment, `npm run verify:smoke` and the separate [BL-094 baseline](verify.md#results). Preserve failure traces before rerunning. Supply a working entry point and the [first sitting](verify.md#first-sitting) prompts.
+- [ ] 1.2 Check Home role and system searches. Compare Doran, Rowan, Tamsin and Maren at 360 × 800 and 1280 × 800. Capture what is readable before and after one command, access to unpinned actions and the shortest path through clue confirmation on empty and populated scratchpads. Distinguish clipping, hidden results, filtering and missing data.
+- [ ] 1.3 Prepare a bounded 2014 runtime proof on v0. Correct demonstrated row, navigation and quick-note friction with existing controls. Show the before/after comparison, keyboard and touch checks, targeted regression results and remaining limitations. Keep any changes local to the proof.
+- [ ] 1.4 **STOP — Human review and approval of the runtime ergonomics proof.** The owner tries the short script and judges first-turn readability, reaching another action and saving a clue. Record the decision and any revisions in [verify.md](verify.md#first-sitting). Only explicit approval unlocks wider v0 work and compatibility preparation. Keep revisions here until approved.
+- [ ] 1.5 Check the accepted approach on Mira, Vale and sparse GM switching across Bryltin, Zindra and Bram. Correct verified issues where needed. Record whether overload remains, which Home searches were repeated and whether compact presentation warrants further exploration. Check the actual offline devices as available before optional work.
+- [ ] 1.6 Reproduce [refused writes](verify.md#suspected-failures) with shared storage doubles during ordinary edits, action creation and resync, character creation and deletion and both import modes. Compare feedback, retained drafts, saved bytes, reload and retry with successful reset. Keep production write changes behind 2.3.
+- [ ] 1.7 Assemble the [nine-case backup](verify.md#owner-rehearsal) with repeatable preparation instructions and nearby Vitest checks for identity, omissions, repeated notes, stress annotations, fixture stability and isolated restore. Preserve defaults. Exercise mixed search, creation, route guards, editing, notes, references and restore on v0. Record gaps affecting the proof inputs. Reserve the full owner matrix for the candidate.
 
 ## 2. Prove compatibility in isolation
 
@@ -24,8 +27,8 @@
 
 ## 4. Close demonstrated table-use gaps
 
-- [ ] 4.1 Verify the one-command runtime and two-command note paths on each system. Correct gaps with existing controls. Check Save, Cancel, Escape, focus and dense phone layout in the [named sandboxes](verify.md#storybook-sandboxes). Add application coverage for the shortest path through reload and JSON restore.
-- [ ] 4.2 Exercise the [owner matrix](verify.md#owner-rehearsal) on the candidate. Record all six phone journeys, three desktop players, sparse desktop functional results and three stress cases at both widths. Resolve critical findings with nearby regression tests and repeat affected rows.
+- [ ] 4.1 Recheck the approved runtime proof after integration on each system. Verify readable primary actions, access beyond previews, one-command runtime access and two-command note creation through confirmation. Verify Save, Cancel, Escape, focus and density in the [named sandboxes](verify.md#storybook-sandboxes). Cover the shortest route through reload and JSON restore in application tests.
+- [ ] 4.2 Run the [owner rehearsal](verify.md#owner-rehearsal) in resumable groups on the candidate. Record all six owner phone journeys, three owner desktop player journeys and three owner stress cases at both widths. Record separate functional evidence for desktop sparse rows. Compare each edited record after isolated restore. Leave unfinished checks pending, resolve critical findings and repeat affected rows.
 - [ ] 4.3 Verify the timed topic list, source version and attribution against [the inventory](../../../THIRD_PARTY_NOTICES.md). Record owner-reviewed coverage by system. Correct only demonstrated high-value locator gaps, verify destination, unavailable state and draft return, and retain Shadowdark’s external limits.
 - [ ] 4.4 Complete keyboard, touch, screen-reader and physical-device checks in [verify.md](verify.md). Include filtered rename and Browse focus, native selection, keyboard, short dialogs and no horizontal page overflow. Retain 2014 focused-list coverage for shared fixes and reconcile [the control audit](../../../docs/accessibility-control-audit.md) for affected exceptions.
 - [ ] 4.5 Run `npm run test:perf:compare` and collect separate saturated measurements. Compare headed Firefox profiles and recordings on macOS and another OS with and without persistent Rules. Record versions, classification, notice decision and any profiled fix with retest. Amend the reader ADR if support policy changes.
@@ -41,7 +44,7 @@
 
 - [ ] 6.1 Reconcile [active goals](../../../docs/active-goals.md), [backlog](../../../docs/backlog.md), decisions and verification guidance. Give each unresolved finding or trigger a destination, pass observed survey topics to BL-081 and retain BL-096 for post-session analysis. Verify the recorded evidence distinguishes candidate, public handoff and product release.
 - [ ] 6.2 Check the final scope against the proposal, design and deltas, run `node_modules/.bin/openspec validate bl-072-harden-playtest-readiness --strict` and verify links and [review evidence](verify.md). Report blockers, remaining platform limits and any separate publication prerequisites.
-- [ ] 6.3 **STOP — Post-apply user review and explicit approval.** Leave this task unchecked for the owner. Present the integrated result, all rehearsal outcomes, compatibility promise, material fallout and backlog follow-ups. Record the owner’s decision in [verify.md](verify.md). Passing tests do not grant approval.
+- [ ] 6.3 **STOP — Post-apply user review and explicit approval.** Leave this task unchecked for the owner. Present the [readiness summary](verify.md#readiness-summary), compatibility promise, material fallout and backlog follow-ups. Record the owner’s decision in [verify.md](verify.md). Passing tests do not grant approval.
 - [ ] 6.4 **Archive only after approval.** Read [verify.md](verify.md), verify every follow-up has a home, sync deltas and refresh the character-data purpose for durable layouts. Preserve historical deltas, repair moved links, validate each affected main spec strictly and run `node_modules/.bin/openspec validate --all --strict`.
 - [ ] 6.5 **At archive**, prune the BL-072 queue link and catalog definition from [the backlog](../../../docs/backlog.md), add a timestamped Done Recently entry and retain only 3–5 entries. Resequence Next Recommended Sequence with BL-081 as the final invitation prerequisite. Verify active goals, links, pending release checks and the BL-096 handoff.
 
@@ -49,13 +52,15 @@
 
 Minimum capability tier — Advanced.
 
-| Phase                    | Boundary       | Reasoning | Complexity | Rationale                                                      |
-| ------------------------ | -------------- | --------- | ---------- | -------------------------------------------------------------- |
-| Baseline and proof       | 1.1–2.2        | High      | Complex    | Compare strict history and mixed collection failure paths      |
-| Evaluate owner feedback  | 2.3            | High      | Complex    | Identify compatibility or rollback changes before adoption     |
-| Ordinary proof revisions | Repeat 2.1–2.2 | Medium    | Moderate   | Adjust fixtures or evidence and rerun comparisons              |
-| Approved rollout         | 3.1–5.4        | High      | Complex    | Coordinate persistence, three sheets and installed releases    |
-| Strategic review         | 6.1–6.3        | High      | Complex    | Reconcile real-device limits, promises and unresolved findings |
-| Approved closure         | 6.4–6.5        | Low       | Simple     | Mechanical sync, validation and queue cleanup                  |
+| Phase                                   | Boundary           | Reasoning | Complexity | Rationale                                                      |
+| --------------------------------------- | ------------------ | --------- | ---------- | -------------------------------------------------------------- |
+| Runtime proof                           | 1.1–1.3            | Medium    | Moderate   | Compare real actions and note paths at both widths             |
+| Review runtime proof                    | 1.4                | Medium    | Moderate   | Judge readability and the limits of the proposed change        |
+| Wider v0 checks and compatibility proof | 1.5–2.2            | High      | Complex    | Compare strict history and mixed collection failure paths      |
+| Review compatibility                    | 2.3                | High      | Complex    | Identify compatibility or rollback changes before adoption     |
+| Ordinary proof revisions                | 1.2–1.3 or 2.1–2.2 | Medium    | Moderate   | Adjust fixtures or evidence and rerun comparisons              |
+| Approved rollout                        | 3.1–5.4            | High      | Complex    | Coordinate persistence, three sheets and installed releases    |
+| Strategic review                        | 6.1–6.3            | High      | Complex    | Reconcile real-device limits, promises and unresolved findings |
+| Approved closure                        | 6.4–6.5            | Low       | Simple     | Mechanical sync, validation and queue cleanup                  |
 
 Escalate routine revisions or closure to High if a fixture exposes data drift, a rollback cannot reopen saved edits, a failure loses focus or a draft, or spec synchronization changes meaning. Return changed behavior to implementation and owner review.

@@ -12,6 +12,18 @@ From a freshly opened sheet in any supported system, current state, the scenario
 - **THEN** the player SHALL be able to find current HP, inspect the designated action or capability and locate the quick notes within the access limit for each
 - **AND** no unrelated field completion or separate character mode SHALL be required
 
+#### Scenario: Reading the opening move
+
+- **WHEN** a player inspects the designated primary action or capability on a phone or desktop
+- **THEN** its name and any authored target, roll and effect SHALL be readable within the same one-activation limit, without horizontal page scrolling or consulting a separate source
+- **AND** the player SHALL be able to distinguish the action from neighboring choices
+
+#### Scenario: Finding an action beyond the preview
+
+- **WHEN** only part of the matching action or capability list is shown
+- **THEN** the player SHALL be able to tell that more results are available and reach the remaining matches from the collection
+- **AND** an unpinned match SHALL remain accessible even when pinned choices fill the preview
+
 #### Scenario: Capturing a clue
 
 - **WHEN** a player records “Look under the bridge.” from the open sheet by keyboard, pointer or touch

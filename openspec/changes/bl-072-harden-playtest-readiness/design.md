@@ -12,9 +12,21 @@ Keep per-system validation and edit ownership, make save outcomes observable to 
 
 ## Decisions
 
-### Rehearse first with repeatable data
+### Prove the first turn on v0
 
-Derive a disposable rehearsal backup from [maintained examples](../../../src/fixtures/characters.ts). Supply one genuinely minimal 2014 sidekick and enrich stress cases where notes, annotations or long text are missing. Keep the default list unchanged in authored content. Give overlays fixed identities, timestamps and representative source links. Use controlled clocks and ID providers or test doubles for edits, export time and releases. Measure real elapsed time separately.
+Use two distinct inputs. A fresh disposable profile gets the [fourteen playable examples](../../../src/fixtures/characters.ts) and Home search. The later [nine-case rehearsal](verify.md#owner-rehearsal) combines representative examples with deliberately sparse and saturated fixtures. Keep the first check free of imports, character creation, encounter preparation and device setup. A short sitting can expose a bad interaction before the owner spends time on the larger matrix.
+
+The agent prepares the URL, named characters and before/after evidence. Compare the short list on Doran with Rowan, Tamsin and Maren at 360 × 800 and 1280 × 800. Inspect rendered names, targets, rolls and effects, the space taken by Pin and Source, the scroll boundary and the route to an unpinned choice. Text presence alone cannot show clipping. Distinguish absent source links from entries outside the preview. Maren’s starting pins now agree across both collections. Preserve independent user pinning.
+
+**Runtime ergonomics proof.** Isolate the smallest effective change on the 2014 sheet using existing controls. Try giving the action text space before secondary controls and exposing the rest of the list clearly. Use the [short script](verify.md#first-sitting) to judge readability and clue capture. Show the owner both widths and the shorter-list comparison. Record explicit acceptance or requested revisions. Approval permits wider work on demonstrated v0 issues and preparation of the compatibility proof. Shared rollout, other systems and compatibility work wait for this review. The decision carries no approval for production format or persistence changes.
+
+Consider a reversible compact view of the same character only if the revised sheet still overwhelms repeated sparse GM or player journeys. Record the evidence before proposing filters, a new mode or scene-aware navigation. Automatic source synchronization remains deferred.
+
+### Rehearse all three systems in short sittings
+
+For the separate disposable backup take Tamsin, Mira, Vale and Nell from the playable roster, Pip from the [historical fixtures](../../../src/fixtures/historical-examples.ts), a synthetic minimal 2014 sidekick and the [three stress examples](../../../src/fixtures/rehearsal-stress-backup.json). Use exactly one version of each identity. Historical Mira and Vale share IDs with current heroes. Keep historical and stress inputs intact and add missing long or repeated notes and known annotations only to rehearsal copies. Give supplements fixed identities, timestamps and representative source links. Use controlled clocks and ID providers or test doubles for edits, export time and releases. Measure real elapsed time separately.
+
+The agent owns preparation, fault injection, comparisons, technical checks, reproduction notes and the running evidence log. The owner tries the tasks and judges usability, with one system per sitting or smaller chunks as time permits. Group exports by sitting and verify every edited record on isolated restore. Record unfinished rows and the next prompt. Keep first impressions separate from candidate results and actual participant feedback. Repeat affected rows after changes.
 
 Use [verify.md](verify.md) to pair specific owner journeys with automated evidence. A wholesale copy of nine long scenarios into every browser project would repeat existing coverage and put pressure on the [BL-091 budget](../../../docs/backlog.md#shorten-local-verification-while-preserving-regression-coverage). Extend focused tests for gaps, with explicit 360 × 800 coverage alongside the configured phone project. Keep the routine suite and its assertions intact. Separate operating-system checks, assistive technology and headed paint observations from browser automation.
 
@@ -24,7 +36,7 @@ Count navigation and confirmation commands through the first saved new note. Rec
 
 Before production wiring, run an isolated dry run with copies of final v0 and candidate v1 documents. Show the owner a readable before/after comparison by system and stable ID, the unchanged original on rejection, a failed first save and retry, and what a v0-only reader does with v1 output. Include an edited example, a newly created character, custom and linked actions, overrides, zeroes and omissions. A valid record changes only its layout tag. Repeat hydration and restore to expose accidental allocation or drift.
 
-The owner decides whether each final layout, the bounded migration and the rollback limit are acceptable. Keep production readers, writes, examples, compatibility copy and release behavior unchanged until explicit approval. If the proof changes the policy, revise affected artifacts and rerun it before rollout. Rehearsal and isolated corrections can proceed on the existing v0 baseline.
+The owner decides whether each final layout, the bounded migration and the rollback limit are acceptable. Keep production readers, writes, examples, compatibility copy and release behavior unchanged until explicit compatibility approval. If the proof changes the policy, revise affected artifacts and rerun it before rollout. Rehearsal and isolated corrections can proceed on the existing v0 baseline.
 
 ### Keep strict layouts separate from interchange versions
 
@@ -60,7 +72,7 @@ Limit locator changes to missed tasks in the rehearsal. Check adopted destinatio
 
 ## Migration Plan
 
-1. Rehearse v0, complete the isolated proof and obtain the named approval. Resolve evidence-based blockers before stamping a candidate. Amend the versioning ADR with the selected transition, write behavior and compatibility limits.
+1. Review the v0 runtime proof, complete the isolated mixed-system proof and obtain each named approval in order. Resolve evidence-based blockers before stamping a candidate. Amend the versioning ADR with the selected transition, write behavior and compatibility limits.
 2. Exercise the approved v1 candidate locally against a real v0 predecessor under one origin. Retain a backup from before the switch. Verify read-only opening, first successful write, mixed export, clean restore, rejected input and a compatible rollback. Keep a separate compatible pair for the ordinary automated upgrade suite.
 3. Freeze the reviewed definitions for external handoff. Retain a rollback build that reads v1, deployed under a fresh release ID if needed. A v0-only binary can reject newer saves. Never downgrade documents or clear characters to recover a release.
 4. Keep publication separately authorized. Follow the [scoped proof retirement plan](../../../docs/verification.md#release-and-rollback-rehearsal). Check the deployed base, deep links, Source notices, release ID and offline restart when authorized. BL-081 still precedes invitations. A public playtest activates the compatibility promise independently of product v1.0.
