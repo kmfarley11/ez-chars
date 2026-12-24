@@ -1,0 +1,2204 @@
+{
+	"kind": "ez-chars.character-export",
+	"version": 1,
+	"exportedAt": "2026-12-23T00:00:00.000Z",
+	"app": {
+		"name": "ez-chars"
+	},
+	"characters": [
+		{
+			"meta": {
+				"id": "char-5e-2014-saturated",
+				"schemaVersion": "dnd5e-2014.schema.v0",
+				"createdAt": "2026-08-01T00:00:00.000Z",
+				"updatedAt": "2026-08-01T00:00:00.000Z"
+			},
+			"system": {
+				"id": "dnd5e-2014",
+				"version": "SRD-5.1-2023"
+			},
+			"systemData": {
+				"identity": {
+					"name": "Saturated Playtest Adventurer",
+					"playerName": "Owner rehearsal",
+					"ancestryLineage": "Elf",
+					"background": "Sage",
+					"description": "A deliberately saturated character for repeatable collection and navigation review."
+				},
+				"features": [
+					{
+						"id": "saturated-feature-1",
+						"name": "General feature 1",
+						"summary": "Feature summary 1."
+					},
+					{
+						"id": "saturated-feature-2",
+						"name": "General feature 2",
+						"summary": "Feature summary 2."
+					},
+					{
+						"id": "saturated-feature-3",
+						"name": "General feature 3",
+						"summary": "Feature summary 3."
+					},
+					{
+						"id": "saturated-feature-4",
+						"name": "General feature 4",
+						"summary": "Feature summary 4."
+					},
+					{
+						"id": "saturated-feature-5",
+						"name": "General feature 5",
+						"summary": "Feature summary 5."
+					},
+					{
+						"id": "saturated-feature-6",
+						"name": "General feature 6",
+						"summary": "Feature summary 6."
+					},
+					{
+						"id": "saturated-feature-7",
+						"name": "General feature 7",
+						"summary": "Feature summary 7."
+					},
+					{
+						"id": "saturated-feature-8",
+						"name": "General feature 8",
+						"summary": "Feature summary 8."
+					}
+				],
+				"inventory": [
+					{
+						"id": "saturated-weapon-1",
+						"name": "Longsword",
+						"category": "weapons",
+						"equipped": true,
+						"notes": "+7 to hit; 1d8 + 4 slashing.",
+						"tags": ["inventory:weapon"]
+					},
+					{
+						"id": "saturated-weapon-2",
+						"name": "Training sword 2",
+						"category": "weapons",
+						"equipped": true,
+						"notes": "Weapon loadout note 2.",
+						"tags": ["inventory:weapon"]
+					},
+					{
+						"id": "saturated-weapon-3",
+						"name": "Training sword 3",
+						"category": "weapons",
+						"equipped": false,
+						"notes": "Weapon loadout note 3.",
+						"tags": ["inventory:weapon"]
+					},
+					{
+						"id": "saturated-weapon-4",
+						"name": "Training sword 4",
+						"category": "weapons",
+						"equipped": false,
+						"notes": "Weapon loadout note 4.",
+						"tags": ["inventory:weapon"]
+					},
+					{
+						"id": "saturated-weapon-5",
+						"name": "Training sword 5",
+						"category": "weapons",
+						"equipped": false,
+						"notes": "Weapon loadout note 5.",
+						"tags": ["inventory:weapon"]
+					},
+					{
+						"id": "saturated-weapon-6",
+						"name": "Training sword 6",
+						"category": "weapons",
+						"equipped": false,
+						"notes": "Weapon loadout note 6.",
+						"tags": ["inventory:weapon"]
+					},
+					{
+						"id": "saturated-weapon-7",
+						"name": "Training sword 7",
+						"category": "weapons",
+						"equipped": false,
+						"notes": "Weapon loadout note 7.",
+						"tags": ["inventory:weapon"]
+					},
+					{
+						"id": "saturated-weapon-8",
+						"name": "Training sword 8",
+						"category": "weapons",
+						"equipped": false,
+						"notes": "Weapon loadout note 8.",
+						"tags": ["inventory:weapon"]
+					},
+					{
+						"id": "saturated-weapon-9",
+						"name": "Training sword 9",
+						"category": "weapons",
+						"equipped": false,
+						"notes": "Weapon loadout note 9.",
+						"tags": ["inventory:weapon"]
+					},
+					{
+						"id": "saturated-armor-1",
+						"name": "Shield",
+						"category": "armorShields",
+						"equipped": true,
+						"notes": "+2 AC while equipped.",
+						"tags": ["inventory:armor-shield"]
+					},
+					{
+						"id": "saturated-armor-2",
+						"name": "Armor set 2",
+						"category": "armorShields",
+						"equipped": false,
+						"notes": "Armor loadout note 2.",
+						"tags": ["inventory:armor-shield"]
+					},
+					{
+						"id": "saturated-armor-3",
+						"name": "Armor set 3",
+						"category": "armorShields",
+						"equipped": false,
+						"notes": "Armor loadout note 3.",
+						"tags": ["inventory:armor-shield"]
+					},
+					{
+						"id": "saturated-armor-4",
+						"name": "Armor set 4",
+						"category": "armorShields",
+						"equipped": false,
+						"notes": "Armor loadout note 4.",
+						"tags": ["inventory:armor-shield"]
+					},
+					{
+						"id": "saturated-armor-5",
+						"name": "Armor set 5",
+						"category": "armorShields",
+						"equipped": false,
+						"notes": "Armor loadout note 5.",
+						"tags": ["inventory:armor-shield"]
+					},
+					{
+						"id": "saturated-armor-6",
+						"name": "Armor set 6",
+						"category": "armorShields",
+						"equipped": false,
+						"notes": "Armor loadout note 6.",
+						"tags": ["inventory:armor-shield"]
+					},
+					{
+						"id": "saturated-armor-7",
+						"name": "Armor set 7",
+						"category": "armorShields",
+						"equipped": false,
+						"notes": "Armor loadout note 7.",
+						"tags": ["inventory:armor-shield"]
+					},
+					{
+						"id": "saturated-gear-1",
+						"name": "Rope",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 1."
+					},
+					{
+						"id": "saturated-gear-2",
+						"name": "Bucket",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 2."
+					},
+					{
+						"id": "saturated-gear-3",
+						"name": "Random rock",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Wrapped in oilcloth with chalk marks from the flooded lower halls of the XYZ dungeon; the description is intentionally long enough to exercise compact truncation.",
+						"annotations": [
+							{
+								"id": "saturated-rock-note",
+								"origin": "user",
+								"kind": "note",
+								"text": "Ask the sage whether this is actually magical."
+							}
+						]
+					},
+					{
+						"id": "saturated-gear-4",
+						"name": "Campaign gear 4",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 4."
+					},
+					{
+						"id": "saturated-gear-5",
+						"name": "Campaign gear 5",
+						"category": "other",
+						"quantity": 5,
+						"notes": "Authored detail for campaign gear 5."
+					},
+					{
+						"id": "saturated-gear-6",
+						"name": "Campaign gear 6",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 6."
+					},
+					{
+						"id": "saturated-gear-7",
+						"name": "Campaign gear 7",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 7."
+					},
+					{
+						"id": "saturated-gear-8",
+						"name": "Campaign gear 8",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 8."
+					},
+					{
+						"id": "saturated-gear-9",
+						"name": "Rope",
+						"category": "other",
+						"quantity": 9,
+						"notes": "Authored detail for campaign gear 9."
+					},
+					{
+						"id": "saturated-gear-10",
+						"name": "Campaign gear 10",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 10."
+					},
+					{
+						"id": "saturated-gear-11",
+						"name": "Campaign gear 11",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 11."
+					},
+					{
+						"id": "saturated-gear-12",
+						"name": "Campaign gear 12",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 12."
+					},
+					{
+						"id": "saturated-gear-13",
+						"name": "Campaign gear 13",
+						"category": "other",
+						"quantity": 13,
+						"notes": "Authored detail for campaign gear 13."
+					},
+					{
+						"id": "saturated-gear-14",
+						"name": "Campaign gear 14",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 14."
+					},
+					{
+						"id": "saturated-gear-15",
+						"name": "Campaign gear 15",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 15."
+					},
+					{
+						"id": "saturated-gear-16",
+						"name": "Campaign gear 16",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 16."
+					},
+					{
+						"id": "saturated-gear-17",
+						"name": "Campaign gear 17",
+						"category": "other",
+						"quantity": 17,
+						"notes": "Authored detail for campaign gear 17."
+					},
+					{
+						"id": "saturated-gear-18",
+						"name": "Campaign gear 18",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 18."
+					},
+					{
+						"id": "saturated-gear-19",
+						"name": "Campaign gear 19",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 19."
+					},
+					{
+						"id": "saturated-gear-20",
+						"name": "Campaign gear 20",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 20."
+					},
+					{
+						"id": "saturated-gear-21",
+						"name": "Campaign gear 21",
+						"category": "other",
+						"quantity": 21,
+						"notes": "Authored detail for campaign gear 21."
+					},
+					{
+						"id": "saturated-gear-22",
+						"name": "Campaign gear 22",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 22."
+					},
+					{
+						"id": "saturated-gear-23",
+						"name": "Campaign gear 23",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 23."
+					},
+					{
+						"id": "saturated-gear-24",
+						"name": "Campaign gear 24",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 24."
+					},
+					{
+						"id": "saturated-gear-25",
+						"name": "Campaign gear 25",
+						"category": "other",
+						"quantity": 25,
+						"notes": "Authored detail for campaign gear 25."
+					},
+					{
+						"id": "saturated-gear-26",
+						"name": "Campaign gear 26",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 26."
+					},
+					{
+						"id": "saturated-gear-27",
+						"name": "Campaign gear 27",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 27."
+					},
+					{
+						"id": "saturated-gear-28",
+						"name": "Campaign gear 28",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 28."
+					},
+					{
+						"id": "saturated-gear-29",
+						"name": "Campaign gear 29",
+						"category": "other",
+						"quantity": 29,
+						"notes": "Authored detail for campaign gear 29."
+					},
+					{
+						"id": "saturated-gear-30",
+						"name": "Campaign gear 30",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 30."
+					},
+					{
+						"id": "saturated-gear-31",
+						"name": "Campaign gear 31",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 31."
+					},
+					{
+						"id": "saturated-gear-32",
+						"name": "Campaign gear 32",
+						"category": "other",
+						"quantity": 1,
+						"notes": "Authored detail for campaign gear 32."
+					}
+				],
+				"notes": [
+					{
+						"id": "saturated-note-1",
+						"title": "Session note 1",
+						"body": "Campaign note body 1.",
+						"kind": "quick"
+					},
+					{
+						"id": "saturated-note-2",
+						"title": "Session note 2",
+						"body": "Campaign note body 2.",
+						"kind": "session"
+					},
+					{
+						"id": "saturated-note-3",
+						"title": "Session note 3",
+						"body": "Campaign note body 3.",
+						"kind": "quick"
+					},
+					{
+						"id": "saturated-note-4",
+						"title": "Session note 4",
+						"body": "Campaign note body 4.",
+						"kind": "session"
+					},
+					{
+						"id": "saturated-note-5",
+						"title": "Session note 5",
+						"body": "Campaign note body 5.",
+						"kind": "quick"
+					},
+					{
+						"id": "saturated-note-6",
+						"title": "Session note 6",
+						"body": "Campaign note body 6.",
+						"kind": "session"
+					},
+					{
+						"id": "saturated-note-7",
+						"title": "Session note 7",
+						"body": "Campaign note body 7.",
+						"kind": "quick"
+					},
+					{
+						"id": "saturated-note-8",
+						"title": "Session note 8",
+						"body": "Campaign note body 8.",
+						"kind": "session"
+					},
+					{
+						"id": "saturated-note-9",
+						"title": "Session note 9",
+						"body": "Campaign note body 9.",
+						"kind": "quick"
+					},
+					{
+						"id": "saturated-note-10",
+						"title": "Session note 10",
+						"body": "Campaign note body 10.",
+						"kind": "session"
+					}
+				],
+				"provenance": {
+					"source": "local"
+				},
+				"level": 9,
+				"proficiencyBonus": 4,
+				"abilities": {
+					"str": {
+						"score": 10,
+						"mod": 0
+					},
+					"dex": {
+						"score": 14,
+						"mod": 2
+					},
+					"con": {
+						"score": 12,
+						"mod": 1
+					},
+					"int": {
+						"score": 18,
+						"mod": 4
+					},
+					"wis": {
+						"score": 13,
+						"mod": 1
+					},
+					"cha": {
+						"score": 8,
+						"mod": -1
+					}
+				},
+				"saves": {},
+				"skills": {},
+				"combat": {
+					"armorClass": 16,
+					"hitPoints": {
+						"max": 54,
+						"current": 41,
+						"temp": 0
+					},
+					"deathSaves": {
+						"successes": 0,
+						"failures": 0
+					}
+				},
+				"race": {
+					"name": "Elf",
+					"traits": [
+						{
+							"featureId": "saturated-trait-1",
+							"name": "Ancestry trait 1"
+						},
+						{
+							"featureId": "saturated-trait-2",
+							"name": "Ancestry trait 2"
+						},
+						{
+							"featureId": "saturated-trait-3",
+							"name": "Ancestry trait 3"
+						},
+						{
+							"featureId": "saturated-trait-4",
+							"name": "Ancestry trait 4"
+						},
+						{
+							"featureId": "saturated-trait-5",
+							"name": "Ancestry trait 5"
+						},
+						{
+							"featureId": "saturated-trait-6",
+							"name": "Ancestry trait 6"
+						},
+						{
+							"featureId": "saturated-trait-7",
+							"name": "Ancestry trait 7"
+						}
+					]
+				},
+				"classes": [
+					{
+						"name": "Wizard",
+						"level": 9,
+						"features": [
+							{
+								"featureId": "saturated-class-feature-1",
+								"name": "Class feature 1"
+							},
+							{
+								"featureId": "saturated-class-feature-2",
+								"name": "Class feature 2"
+							},
+							{
+								"featureId": "saturated-class-feature-3",
+								"name": "Class feature 3"
+							},
+							{
+								"featureId": "saturated-class-feature-4",
+								"name": "Class feature 4"
+							},
+							{
+								"featureId": "saturated-class-feature-5",
+								"name": "Class feature 5"
+							},
+							{
+								"featureId": "saturated-class-feature-6",
+								"name": "Class feature 6"
+							},
+							{
+								"featureId": "saturated-class-feature-7",
+								"name": "Class feature 7"
+							},
+							{
+								"featureId": "saturated-class-feature-8",
+								"name": "Class feature 8"
+							},
+							{
+								"featureId": "saturated-class-feature-9",
+								"name": "Class feature 9"
+							},
+							{
+								"featureId": "saturated-class-feature-10",
+								"name": "Class feature 10"
+							}
+						],
+						"spellcasting": {
+							"ability": "int"
+						}
+					}
+				],
+				"currency": {
+					"gp": {
+						"amount": 127
+					},
+					"sp": {
+						"amount": 8
+					}
+				},
+				"roleplay": {
+					"motives": {
+						"body": "Keep the expedition alive long enough to recover the archive."
+					},
+					"personalityTraits": {
+						"body": "Records observations before offering conclusions."
+					}
+				},
+				"proficiencies": {
+					"languages": [
+						{
+							"id": "saturated-language-1",
+							"name": "Common",
+							"source": {
+								"kind": "other"
+							}
+						},
+						{
+							"id": "saturated-language-2",
+							"name": "Elvish",
+							"source": {
+								"kind": "other"
+							}
+						},
+						{
+							"id": "saturated-language-3",
+							"name": "Draconic",
+							"source": {
+								"kind": "other"
+							}
+						},
+						{
+							"id": "saturated-language-4",
+							"name": "Dwarvish",
+							"source": {
+								"kind": "other"
+							}
+						},
+						{
+							"id": "saturated-language-5",
+							"name": "Gnomish",
+							"source": {
+								"kind": "other"
+							}
+						}
+					],
+					"tools": [
+						{
+							"id": "saturated-tool-1",
+							"name": "Tool proficiency 1",
+							"source": {
+								"kind": "other"
+							}
+						},
+						{
+							"id": "saturated-tool-2",
+							"name": "Tool proficiency 2",
+							"source": {
+								"kind": "other"
+							}
+						},
+						{
+							"id": "saturated-tool-3",
+							"name": "Tool proficiency 3",
+							"source": {
+								"kind": "other"
+							}
+						},
+						{
+							"id": "saturated-tool-4",
+							"name": "Tool proficiency 4",
+							"source": {
+								"kind": "other"
+							}
+						},
+						{
+							"id": "saturated-tool-5",
+							"name": "Tool proficiency 5",
+							"source": {
+								"kind": "other"
+							}
+						},
+						{
+							"id": "saturated-tool-6",
+							"name": "Tool proficiency 6",
+							"source": {
+								"kind": "other"
+							}
+						},
+						{
+							"id": "saturated-tool-7",
+							"name": "Tool proficiency 7",
+							"source": {
+								"kind": "other"
+							}
+						}
+					]
+				},
+				"collectionPins": {
+					"inventory": ["saturated-weapon-1", "saturated-gear-3"],
+					"spells": ["saturated-spell-1", "saturated-spell-12"],
+					"features": ["saturated-feature-1", "saturated-class-feature-1"],
+					"traits": ["saturated-trait-1"],
+					"languages": ["saturated-language-1", "saturated-language-2"],
+					"tools": ["saturated-tool-1", "saturated-tool-2"]
+				},
+				"spellcasting": {
+					"ability": "int",
+					"spellSaveDC": 16,
+					"spellAttackBonus": 8,
+					"slots": {
+						"1": {
+							"max": 4,
+							"used": 1
+						},
+						"2": {
+							"max": 3,
+							"used": 2
+						},
+						"3": {
+							"max": 3,
+							"used": 0
+						},
+						"4": {
+							"max": 3,
+							"used": 1
+						},
+						"5": {
+							"max": 1,
+							"used": 0
+						}
+					},
+					"spells": [
+						{
+							"spellId": "saturated-spell-1",
+							"name": "Shield",
+							"level": 0,
+							"prepared": true,
+							"notes": "Authored spell reminder 1."
+						},
+						{
+							"spellId": "saturated-spell-2",
+							"name": "Practice spell 2",
+							"level": 1,
+							"prepared": false,
+							"notes": "Authored spell reminder 2."
+						},
+						{
+							"spellId": "saturated-spell-3",
+							"name": "Practice spell 3",
+							"level": 2,
+							"prepared": false,
+							"notes": "Authored spell reminder 3."
+						},
+						{
+							"spellId": "saturated-spell-4",
+							"name": "Practice spell 4",
+							"level": 3,
+							"prepared": true,
+							"notes": "Authored spell reminder 4."
+						},
+						{
+							"spellId": "saturated-spell-5",
+							"name": "Practice spell 5",
+							"level": 4,
+							"prepared": false,
+							"notes": "Authored spell reminder 5.",
+							"annotations": [
+								{
+									"id": "saturated-spell-note",
+									"origin": "user",
+									"kind": "reference",
+									"text": "Review the area wording before play."
+								}
+							]
+						},
+						{
+							"spellId": "saturated-spell-6",
+							"name": "Practice spell 6",
+							"level": 0,
+							"prepared": false,
+							"notes": "Authored spell reminder 6."
+						},
+						{
+							"spellId": "saturated-spell-7",
+							"name": "Practice spell 7",
+							"level": 1,
+							"prepared": true,
+							"notes": "Authored spell reminder 7."
+						},
+						{
+							"spellId": "saturated-spell-8",
+							"name": "Practice spell 8",
+							"level": 2,
+							"prepared": false,
+							"notes": "Authored spell reminder 8."
+						},
+						{
+							"spellId": "saturated-spell-9",
+							"name": "Practice spell 9",
+							"level": 3,
+							"prepared": false,
+							"notes": "Authored spell reminder 9."
+						},
+						{
+							"spellId": "saturated-spell-10",
+							"name": "Practice spell 10",
+							"level": 4,
+							"prepared": true,
+							"notes": "Authored spell reminder 10."
+						},
+						{
+							"spellId": "saturated-spell-11",
+							"name": "Practice spell 11",
+							"level": 0,
+							"prepared": false,
+							"notes": "Authored spell reminder 11."
+						},
+						{
+							"spellId": "saturated-spell-12",
+							"name": "Shield",
+							"level": 1,
+							"prepared": false,
+							"notes": "A duplicate-name spell used to prove stable identity across search results."
+						},
+						{
+							"spellId": "saturated-spell-13",
+							"name": "Practice spell 13",
+							"level": 2,
+							"prepared": true,
+							"notes": "Authored spell reminder 13."
+						},
+						{
+							"spellId": "saturated-spell-14",
+							"name": "Practice spell 14",
+							"level": 3,
+							"prepared": false,
+							"notes": "Authored spell reminder 14."
+						},
+						{
+							"spellId": "saturated-spell-15",
+							"name": "Practice spell 15",
+							"level": 4,
+							"prepared": false,
+							"notes": "Authored spell reminder 15."
+						},
+						{
+							"spellId": "saturated-spell-16",
+							"name": "Practice spell 16",
+							"level": 0,
+							"prepared": true,
+							"notes": "Authored spell reminder 16."
+						},
+						{
+							"spellId": "saturated-spell-17",
+							"name": "Practice spell 17",
+							"level": 1,
+							"prepared": false,
+							"notes": "Authored spell reminder 17."
+						},
+						{
+							"spellId": "saturated-spell-18",
+							"name": "Practice spell 18",
+							"level": 2,
+							"prepared": false,
+							"notes": "Authored spell reminder 18."
+						},
+						{
+							"spellId": "saturated-spell-19",
+							"name": "Practice spell 19",
+							"level": 3,
+							"prepared": true,
+							"notes": "Authored spell reminder 19."
+						},
+						{
+							"spellId": "saturated-spell-20",
+							"name": "Practice spell 20",
+							"level": 4,
+							"prepared": false,
+							"notes": "Authored spell reminder 20."
+						},
+						{
+							"spellId": "saturated-spell-21",
+							"name": "Practice spell 21",
+							"level": 0,
+							"prepared": false,
+							"notes": "Authored spell reminder 21."
+						},
+						{
+							"spellId": "saturated-spell-22",
+							"name": "Practice spell 22",
+							"level": 1,
+							"prepared": true,
+							"notes": "Authored spell reminder 22."
+						},
+						{
+							"spellId": "saturated-spell-23",
+							"name": "Practice spell 23",
+							"level": 2,
+							"prepared": false,
+							"notes": "Authored spell reminder 23."
+						},
+						{
+							"spellId": "saturated-spell-24",
+							"name": "Practice spell 24",
+							"level": 3,
+							"prepared": false,
+							"notes": "Authored spell reminder 24."
+						},
+						{
+							"spellId": "saturated-spell-25",
+							"name": "Practice spell 25",
+							"level": 4,
+							"prepared": true,
+							"notes": "Authored spell reminder 25."
+						},
+						{
+							"spellId": "saturated-spell-26",
+							"name": "Practice spell 26",
+							"level": 0,
+							"prepared": false,
+							"notes": "Authored spell reminder 26."
+						},
+						{
+							"spellId": "saturated-spell-27",
+							"name": "Practice spell 27",
+							"level": 1,
+							"prepared": false,
+							"notes": "Authored spell reminder 27."
+						},
+						{
+							"spellId": "saturated-spell-28",
+							"name": "Practice spell 28",
+							"level": 2,
+							"prepared": true,
+							"notes": "Authored spell reminder 28."
+						}
+					]
+				},
+				"runtimeActions": [
+					{
+						"id": "saturated-linked-item-action",
+						"name": "Longsword attack",
+						"timing": "action",
+						"category": "attack",
+						"notes": "+7 to hit; 1d8 + 4 slashing.",
+						"source": {
+							"kind": "item",
+							"id": "saturated-weapon-1"
+						}
+					},
+					{
+						"id": "saturated-linked-spell-action",
+						"name": "Shield reaction",
+						"timing": "reaction",
+						"category": "effect",
+						"source": {
+							"kind": "spell",
+							"id": "saturated-spell-1"
+						}
+					},
+					{
+						"id": "saturated-custom-action-1",
+						"name": "Custom runtime action 1",
+						"timing": "other",
+						"category": "other",
+						"notes": "Runtime reminder 1."
+					},
+					{
+						"id": "saturated-custom-action-2",
+						"name": "Custom runtime action 2",
+						"timing": "other",
+						"category": "other",
+						"notes": "Runtime reminder 2."
+					},
+					{
+						"id": "saturated-custom-action-3",
+						"name": "Custom runtime action 3",
+						"timing": "other",
+						"category": "other",
+						"notes": "Runtime reminder 3."
+					},
+					{
+						"id": "saturated-custom-action-4",
+						"name": "Custom runtime action 4",
+						"timing": "other",
+						"category": "other",
+						"notes": "Runtime reminder 4."
+					},
+					{
+						"id": "saturated-custom-action-5",
+						"name": "Custom runtime action 5",
+						"timing": "other",
+						"category": "other",
+						"notes": "Runtime reminder 5."
+					},
+					{
+						"id": "saturated-custom-action-6",
+						"name": "Custom runtime action 6",
+						"timing": "other",
+						"category": "other",
+						"notes": "Runtime reminder 6."
+					},
+					{
+						"id": "saturated-custom-action-7",
+						"name": "Custom runtime action 7",
+						"timing": "other",
+						"category": "other",
+						"notes": "Runtime reminder 7."
+					},
+					{
+						"id": "saturated-custom-action-8",
+						"name": "Custom runtime action 8",
+						"timing": "other",
+						"category": "other",
+						"notes": "Runtime reminder 8."
+					}
+				]
+			}
+		},
+		{
+			"meta": {
+				"id": "char-5e-2024-saturated",
+				"schemaVersion": "dnd5e-2024.schema.v0",
+				"createdAt": "2026-10-16T00:00:00.000Z",
+				"updatedAt": "2026-10-16T00:00:00.000Z"
+			},
+			"system": {
+				"id": "dnd5e-2024",
+				"version": "SRD-5.2.1"
+			},
+			"systemData": {
+				"identity": {
+					"name": "2024 Saturated Adventurer",
+					"species": "Human",
+					"background": "Sage",
+					"appearance": "Ink-stained hands and a blue traveling cloak."
+				},
+				"combat": {
+					"hitPoints": {
+						"current": 22,
+						"max": 28,
+						"temp": 0
+					},
+					"armorClass": 14,
+					"initiative": 2,
+					"hitDice": "4d6",
+					"heroicInspiration": true,
+					"size": "Medium",
+					"passivePerception": 12,
+					"deathSaves": {
+						"successes": 0,
+						"failures": 0
+					},
+					"movement": {
+						"walk": 30
+					}
+				},
+				"inventory": [
+					{
+						"id": "mira-staff",
+						"name": "Quarterstaff",
+						"category": "weapons",
+						"quantity": 1,
+						"equipped": true,
+						"detail": "Walking stick and reliable backup."
+					},
+					{
+						"id": "mira-armor",
+						"name": "Leather armor",
+						"category": "armorShields",
+						"equipped": true
+					},
+					{
+						"id": "mira-pack",
+						"name": "Travel pack",
+						"category": "other",
+						"quantity": 1,
+						"annotations": [
+							{
+								"id": "mira-pack-note",
+								"origin": "user",
+								"kind": "note",
+								"text": "The map is in the outer pocket."
+							}
+						]
+					},
+					{
+						"id": "dense-item-0",
+						"name": "Expedition item 1",
+						"category": "other",
+						"quantity": 1
+					},
+					{
+						"id": "dense-item-1",
+						"name": "Expedition item 2",
+						"category": "other",
+						"quantity": 2
+					},
+					{
+						"id": "dense-item-2",
+						"name": "Expedition item 3",
+						"category": "other",
+						"quantity": 3
+					},
+					{
+						"id": "dense-item-3",
+						"name": "Expedition item 4",
+						"category": "other",
+						"quantity": 4
+					},
+					{
+						"id": "dense-item-4",
+						"name": "Expedition item 5",
+						"category": "other",
+						"quantity": 5
+					},
+					{
+						"id": "dense-item-5",
+						"name": "Expedition item 6",
+						"category": "other",
+						"quantity": 6
+					},
+					{
+						"id": "dense-item-6",
+						"name": "Expedition item 7",
+						"category": "other",
+						"quantity": 7
+					},
+					{
+						"id": "dense-item-7",
+						"name": "Expedition item 8",
+						"category": "other",
+						"quantity": 8
+					},
+					{
+						"id": "dense-item-8",
+						"name": "Expedition item 9",
+						"category": "other",
+						"quantity": 9
+					},
+					{
+						"id": "dense-item-9",
+						"name": "Expedition item 10",
+						"category": "other",
+						"quantity": 10
+					},
+					{
+						"id": "dense-item-10",
+						"name": "Expedition item 11",
+						"category": "other",
+						"quantity": 11
+					},
+					{
+						"id": "dense-item-11",
+						"name": "Expedition item 12",
+						"category": "other",
+						"quantity": 12
+					},
+					{
+						"id": "dense-item-12",
+						"name": "Expedition item 13",
+						"category": "other",
+						"quantity": 13
+					},
+					{
+						"id": "dense-item-13",
+						"name": "Expedition item 14",
+						"category": "other",
+						"quantity": 14
+					},
+					{
+						"id": "dense-item-14",
+						"name": "Expedition item 15",
+						"category": "other",
+						"quantity": 15
+					}
+				],
+				"classes": [
+					{
+						"id": "mira-wizard",
+						"name": "Wizard",
+						"detail": "Manually authored example, not a validated build.",
+						"level": 4,
+						"subclass": "Evoker"
+					}
+				],
+				"abilities": {
+					"str": {
+						"score": 10,
+						"modifier": 0
+					},
+					"dex": {
+						"score": 14,
+						"modifier": 2
+					},
+					"con": {
+						"score": 14,
+						"modifier": 2
+					},
+					"int": {
+						"score": 18,
+						"modifier": 4
+					},
+					"wis": {
+						"score": 12,
+						"modifier": 1
+					},
+					"cha": {
+						"score": 10,
+						"modifier": 0
+					}
+				},
+				"saves": {
+					"int": {
+						"proficient": true,
+						"bonus": 6
+					},
+					"wis": {
+						"proficient": true,
+						"bonus": 3
+					}
+				},
+				"skills": {
+					"arcana": {
+						"proficient": true,
+						"bonus": 6
+					},
+					"history": {
+						"proficient": true,
+						"bonus": 6
+					}
+				},
+				"proficiencyBonus": 2,
+				"training": {
+					"weapons": "Daggers, quarterstaffs"
+				},
+				"languages": [
+					{
+						"id": "mira-common",
+						"name": "Common"
+					},
+					{
+						"id": "mira-elvish",
+						"name": "Elvish"
+					}
+				],
+				"tools": [
+					{
+						"id": "mira-calligraphy",
+						"name": "Calligrapher's Supplies"
+					}
+				],
+				"features": [
+					{
+						"id": "dense-feature-0",
+						"name": "Practice feature 1",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "General"
+					},
+					{
+						"id": "dense-feature-1",
+						"name": "Practice feature 2",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "Class"
+					},
+					{
+						"id": "dense-feature-2",
+						"name": "Practice feature 3",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "General"
+					},
+					{
+						"id": "dense-feature-3",
+						"name": "Practice feature 4",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "Class"
+					},
+					{
+						"id": "dense-feature-4",
+						"name": "Practice feature 5",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "General"
+					},
+					{
+						"id": "dense-feature-5",
+						"name": "Practice feature 6",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "Class"
+					},
+					{
+						"id": "dense-feature-6",
+						"name": "Practice feature 7",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "General"
+					},
+					{
+						"id": "dense-feature-7",
+						"name": "Practice feature 8",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "Class"
+					},
+					{
+						"id": "dense-feature-8",
+						"name": "Practice feature 9",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "General"
+					},
+					{
+						"id": "dense-feature-9",
+						"name": "Practice feature 10",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "Class"
+					},
+					{
+						"id": "dense-feature-10",
+						"name": "Practice feature 11",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "General"
+					},
+					{
+						"id": "dense-feature-11",
+						"name": "Practice feature 12",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "Class"
+					},
+					{
+						"id": "dense-feature-12",
+						"name": "Practice feature 13",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "General"
+					},
+					{
+						"id": "dense-feature-13",
+						"name": "Practice feature 14",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "Class"
+					},
+					{
+						"id": "dense-feature-14",
+						"name": "Practice feature 15",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "General"
+					},
+					{
+						"id": "dense-feature-15",
+						"name": "Practice feature 16",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "Class"
+					},
+					{
+						"id": "dense-feature-16",
+						"name": "Practice feature 17",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "General"
+					},
+					{
+						"id": "dense-feature-17",
+						"name": "Practice feature 18",
+						"detail": "Authored stress fixture; no rules automation.",
+						"context": "Class"
+					}
+				],
+				"traits": [
+					{
+						"id": "mira-trait",
+						"name": "Curious",
+						"detail": "Always asks one more question.",
+						"context": "Personal trait"
+					}
+				],
+				"feats": [
+					{
+						"id": "mira-feat",
+						"name": "Scholar",
+						"detail": "Discuss the exact benefit with the table.",
+						"context": "Authored example"
+					}
+				],
+				"currency": {
+					"cp": 5,
+					"sp": 12,
+					"gp": 37
+				},
+				"roleplay": {
+					"personality": "Writes down every new name.",
+					"ideals": "Knowledge should be shared.",
+					"bonds": "The city archive.",
+					"flaws": "Cannot resist a sealed door.",
+					"backstory": "Left the archive to locate a missing volume."
+				},
+				"spellcasting": {
+					"ability": "int",
+					"saveDC": 14,
+					"attackBonus": 6,
+					"slots": {
+						"1": {
+							"used": 1,
+							"max": 4
+						},
+						"2": {
+							"used": 0,
+							"max": 3
+						}
+					}
+				},
+				"spells": [
+					{
+						"id": "dense-spell-0",
+						"name": "Practice spell 1",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 0,
+						"prepared": true
+					},
+					{
+						"id": "dense-spell-1",
+						"name": "Practice spell 2",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 1,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-2",
+						"name": "Practice spell 3",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 2,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-3",
+						"name": "Practice spell 4",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 3,
+						"prepared": true
+					},
+					{
+						"id": "dense-spell-4",
+						"name": "Practice spell 5",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 4,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-5",
+						"name": "Practice spell 6",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 5,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-6",
+						"name": "Practice spell 7",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 6,
+						"prepared": true
+					},
+					{
+						"id": "dense-spell-7",
+						"name": "Practice spell 8",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 7,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-8",
+						"name": "Practice spell 9",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 8,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-9",
+						"name": "Practice spell 10",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 9,
+						"prepared": true
+					},
+					{
+						"id": "dense-spell-10",
+						"name": "Practice spell 11",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 0,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-11",
+						"name": "Practice spell 12",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 1,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-12",
+						"name": "Practice spell 13",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 2,
+						"prepared": true
+					},
+					{
+						"id": "dense-spell-13",
+						"name": "Practice spell 14",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 3,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-14",
+						"name": "Practice spell 15",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 4,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-15",
+						"name": "Practice spell 16",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 5,
+						"prepared": true
+					},
+					{
+						"id": "dense-spell-16",
+						"name": "Practice spell 17",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 6,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-17",
+						"name": "Practice spell 18",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 7,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-18",
+						"name": "Practice spell 19",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 8,
+						"prepared": true
+					},
+					{
+						"id": "dense-spell-19",
+						"name": "Practice spell 20",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 9,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-20",
+						"name": "Practice spell 21",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 0,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-21",
+						"name": "Practice spell 22",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 1,
+						"prepared": true
+					},
+					{
+						"id": "dense-spell-22",
+						"name": "Practice spell 23",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 2,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-23",
+						"name": "Practice spell 24",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 3,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-24",
+						"name": "Practice spell 25",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 4,
+						"prepared": true
+					},
+					{
+						"id": "dense-spell-25",
+						"name": "Practice spell 26",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 5,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-26",
+						"name": "Practice spell 27",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 6,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-27",
+						"name": "Practice spell 28",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 7,
+						"prepared": true
+					},
+					{
+						"id": "dense-spell-28",
+						"name": "Practice spell 29",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 8,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-29",
+						"name": "Practice spell 30",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 9,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-30",
+						"name": "Practice spell 31",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 0,
+						"prepared": true
+					},
+					{
+						"id": "dense-spell-31",
+						"name": "Practice spell 32",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 1,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-32",
+						"name": "Practice spell 33",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 2,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-33",
+						"name": "Practice spell 34",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 3,
+						"prepared": true
+					},
+					{
+						"id": "dense-spell-34",
+						"name": "Practice spell 35",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 4,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-35",
+						"name": "Practice spell 36",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 5,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-36",
+						"name": "Practice spell 37",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 6,
+						"prepared": true
+					},
+					{
+						"id": "dense-spell-37",
+						"name": "Practice spell 38",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 7,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-38",
+						"name": "Practice spell 39",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 8,
+						"prepared": false
+					},
+					{
+						"id": "dense-spell-39",
+						"name": "Practice spell 40",
+						"detail": "Authored spell for retrieval and editing checks.",
+						"level": 9,
+						"prepared": true
+					}
+				],
+				"runtimeActions": [
+					{
+						"id": "mira-strike",
+						"name": "Quarterstaff strike",
+						"timing": "action",
+						"detail": "Authored example: +4 to hit; 1d6 + 2 bludgeoning.",
+						"source": {
+							"kind": "item",
+							"id": "mira-staff"
+						}
+					},
+					{
+						"id": "mira-assist",
+						"name": "Help an ally",
+						"timing": "action",
+						"detail": "Describe how I help."
+					},
+					{
+						"id": "mira-escape",
+						"name": "Quick escape",
+						"timing": "bonusAction",
+						"detail": "Example ability granted by our table; track its limits manually."
+					},
+					{
+						"id": "mira-retaliate",
+						"name": "Opportunity Attack",
+						"timing": "reaction",
+						"detail": "Check the trigger before using my Reaction."
+					}
+				],
+				"notes": [
+					{
+						"id": "mira-note",
+						"title": "Next session",
+						"body": "Ask the archivist about the sealed door."
+					}
+				],
+				"fieldNotes": {
+					"/systemData/identity/species": [
+						{
+							"id": "mira-species-reference",
+							"name": "Character species",
+							"origin": "source",
+							"kind": "reference",
+							"ref": {
+								"sourceId": "dnd5e-2024.srd-5-2-1",
+								"kind": "pdf",
+								"locator": {
+									"page": 83,
+									"url": "/docs/ext/5e2024/SRD_CC_v5.2.1.pdf"
+								}
+							}
+						}
+					]
+				},
+				"collectionPins": {
+					"inventory": ["mira-pack"],
+					"runtimeActions": ["mira-retaliate"],
+					"features": ["dense-feature-15"],
+					"spells": ["dense-spell-27"]
+				}
+			}
+		},
+		{
+			"meta": {
+				"id": "char-shadowdark-saturated",
+				"schemaVersion": "shadowdark.schema.v0",
+				"createdAt": "2026-12-13T00:00:00.000Z",
+				"updatedAt": "2026-12-13T00:00:00.000Z"
+			},
+			"system": {
+				"id": "shadowdark",
+				"version": "Shadowdark RPG"
+			},
+			"systemData": {
+				"identity": {
+					"name": "Ira Cairn",
+					"className": "Wizard",
+					"level": 6
+				},
+				"currentHp": 7,
+				"maxHp": 9,
+				"ac": 13,
+				"abilities": {
+					"Strength": {
+						"score": 14,
+						"modifier": 2
+					}
+				},
+				"coins": {
+					"gp": 5
+				},
+				"gear": {
+					"entries": [
+						{
+							"id": "supply-0",
+							"name": "Survey supply 1",
+							"slots": 1
+						},
+						{
+							"id": "supply-1",
+							"name": "Survey supply 2",
+							"slots": 1
+						},
+						{
+							"id": "supply-2",
+							"name": "Survey supply 3",
+							"slots": 1
+						},
+						{
+							"id": "supply-3",
+							"name": "Survey supply 4",
+							"slots": 1
+						},
+						{
+							"id": "supply-4",
+							"name": "Survey supply 5",
+							"slots": 1
+						},
+						{
+							"id": "supply-5",
+							"name": "Survey supply 6",
+							"slots": 1
+						},
+						{
+							"id": "supply-6",
+							"name": "Survey supply 7",
+							"slots": 1
+						},
+						{
+							"id": "supply-7",
+							"name": "Survey supply 8",
+							"slots": 1
+						},
+						{
+							"id": "supply-8",
+							"name": "Survey supply 9",
+							"slots": 1
+						},
+						{
+							"id": "supply-9",
+							"name": "Survey supply 10",
+							"slots": 1
+						},
+						{
+							"id": "supply-10",
+							"name": "Survey supply 11",
+							"slots": 1
+						},
+						{
+							"id": "supply-11",
+							"name": "Survey supply 12",
+							"slots": 1
+						},
+						{
+							"id": "supply-12",
+							"name": "Survey supply 13",
+							"slots": 1
+						},
+						{
+							"id": "supply-13",
+							"name": "Survey supply 14",
+							"slots": 1
+						},
+						{
+							"id": "supply-14",
+							"name": "Survey supply 15",
+							"slots": 1
+						},
+						{
+							"id": "supply-15",
+							"name": "Survey supply 16",
+							"slots": 1
+						},
+						{
+							"id": "supply-16",
+							"name": "Survey supply 17",
+							"slots": 1
+						},
+						{
+							"id": "supply-17",
+							"name": "Survey supply 18",
+							"slots": 1
+						}
+					],
+					"capacity": 18
+				},
+				"capabilities": [
+					{
+						"id": "signal-0",
+						"name": "Route signal 1",
+						"description": "Survey log entry 1"
+					},
+					{
+						"id": "signal-1",
+						"name": "Route signal 2",
+						"description": "Survey log entry 2"
+					},
+					{
+						"id": "signal-2",
+						"name": "Route signal 3",
+						"description": "Survey log entry 3"
+					},
+					{
+						"id": "signal-3",
+						"name": "Route signal 4",
+						"description": "Survey log entry 4"
+					},
+					{
+						"id": "signal-4",
+						"name": "Route signal 5",
+						"description": "Survey log entry 5"
+					},
+					{
+						"id": "signal-5",
+						"name": "Route signal 6",
+						"description": "Survey log entry 6"
+					},
+					{
+						"id": "signal-6",
+						"name": "Route signal 7",
+						"description": "Survey log entry 7"
+					},
+					{
+						"id": "signal-7",
+						"name": "Route signal 8",
+						"description": "Survey log entry 8"
+					},
+					{
+						"id": "signal-8",
+						"name": "Route signal 9",
+						"description": "Survey log entry 9"
+					},
+					{
+						"id": "signal-9",
+						"name": "Route signal 10",
+						"description": "Survey log entry 10"
+					},
+					{
+						"id": "signal-10",
+						"name": "Route signal 11",
+						"description": "Survey log entry 11"
+					},
+					{
+						"id": "signal-11",
+						"name": "Route signal 12",
+						"description": "Survey log entry 12"
+					},
+					{
+						"id": "signal-12",
+						"name": "Route signal 13",
+						"description": "Survey log entry 13"
+					},
+					{
+						"id": "signal-13",
+						"name": "Route signal 14",
+						"description": "Survey log entry 14"
+					},
+					{
+						"id": "signal-14",
+						"name": "Route signal 15",
+						"description": "Survey log entry 15"
+					},
+					{
+						"id": "signal-15",
+						"name": "Route signal 16",
+						"description": "Survey log entry 16"
+					},
+					{
+						"id": "signal-16",
+						"name": "Route signal 17",
+						"description": "Survey log entry 17"
+					},
+					{
+						"id": "signal-17",
+						"name": "Route signal 18",
+						"description": "Survey log entry 18"
+					}
+				],
+				"talents": [
+					{
+						"id": "knack-0",
+						"name": "Survey knack 1",
+						"description": "Survey log entry 1"
+					},
+					{
+						"id": "knack-1",
+						"name": "Survey knack 2",
+						"description": "Survey log entry 2"
+					},
+					{
+						"id": "knack-2",
+						"name": "Survey knack 3",
+						"description": "Survey log entry 3"
+					},
+					{
+						"id": "knack-3",
+						"name": "Survey knack 4",
+						"description": "Survey log entry 4"
+					},
+					{
+						"id": "knack-4",
+						"name": "Survey knack 5",
+						"description": "Survey log entry 5"
+					},
+					{
+						"id": "knack-5",
+						"name": "Survey knack 6",
+						"description": "Survey log entry 6"
+					},
+					{
+						"id": "knack-6",
+						"name": "Survey knack 7",
+						"description": "Survey log entry 7"
+					},
+					{
+						"id": "knack-7",
+						"name": "Survey knack 8",
+						"description": "Survey log entry 8"
+					},
+					{
+						"id": "knack-8",
+						"name": "Survey knack 9",
+						"description": "Survey log entry 9"
+					},
+					{
+						"id": "knack-9",
+						"name": "Survey knack 10",
+						"description": "Survey log entry 10"
+					},
+					{
+						"id": "knack-10",
+						"name": "Survey knack 11",
+						"description": "Survey log entry 11"
+					},
+					{
+						"id": "knack-11",
+						"name": "Survey knack 12",
+						"description": "Survey log entry 12"
+					},
+					{
+						"id": "knack-12",
+						"name": "Survey knack 13",
+						"description": "Survey log entry 13"
+					},
+					{
+						"id": "knack-13",
+						"name": "Survey knack 14",
+						"description": "Survey log entry 14"
+					},
+					{
+						"id": "knack-14",
+						"name": "Survey knack 15",
+						"description": "Survey log entry 15"
+					},
+					{
+						"id": "knack-15",
+						"name": "Survey knack 16",
+						"description": "Survey log entry 16"
+					},
+					{
+						"id": "knack-16",
+						"name": "Survey knack 17",
+						"description": "Survey log entry 17"
+					},
+					{
+						"id": "knack-17",
+						"name": "Survey knack 18",
+						"description": "Survey log entry 18"
+					}
+				],
+				"spells": [
+					{
+						"id": "glyph-0",
+						"name": "Survey glyph 1",
+						"description": "Survey log entry 1",
+						"tier": 1
+					},
+					{
+						"id": "glyph-1",
+						"name": "Survey glyph 2",
+						"description": "Survey log entry 2",
+						"tier": 2
+					},
+					{
+						"id": "glyph-2",
+						"name": "Survey glyph 3",
+						"description": "Survey log entry 3",
+						"tier": 3
+					},
+					{
+						"id": "glyph-3",
+						"name": "Survey glyph 4",
+						"description": "Survey log entry 4",
+						"tier": 1
+					},
+					{
+						"id": "glyph-4",
+						"name": "Survey glyph 5",
+						"description": "Survey log entry 5",
+						"tier": 2
+					},
+					{
+						"id": "glyph-5",
+						"name": "Survey glyph 6",
+						"description": "Survey log entry 6",
+						"tier": 3
+					},
+					{
+						"id": "glyph-6",
+						"name": "Survey glyph 7",
+						"description": "Survey log entry 7",
+						"tier": 1
+					},
+					{
+						"id": "glyph-7",
+						"name": "Survey glyph 8",
+						"description": "Survey log entry 8",
+						"tier": 2
+					},
+					{
+						"id": "glyph-8",
+						"name": "Survey glyph 9",
+						"description": "Survey log entry 9",
+						"tier": 3
+					},
+					{
+						"id": "glyph-9",
+						"name": "Survey glyph 10",
+						"description": "Survey log entry 10",
+						"tier": 1
+					},
+					{
+						"id": "glyph-10",
+						"name": "Survey glyph 11",
+						"description": "Survey log entry 11",
+						"tier": 2
+					},
+					{
+						"id": "glyph-11",
+						"name": "Survey glyph 12",
+						"description": "Survey log entry 12",
+						"tier": 3
+					},
+					{
+						"id": "glyph-12",
+						"name": "Survey glyph 13",
+						"description": "Survey log entry 13",
+						"tier": 1
+					},
+					{
+						"id": "glyph-13",
+						"name": "Survey glyph 14",
+						"description": "Survey log entry 14",
+						"tier": 2
+					},
+					{
+						"id": "glyph-14",
+						"name": "Survey glyph 15",
+						"description": "Survey log entry 15",
+						"tier": 3
+					},
+					{
+						"id": "glyph-15",
+						"name": "Survey glyph 16",
+						"description": "Survey log entry 16",
+						"tier": 1
+					},
+					{
+						"id": "glyph-16",
+						"name": "Survey glyph 17",
+						"description": "Survey log entry 17",
+						"tier": 2
+					},
+					{
+						"id": "glyph-17",
+						"name": "Survey glyph 18",
+						"description": "Survey log entry 18",
+						"tier": 3
+					}
+				],
+				"notes": []
+			}
+		}
+	]
+}

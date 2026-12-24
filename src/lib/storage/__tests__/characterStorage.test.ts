@@ -155,16 +155,13 @@ describe('character storage adapter', () => {
 			characters
 		});
 		expect(JSON.parse(raw ?? '{}').characters[0]).toMatchObject({
-			meta: { schemaVersion: 'dnd5e-2014.schema.v0' },
-
+			meta: {
+				id: characters[0].meta.id,
+				schemaVersion: 'dnd5e-2014.schema.v0'
+			},
 			systemData: {
-				features: [],
-				inventory: [],
-				notes: [],
-				runtimeActions: [],
-				currency: {},
-				roleplay: {},
-				proficiencies: { languages: [], tools: [] }
+				identity: { name: characters[0].systemData.identity.name },
+				level: 3
 			}
 		});
 		expect(loadStoredCharacters([])).toEqual({

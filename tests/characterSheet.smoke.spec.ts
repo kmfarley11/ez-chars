@@ -53,15 +53,20 @@ test('resets example characters in an existing browser collection', async ({ pag
 	await page.reload();
 	for (const name of [
 		e2eCharacter.systemData.identity.name,
-		'Bryltin Brewhammer',
-		'Mira — 2024 Representative',
-		'Vale Flint',
-		'Nell Reed',
-		'Ira Cairn'
+		'Rowan Hale (Player)',
+		'Tamsin Fen (Player)',
+		'Bryltin Brewhammer (NPC)',
+		'Mira (Player)',
+		'Vale Flint (Player)',
+		'Nell Reed (NPC)'
 	]) {
 		await expect(page.getByRole('button', { name: 'Open ' + name, exact: true })).toBeVisible();
 	}
-	await page.getByRole('button', { name: 'Open Vale Flint', exact: true }).click();
+	await expect(page.getByRole('button', { name: 'Open Ira Cairn', exact: true })).toHaveCount(0);
+	await expect(
+		page.getByRole('button', { name: 'Open Saturated Playtest Adventurer', exact: true })
+	).toHaveCount(0);
+	await page.getByRole('button', { name: 'Open Vale Flint (Player)', exact: true }).click();
 	await expect(page).toHaveURL(/shadowdark\?id=char-shadowdark-crawler$/);
 });
 
@@ -823,7 +828,7 @@ test('preserves rejected outdated local data and offers non-destructive recovery
 	await expect(
 		page.getByRole('alert').filter({ hasText: 'Stored character data could not be loaded' })
 	).toBeVisible();
-	await expect(page.locator('tbody tr').filter({ hasText: 'Theren Vael' })).toHaveCount(1);
+	await expect(page.locator('tbody tr').filter({ hasText: 'Tamsin Fen (Player)' })).toHaveCount(1);
 	expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBe(
 		originalStoredValue
 	);

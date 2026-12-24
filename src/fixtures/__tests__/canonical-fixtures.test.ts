@@ -1,8 +1,12 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { bryltin, seedChars, zindra } from '../characters';
+import {
+	historicalBram,
+	historicalBryltin,
+	historicalTheren,
+	historicalZindra
+} from '../historical-examples';
 import { saturatedCharacter5e2014 } from '../saturatedCharacter.5e2014';
-import { is5e2014Character } from '../../schema/storedCharacters';
 
 // Baseline captured before BL-070 moves the persisted gameplay roots. Stable property
 // ordering ignores object construction order, not array order or authored values.
@@ -20,15 +24,11 @@ const stableJson = (value: unknown): string => {
 
 describe('canonical 2014 authored-content parity across the envelope rebase', () => {
 	for (const fixture of [
-		bryltin,
-		zindra,
+		historicalBryltin,
+		historicalZindra,
 		saturatedCharacter5e2014,
-		...seedChars
-			.filter(is5e2014Character)
-			.filter(
-				(c) =>
-					![bryltin.meta.id, zindra.meta.id, saturatedCharacter5e2014.meta.id].includes(c.meta.id)
-			)
+		historicalTheren,
+		historicalBram
 	]) {
 		it(`preserves ${fixture.meta.id}`, () => {
 			const { createdAt: _createdAt, updatedAt: _updatedAt, ...meta } = fixture.meta;

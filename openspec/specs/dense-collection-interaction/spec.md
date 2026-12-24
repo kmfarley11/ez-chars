@@ -8,7 +8,7 @@ Keep saturated on-sheet collections responsive, searchable, completely reachable
 
 ### Requirement: Collection browsing, priority, and record lifecycle remain distinct
 
-The system SHALL keep scan-first collection browsing, singular-record detail, record lifecycle, and player-authored priority understandable as distinct concerns. An explicit collection-level Add action SHALL create one record using the minimum required authored information, while eligible removal SHALL remain associated with the selected record. Later authored and annotation changes SHALL use that record's focused detail workflow. State-sensitive record-level Pin/Unpin SHALL remain the baseline for player-authored priority; the rollout SHALL NOT require a separate batch Pin manager, generic collection organizer, or reorder workflow.
+The system SHALL keep scan-first browsing, singular-record detail, record lifecycle, and player-authored priority distinct. Collection-level Add SHALL create one record with minimum authored fields, while eligible removal SHALL stay on the selected record and later edits or annotations SHALL use focused detail. State-sensitive row Pin/Unpin SHALL remain the priority baseline without requiring a batch Pin manager, generic organizer, or reorder workflow.
 
 #### Scenario: Opening one record from a collection
 
@@ -51,7 +51,7 @@ The system SHALL keep scan-first collection browsing, singular-record detail, re
 
 ### Requirement: Dense sheet collections expose a consistent interaction grammar
 
-The 2014 character sheet SHALL present Weapons, Armor & Shields, Other Gear, Spells, Runtime Actions, and Supporting Collections (Features, Traits, Languages, Tools) with clear collection names, total or filtered counts, semantic list and row structure, predictable collection actions, and explicit empty and no-match states. Runtime Actions SHALL use a five-item simple-list limit because their information-rich rows consume more space, while compact Supporting Collections SHALL use a seven-item simple-list limit. Collections that exceed their applicable limit SHALL expose bounded or focused presentation and search controls. Each pinnable equipment, spell, Runtime Action, or Supporting Collection record SHALL provide a state-sensitive, first-class Pin/Unpin action adjacent to its explicit focused-detail target rather than requiring the user to discover priority inside an overflow menu or duplicate the same operation in a collection-level batch manager. Once focused detail provides Edit and annotation/reference access, ordinary record rows SHALL NOT retain duplicate Edit or Notes/References overflow accelerators; domain-specific source commands MAY retain an overflow menu when they remain outside focused authored-detail editing. Supporting Collections SHALL retain compact bullet rows and explicit Add and focused-detail paths when applicable rather than adopting either the complete equipment/spell menu grammar or a generic batch organizer.
+The 2014 sheet SHALL present equipment, Spells, Runtime Actions, and Supporting Collections (Features, Traits, Languages, Tools) with names, counts, semantic lists, and explicit empty/no-match states. Lists exceeding five Runtime Actions or seven Supporting Collection items SHALL expose bounded/focused search. Pinnable rows SHALL place Pin/Unpin beside focused detail without duplicate Edit/Notes menus, generic organizers, or batch Pin managers.
 
 #### Scenario: Viewing a populated target collection (Equipment, Spells)
 
@@ -135,7 +135,7 @@ The 2014 character sheet SHALL present Weapons, Armor & Shields, Other Gear, Spe
 
 ### Requirement: Dense collection search is deterministic and scope-appropriate
 
-The sheet SHALL provide case-insensitive text search over primary record labels and useful authored detail for each searchable collection. Equipment search SHALL remain scoped to the active Weapons, Armor & Shields, or Other Gear collection. Spell search SHALL span the character's logical spell collection across displayed levels. Supporting Collection search SHALL remain scoped to the active Features, Traits, Languages, or Tools collection. Eligible matching records SHALL retain their relative canonical priority-first presentation order, including collection-owned timing or spell-level ordering for unpinned records. Runtime Action search SHALL comprehensively cover current snapshot fields and source context (name, target, notes, timing, category, source label/category, source context) without live-source text and SHALL retain the collection's priority-first timing/name presentation order.
+The sheet SHALL provide case-insensitive search over primary labels and authored detail scoped to each equipment group, all displayed spell levels, or each Supporting Collection. Matching records SHALL keep their canonical priority-first order, including timing or spell-level order for unpinned items. Runtime Action search SHALL cover current snapshot fields and source context without indexing live-source text.
 
 #### Scenario: Searching one equipment group
 
@@ -175,7 +175,7 @@ The sheet SHALL provide case-insensitive text search over primary record labels 
 
 ### Requirement: Phone-sized collection cards preserve at-a-glance priority
 
-On a phone-sized sheet, each eligible equipment/spell collection card SHALL show at most the first five records from its canonical priority-first presentation, and each eligible Supporting Collection SHALL show at most the first seven records from that presentation. Runtime Actions SHALL show at most the first five matching records in their priority-first timing/name presentation. Runtime Action and Spell previews SHALL derive from the same text-and-quickfilter results as their full browsing views; filtering SHALL NOT change the density threshold or discard active controls. The complete collection SHALL remain accessible. Each preview SHALL present its primary name and, when useful authored detail exists, a single-line `Name: detail` summary whose detail is visually secondary and italicized without removing the complete text from assistive technology.
+On a phone-sized sheet, compact previews SHALL show at most five priority-first equipment, spell, or Runtime Action records and at most seven Supporting Collection records. Runtime Action and Spell previews SHALL derive from the same text and quickfilter results as full browsing without changing density thresholds, while keeping the full collection reachable and showing single-line truncated summaries without hiding full text from assistive technology.
 
 #### Scenario: Phone eligible collection has few enough records
 
@@ -209,7 +209,7 @@ On a phone-sized sheet, each eligible equipment/spell collection card SHALL show
 
 ### Requirement: Focused and bounded collection browsing has one scroll owner
 
-Dense collections SHALL avoid unbounded sheet growth by using bounded browsing or focused presentation on larger screens and a full-height focused presentation on phone-sized screens. For Runtime Actions with 6 or more items and Supporting Collections with 8 or more items on a larger screen, the presentation SHALL keep collection identity, result count, search, and applicable quickfilter controls available while the collection content scrolls through one explicit scroll owner, and SHALL provide Close navigation only when the selected presentation is focused/modal. A phone-focused collection SHALL transition among browse, record detail, and record editing within one logical focused workflow rather than stacking another modal over it.
+Dense collections SHALL avoid unbounded sheet growth via bounded or focused browsing on larger screens and full-height focused presentation on phones. Larger-screen collections past their limit SHALL keep identity, counts, search, and quickfilters available over one scroll owner, showing Close only when modal. Phone-focused collections SHALL transition among browse, detail, and editing within one focused workflow without stacking a second modal.
 
 #### Scenario: Browsing a dense collection on a larger screen
 
@@ -341,11 +341,18 @@ The saturated 2014 sheet SHALL retain understandable region and collection landm
 #### Scenario: Opening the default examples without saved data
 
 - **WHEN** the application loads its default character examples
-- **THEN** one dedicated 2014 character SHALL contain saturated target and representative non-target collections for repeatable sheet-level review
+- **THEN** the player list SHALL exclude the dedicated 2014 stress character
+- **AND** players SHALL still be able to browse a playable character with collections that extend beyond the initial preview
+
+#### Scenario: Opening a dedicated rehearsal character
+
+- **WHEN** a reviewer loads the maintained 2014 stress character for sheet-level review
+- **THEN** the production sheet SHALL offer the saturated target and representative non-target collections for repeatable review
+- **AND** the reviewer SHALL be able to exercise that character independently of the default player roster
 
 ### Requirement: Collection quickfilters compose explicitly with text search
 
-Runtime Actions SHALL offer multi-select Action, Bonus action, Reaction, Free, and Other timings for every populated collection. Spells SHALL offer multi-select Cantrip and levels 1–9 plus a Prepared-only control. These collections SHALL make one text search available alongside their filters, including in short collections. Choices within a category SHALL combine as alternatives; categories and text search SHALL combine as simultaneous restrictions. An empty selection SHALL impose no restriction for that category. Filter state SHALL be temporary and SHALL NOT change character data or Pin membership.
+Runtime Actions SHALL offer multi-select Action, Bonus action, Reaction, Free, and Other filters, and Spells SHALL offer multi-select Cantrip, levels 1–9, and Prepared-only, alongside one text search even in short collections. Choices within a category SHALL combine as OR; categories and text SHALL combine as AND, with empty selections imposing no restriction. Filter state SHALL stay temporary without mutating data or pins.
 
 #### Scenario: Selecting and deselecting several timings
 
@@ -390,7 +397,7 @@ Runtime Actions SHALL offer multi-select Action, Bonus action, Reaction, Free, a
 
 ### Requirement: Quickfilter presentation preserves domain meaning and accessible operation
 
-Each collection SHALL explicitly choose its filter categories and vocabulary. Sharing the interaction SHALL NOT require all systems to adopt 2014 timings or generate filters from arbitrary metadata badges. Runtime Action rows SHALL expose passive timing, category, and source-kind metadata in a consistent compact presentation. Filter controls SHALL be distinguishable from passive badges, visibly selected when active, named for assistive technology, and operable by keyboard and touch without hover-only discovery.
+Each collection SHALL choose its own filter categories and vocabulary without forcing 2014 timings on other systems or generating filters from arbitrary badges. Runtime Action rows SHALL display passive timing, category, and source-kind metadata consistently. Filter controls SHALL look distinct from passive badges, show active selection clearly, expose accessible names, and work by keyboard and touch without hover-only discovery.
 
 #### Scenario: Reading metadata without adding accidental actions
 

@@ -17,9 +17,25 @@ Use [active goals](docs/active-goals.md) for the approved playtest boundary and 
 ## Current State
 
 - each system validates its own pre-playtest v0 character data inside a shared backup envelope
-- the home page lists locally stored characters. **Reset example characters** restores the complete default set across all three systems and keeps separately created characters.
+- on first use, the home page loads fourteen curated one-shot examples across D&D 5e 2014 (five level 3 heroes plus Bryltin, Zindra, and Bram as sparse GM NPCs), D&D 5e 2024 (Mira), and Shadowdark (four heroes plus sparse Nell Reed). Artificial stress fixtures stay outside the default player list.
 - `/charsheets/5e`, `/charsheets/5e2024` and `/charsheets/shadowdark` mount the same sheets as their isolated Storybook Pages. Shared controls live in `src/lib/ui`.
 - validated localStorage persistence, write-protected raw-data recovery, mixed-system JSON backup/restore, contract tests, and browser smoke coverage exist; CI remains deferred
+
+## Offline Preparation and Restoring an Exact Roster
+
+To prepare a phone or laptop for an offline one-shot:
+
+1. Open the app online in the exact browser (or installed Home Screen app) you will use at the table.
+2. Open **Offline & Install** and wait until it reports **App ready offline** (and confirm any desired rules-book downloads).
+3. Before making session edits on a clean profile, use **Export Characters** to save an unedited copy of the starting roster separately from later session backups.
+
+How the local recovery and import controls differ:
+
+- **Reset example characters:** restores current defaults for matching example IDs and adds any missing current examples while keeping your personal characters and any retired examples already saved on the device. Existing lists and intentionally empty lists are never overwritten automatically on upgrade.
+- **Import Characters → Merge New:** adds characters whose IDs are not already in your local list and skips matching IDs.
+- **Import Characters → Replace All:** destructive replacement for a disposable profile — check the preview character count before confirming to restore an exact exported lineup (such as a clean one-shot roster or a separate stress-rehearsal backup).
+
+See [docs/import-export-json.md](docs/import-export-json.md) for the versioned JSON envelope format.
 
 ## Docs
 

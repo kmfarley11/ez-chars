@@ -48,7 +48,7 @@ Priority may change as goals and evidence change. Reprioritize an item by moving
 
 The owner may intentionally pull forward a P1, P2, or ad hoc task. Agents should surface dependency, scope, and resequencing consequences, but must not reject work solely because a higher-priority item exists.
 
-P1 improvements can wait until after the first playtest. If rehearsal uncovers a blocker, address the specific problem and repeat the affected checks before handoff.
+Pre-playtest stretch goals are P1 improvements to pursue if time permits. They must leave time for rehearsal and cannot delay invitations. If rehearsal uncovers a blocker, address the specific problem and repeat the affected checks before handoff.
 
 ## Current Priority Queues
 
@@ -56,12 +56,15 @@ These lightweight queues record priority membership only. Detailed definitions l
 
 ### P0 — Product Prerequisites
 
-- [`BL-098` — Prepare playable one-shot characters](#prepare-playable-one-shot-characters)
-- [`BL-072` — Harden the three-system external-playtest matrix](#harden-the-three-system-external-playtest-matrix) _(proposal paused until the roster is ready)_
+- [`BL-072` — Harden the three-system external-playtest matrix](#harden-the-three-system-external-playtest-matrix)
 - [`BL-081` — Prepare playtest feedback collection](#prepare-playtest-feedback-collection) _(final prerequisite before external invitations)_
 - [`BL-096` — Reconcile external playtest evidence](#reconcile-external-playtest-evidence) _(after sessions, required for the product-v1.0 decision only)_
 
 ### P1 — Priority Improvements
+
+#### Desired before the cruise playtest if time permits
+
+- [`BL-095` — Roll dice offline from Home and any character sheet](#roll-dice-offline-from-home-and-any-character-sheet)
 
 #### Deferred until after the first playtest
 
@@ -79,7 +82,6 @@ These lightweight queues record priority membership only. Detailed definitions l
 
 - [`BL-080` — Connect user-owned rules PDFs locally](#connect-user-owned-rules-pdfs-locally)
 - [`BL-079` — Consolidate inline SVGs into a unified Icon atom](#consolidate-inline-svgs-into-a-unified-icon-atom)
-- [`BL-095` — Roll dice offline from Home and any character sheet](#roll-dice-offline-from-home-and-any-character-sheet)
 
 ## Next Recommended Sequence
 
@@ -87,9 +89,9 @@ _Goal: First External Playtest_
 
 The queues above record strategic priority membership; this list records the dependency-aware action order and may omit blocked or trigger-deferred items.
 
-1. [BL-098](#prepare-playable-one-shot-characters) — Review one playable character with the owner, then prepare the one-shot roster for offline use.
-2. [BL-072](#harden-the-three-system-external-playtest-matrix) — Resume the [existing proposal](../openspec/changes/bl-072-harden-playtest-readiness/proposal.md) with the updated Home and roster. Rehearse runtime readability, assess the need for a compact sheet, and verify mixed backups, physical devices, offline updates and the proposed schema transition.
-3. [BL-081](#prepare-playtest-feedback-collection) — Use rehearsal findings to finalize the survey and verify the feedback path before invitations.
+1. [BL-072](#harden-the-three-system-external-playtest-matrix) — Resume the [existing proposal](../openspec/changes/bl-072-harden-playtest-readiness/proposal.md) with the completed Home filters (`BL-097`) and fourteen-character one-shot roster (`BL-098`). Rehearse runtime readability (including desktop and phone Runtime Actions discoverability), assess the need for a compact sheet, and verify mixed backups, physical devices, offline updates and the proposed schema transition.
+   - **Cruise stretch goal** — If there is time to include it in the BL-072 offline phone rehearsal, pursue [BL-095](#roll-dice-offline-from-home-and-any-character-sheet). The instant numeric result is enough for the cruise. Defer animation or the whole roller if needed to keep rehearsal on schedule.
+2. [BL-081](#prepare-playtest-feedback-collection) — Use rehearsal findings to finalize the survey and verify the feedback path before invitations.
 
 Defer [BL-087](#bring-contextual-rules-references-into-focused-editing) and [BL-092](#keep-dialog-dismissal-controls-in-a-consistent-position) until after the playtest unless rehearsal reveals a blocker. Once participants have played, [BL-096](#reconcile-external-playtest-evidence) owns the findings.
 
@@ -209,7 +211,11 @@ ID:
 Sequencing context:
 
 - BL-071 completed the third sheet on 2026-12-14. Use the existing fixtures across all three systems for rehearsal and address readiness gaps here. Keep new product features separate.
-- **First-use feedback** — Rehearse [Home filters and search](../openspec/specs/character-list-presentation/spec.md) with the [BL-098 roster](#prepare-playable-one-shot-characters) from a fresh installation as well as a supplied backup. Focus participant tasks on finding and reading information during play. Keep creation, reset, edited examples, mixed restore and stress fixtures in owner and automated regression coverage.
+- **First-use feedback** — Rehearse [Home filters and search](../openspec/specs/character-list-presentation/spec.md) with the completed [BL-098 roster](../openspec/changes/archive/2026-12-23-bl-098-prepare-one-shot-characters/verify.md) from a fresh installation as well as a supplied backup. Focus participant tasks on finding and reading information during play. Keep creation, reset, edited examples, mixed restore and stress fixtures in owner and automated regression coverage.
+- **Runtime Actions readability and discoverability across mobile and desktop (2026-12-23, BL-098)** — Populating comprehensive Runtime Actions on casters (16 entries on Tamsin and Maren) exposes presentation and discoverability limits across both viewports while automated `toContainText` checks still pass:
+  - **Mobile (360 × 800):** Exceeding 5 entries activates compact preview rendering in `src/lib/systems/dnd5e-2014/components/runtime-actions-collection.svelte` (`compact = true`), where side-by-side Pin and Source controls claim over half the row width, squeezing action names into clipped wrapping, hiding attack/damage notes behind single-line truncation (`C…`), and omitting Target lines. The initial 5-row phone preview also hides 11 of 16 actions behind **Browse all 16 items** or filtering, making a complete kit feel incomplete at a glance.
+  - **Desktop (1280 × 800):** On Maren, the Runtime Actions scroll container renders at 352 px visible height against 2,020 px of content (~17% visible at once), causing heavy nested scrolling. Unaligned pins between Spells and Runtime Actions further amplify the impression of missing actions.
+  - **BL-072 ergonomics focus (automatic action sync remains deferred):** Prioritize mobile row readability (e.g., moving secondary controls onto a second row or more compact action rows), explore spell-level quick filters within Runtime Actions, clearer indication of hidden/overflow entries, whether desktop collections benefit from more vertical space, and consistent prioritization between pinned actions and their underlying sources.
 - **Home rehearsal** — Switch between two NPCs with both filters clearing on return. Record repeated selections or searches that slow the GM down before considering retention. Revisit a dedicated level filter only if players repeatedly need it, then resolve multiclass totals and missing levels.
 - **2026-12-22 refinement** — The [December 21 full run](../openspec/changes/archive/2026-12-21-bl-094-offline-pwa-support/verify.md#integrated-review) passed with zero audit findings. The [October 29 retest](verification.md#node-runtime-mismatch) also recorded the peer placement repair. Treat the older dependency observations below as history. Record a fresh candidate audit and reconcile the overdue exception review without inferring a patch or renewing an exception.
 - **Two risks from code inspection, awaiting reproduction** — The [2014 scratchpad flow](../tests/smallEdits.smoke.spec.ts) opens Detail, opens Add Note, then confirms. Count through commit against the two-activation limit. The [ordinary save subscription](../src/lib/storage/store.ts) ignores a failed write. Force a write failure during an edit and each import mode, check feedback and reload, and require a successful retry before reporting persistence.
@@ -351,19 +357,6 @@ Refinement outputs:
   - The owner can export an anonymized snapshot and has a documented synthesis path that maps evidence to decisions and backlog destinations after the playtest.
 - **Recommended workflow:** Resolve the external-link-versus-guided-submission ambiguity during refinement. Prefer a compact OpenSpec change and no ADR for the minimum external-form link because it adds a narrow durable feedback requirement with modest UI, configuration, accessibility, and browser-navigation work. If an in-app form submits through a new external service or introduces retention, secrets, abuse handling, or backend/serverless infrastructure, use a full OpenSpec change and add an ADR for the processor, transport, credential, privacy, and operational boundary. A proof-before-propagation checkpoint is unnecessary for a normal external link; an in-app guided form should prove one real success and one recoverable failure against a non-production test destination before the live endpoint is enabled.
 
-### Prepare playable one-shot characters
-
-ID: `BL-098`
-
-- **Purpose** — Give newcomers and experienced players characters they can use immediately with minimal GM preparation. The GM can use unchosen characters as NPCs on a separate device. A scheduled game is optional.
-- **Included behavior** — Review the [seeded collection](../src/fixtures/characters.ts) against the owner’s intended one-shots. Start with a small group for the selected 5e edition at a compatible level, with distinct names and roles. Include a sparse NPC and a playable Shadowdark option for a short scene. Use clear, original descriptions, useful HP and defenses, relevant abilities, a recognizable first action, gear and a quick note. Give a spellcaster usable spell choices if included. Keep the three systems represented and separate artificial stress data from ordinary player choices while retaining the full testing fixtures.
-- **Delivery** — Use the existing first-use and confirmed example-reset paths. A release must leave existing lists and edited examples alone. Reset replaces edits to matching examples, so rehearse the new roster in a fresh disposable profile and document how to prepare each device before going offline. Preserve stable identities for returning examples and give genuinely new characters distinct IDs. Never reuse an old ID for an unrelated hero.
-- **Excluded behavior** — No creation exercise, template cloning, character builder, automatic assignment, cross-device synchronization, new rules automation or additional system. Coordinate the choices verbally.
-- **Ambiguities** — Which edition, level, party size and roles fit the likely adventure? Which existing examples can play a full scene as written? Choose these with the owner before expanding the roster.
-- **Owner review — First playable character** — Review one candidate on a phone at 360 × 800 and on desktop. Without setup, locate an action, take damage, use gear and record a clue. Use that result to settle the level of detail and wording before authoring the remaining characters.
-- **Success** — A veteran and a newcomer can each open an agreed example, read the relevant values and play a short scene offline without first building or repairing a character. A GM can find two other characters and run them as NPCs. Rehearse solo if no session occurs. Confirm first use, reset, reload, JSON restore and existing-user upgrade behavior. Retain canonical parity and dense-sheet coverage with explicit test fixtures.
-- **Recommended workflow** — Direct fixture and test updates after roster review if only authored content and default membership change. Existing [example reset](../openspec/specs/multi-system-characters/spec.md) and offline behavior cover that work, with no anticipated durable spec delta or ADR. Use a separate OpenSpec change if delivery would alter reset, storage or import behavior.
-
 ### Reconcile external playtest evidence
 
 ID: `BL-096`
@@ -429,14 +422,18 @@ ID: `BL-092`
 
 ID: `BL-095`
 
-- **Purpose** — Let players roll without leaving their place at the table or needing a connection. Keep this optional utility outside the [first playtest scope](active-goals.md#out-of-scope).
-- **Included behavior** — Open a small tray from a persistent Dice button on Home and all three sheets. Tap a die to roll immediately and show a large, readable number. Keep the tray open so another tap rolls again or switches dice. Start with d4, d6, d8, d10, d12, d20 and d100. If a quantity is selected before tapping, show each result and the total.
+- **Purpose** — Let cruise playtesters roll from their phones without leaving the sheet, carrying physical dice or relying on a connection. This is a [pre-playtest stretch goal](active-goals.md#active-delivery-scope). The playtest can proceed without it.
+- **Included behavior** — Open a small tray from a persistent Dice button on Home and all three sheets. Tap a die to roll immediately and show a large, readable number. Keep the tray open so another tap rolls again or switches dice. Start with d4, d6, d8, d10, d12, d20 and d100.
 - **Excluded behavior** — No separate Roll step, mixed dice pools, formula parser, character modifiers, saved roll history or changes to character data. Rolling must work without a remote widget, haptics or a physics engine.
 - **Ambiguities** — Can the lower-left button stay within thumb reach without covering the sheet outline on short phones? Is a quantity selector worth the space in the first version? Which animation still feels quick after several rolls?
-- **Human checkpoint — Dice Tray Playground** — Compare the following in one Storybook sandbox before rolling out the tray to Home and the sheets.
-  - On a short phone and desktop, open the tray and tap d20 several times. Compare an instant number, a brief illustrated die spin and a short tumble within the tray. Check that rapid taps never let an earlier animation replace the latest result.
-  - Try 3d6 and then a single d20. Check that the quantity and results are clear and the sheet navigation stays reachable.
-- **Success** — After preparing only the app from Home and restarting offline, a player can make their first roll in two taps and roll again in one. Verify touch and keyboard operation, immediate results with reduced motion, and dismissal without losing focus or scroll position on Home and all three sheets.
+- **Preferred delivery phases**
+  1. **Prove the basic roller.** In one Storybook sandbox, **Dice Tray Playground**, try a lower-left button, single-die rolls and an instant numeric result. Make repeated rolls easy before adding motion or quantity controls.
+  2. **Experiment with animation.** In the same sandbox, compare the instant result with a quick number reveal, an illustrated die spin or a short tumble. Pick the result once per tap. Animation is optional, and the plain number is a complete fallback.
+  3. **Integrate after owner approval.** Bring the chosen tray to Home and all three sheets. Check placement against the sheet outline and Rules shortcut on short phones. If quantity selection is worthwhile, let players set it before tapping and show each die plus the total.
+- **Human checkpoint — Dice Tray Playground** — Before phase 3, the owner reviews the sandbox and approves the interaction and result presentation, including whether to keep motion.
+  - On a short phone and desktop, open the tray, tap d20 repeatedly, then switch to d6. Check that the latest roll stays readable and an earlier animation never replaces it.
+  - Try reduced motion and confirm the number appears immediately.
+- **Success** — After preparing only the app from Home and restarting offline, a player can make their first roll in two taps and roll again in one. Verify touch and keyboard operation, immediate results with reduced motion, and dismissal without losing focus or scroll position on Home and all three sheets. If quantity selection ships, roll 3d6 and then a single d20 to check that the count and results are clear.
 - **Recommended workflow** — Use a compact OpenSpec change to add a shared dice-rolling requirement and coordinate the proof, placement and offline checks. No ADR is needed for the proposed scope. Revisit if adopting a new dependency.
 
 ## Ideation Sandbox (Raw / Rough Ideas)
@@ -487,6 +484,10 @@ Keep automatic preparation of both D&D books for the first playtest. The owner c
 If players report unwanted downloads, delays or data costs, consider selecting systems or respecting device Data Saver for automatic transfers. Keep one **Download all** action and reuse completed files on retry.
 
 ### Raw Human Ideation, Unsorted
+
+- Revisit **the same adventurers across systems** after the 2014 party works well in rehearsal. If familiar characters would help players switch games, try one independently authored 2024 or Shadowdark counterpart first. Preserve personality and role, use system-native abilities and a distinct identity, and check whether duplicate names confuse Home searches. Avoid automatic conversion or linked edits.
+
+- Revisit **switching between prepared rosters** if GMs repeatedly struggle to restore a clean party or load stress characters using separate profiles and JSON backups. Compare clearly labeled roster choices or filters with a dedicated loading action. Distinguish whole-list replacement from restoring matching examples and keeping unrelated characters. Never discard personal data as a side effect of filtering or installing an update.
 
 - Explore a **portable self-hostable static bundle (`.zip` download and configurable `BASE_PATH`)** for GMs or technical users who want to host `ez-chars` on their own server or a private zero-internet LAN (for example a laptop + pocket travel router).
   - _Why_: `sveltekit.config.js` currently pins `base: '/ez-chars'`, and browsers block ES modules, Web Workers, WASM and PDF.js fetches over `file://`, so downloading raw build files cannot be double-clicked and does not work standalone on phones.
@@ -635,6 +636,11 @@ If players report unwanted downloads, delays or data costs, consider selecting s
   - _Explore_: If evidence warrants it, compare a lightweight per-level notice such as “2 pinned spells shown above,” a jump-to-pinned-spells link, and other non-duplicating wayfinding cues. Check whether search and the visible pinned tier already resolve the confusion before adding another control or label.
   - _Constraints_: Preserve one actionable row per spell, one spell-search workflow, accurate counts, stable focus restoration, compact phone previews, and visible spell-level/preparation context. Do not introduce a second search bar or silently return pinned spells to their former groups.
   - _Refinement trigger_: Promote this into a refined backlog item only if repeated owner or external-playtest evidence shows that players overlook pinned spells while browsing their expected level groups, or if another spell-navigation change needs to resolve the same wayfinding problem.
+- Explore action-economy categorization on items, weapons, and spells for seamless projection into Runtime Actions (character management/creation follow-up).
+  - _Pre-playtest owner observation (2026-12-23, BL-098 Wizard proof)_: Players likely want to rely heavily on the Runtime Summary during play rather than hunting across spells and inventory, but keeping Runtime Actions comprehensive currently requires manually adding and syncing each item, weapon, or spell. Categorizing action economy directly on items, weapons, and spells could project them seamlessly into Runtime Actions and let users enrich entries instead of manually curating and syncing duplicates.
+  - _Playtest boundary_: This is primarily a character management and creation ergonomics concern rather than a table-usage blocker. Keep the upcoming local rehearsal and cruise playtest focused on vetting **table usage** with pre-populated Runtime Actions on the seeded characters; do not add sync automation before playtest evidence.
+  - _Constraints_: Coordinate with the adjacent override-aware source-backed action model below so projected entries preserve player-authored additions, stay system-native (do not force 5e action economy onto Shadowdark or other systems), remain offline-owned, and never require a rules engine or compulsory compendium.
+  - _Refinement trigger_: After local and cruise playtest sessions confirm whether players actually live in Runtime Actions versus Spells/Inventory during play, revisit alongside character management/creation work if maintaining Runtime Actions proves to be a recurring upkeep burden.
 - Explore source-backed runtime actions as source content plus explicit player overrides rather than fully materialized snapshots.
   - _Why_: Under the current snapshot contract, ordinary edits change the same `name` and `notes` fields that explicit resync later replaces, so resync can erase intentional player detail even though the action remains linked.
   - _Playtest decision (2026-07-25)_: Retain snapshot-and-explicit-resync semantics for the multi-source expansion, with a required overwrite warning before resync. An override-aware persisted model remains a future refactor.
@@ -661,8 +667,8 @@ If players report unwanted downloads, delays or data costs, consider selecting s
   - _Constraints_: Preserve stable identities and annotations, avoid duplicating editable content across canonical records and grants, retain offline ownership, and do not add provider-specific fields to generic core records prematurely.
   - _Refinement trigger_: Refine before background features become action sources or before an external compendium begins adding or enriching character-owned features.
 - Reconcile existing OpenSpec specifications with OpenSpec 2.x `--strict` validation warnings in an isolated spec-hygiene pass.
-  - **2026-12-22 BL-072 proposal** — Regular validation passed 25/25 and strict validation passed 16/25. The same eight main specs and BL-066 still warn. The existing long mixed-backup requirement in `import-export-workflow` affects strict archive validation independently of the BL-072 import success delta.
-  - **2026-12-21 after BL-093 archive** — All 23 items pass regular validation. All three merged specs pass strict validation. Eight other main specs and BL-066 retain pre-existing warnings.
+  - **2026-12-23 after BL-098 archive** — Both affected main specs (`dense-collection-interaction` and `multi-system-characters`) now pass `--strict` validation with zero warnings. Seven unrelated main specs and `bl-066` retain pre-existing warnings.
+  - **2026-12-22 BL-072 proposal** — Regular validation passed 25/25 and strict validation passed 16/25. The existing long mixed-backup requirement in `import-export-workflow` affects strict archive validation independently of the BL-072 import success delta.
   - _Why_: Upgrading `@fission-ai/openspec` to `2.4.1` keeps `openspec validate --all` passing (`22/22`), but `openspec validate --all --strict` now warns on 12 existing specs/changes (requirements exceeding 500 characters and the placeholder `## Purpose` in `openspec/specs/developer-workflow/spec.md`). Rewriting approved normative specs during a dependency upgrade would add unnecessary churn and risk drifting requirement meaning.
   - _Current direction_: Keep non-strict `openspec validate --all` as the baseline for existing specs until a dedicated, isolated spec-hygiene pass splits overly long requirement statements into focused requirements/scenarios and fills in `developer-workflow`'s Purpose without changing behavior. Keep future new specs concise enough to satisfy `--strict`.
   - _Constraints_: Perform in isolation from feature work or dependency upgrades; preserve all approved behavioral intent and scenarios without weakening normative coverage.
@@ -700,6 +706,8 @@ Success:
 
 ## Done Recently
 
+- `2026-12-23 22:50 EST` completed `BL-098`. First use and confirmed example reset now supply a fourteen-character playable one-shot roster with explicit `(Player)` and `(NPC)` designations across D&D 2014 (5 level 3 heroes + 3 sparse GM NPCs), D&D 2024 (`Mira`), and Shadowdark (4 level 2 heroes + sparse `Nell Reed`), while isolating the eleven original review examples and frozen canonical digests in `src/fixtures/historical-examples.ts` and supplying an archive-safe three-system stress backup (`src/fixtures/rehearsal-stress-backup.json`). [Archived verification](../openspec/changes/archive/2026-12-23-bl-098-prepare-one-shot-characters/verify.md) records Wizard proof and final owner approval; `BL-072` owns mobile/desktop Runtime Actions readability and discoverability follow-ups, and automatic action-economy sync remains deferred in the Ideation Sandbox.
+
 - `2026-12-22 20:44 EST` completed `BL-097`. Home now combines multi-system quick filters with case-insensitive name and class-summary search across the desktop table and mobile cards, clears on return from a sheet (including offline), restores focus to search after filtered deletion, and preserves full-collection exports. [Archived verification](../openspec/changes/archive/2026-12-22-bl-097-filter-home-characters/verify.md) records owner approval and cross-browser/offline results; BL-072 retains the rehearsal checks for filter retention and level filtering.
 
 - `2026-12-21 21:31 EST` completed `BL-094`. Offline play covers all three sheets, both searchable D&D books, retry and safe updates. The owner approved the [isolated proof and automated results](../openspec/changes/archive/2026-12-21-bl-094-offline-pwa-support/verify.md#owner-decision). BL-072 retains the physical-phone checks and release follow-up.
@@ -707,5 +715,3 @@ Success:
 - `2026-12-21 06:42 EST` completed `BL-093`. Shadowdark now calculates all six ability modifiers and preserves manual overrides across edits and backup restore. Both D&D sheets show provisional totals for untouched skills and saves. [Archived verification](../openspec/changes/archive/2026-12-21-bl-093-explain-shadowdark-ability-modifiers/verify.md#integrated-review) records owner approval and cross-browser results.
 
 - `2026-12-20 13:12 EST` completed `BL-090`. The owner approved explainable ability, skill and saving throw modifiers in D&D 2014 and 2024. Missing inputs stay unrecorded, and manual overrides survive score edits, reload and JSON backup. [Archived verification](../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/verify.md#integrated-rollout) covers the rollout and final review.
-
-- `2026-12-14` completed `BL-071`. The owner approved the Shadowdark sheet for crawlers and sparse hirelings, carried-slot tracking, mixed-system backups, example reset and external rules outlines. All three systems expose Source notices. [Archived verification](../openspec/changes/archive/2026-12-14-bl-071-add-shadowdark-sheet/verify.md) records the proof and rollout. BL-072 owns device and readiness checks.

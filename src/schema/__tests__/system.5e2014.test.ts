@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { seedChars } from '../../fixtures/characters';
+import { historicalBram, historicalTheren } from '../../fixtures/historical-examples';
+import { saturatedCharacter5e2014 } from '../../fixtures/saturatedCharacter.5e2014';
 import {
 	create5e2014Character,
 	parse5e2014CharacterDocument,
@@ -112,21 +114,17 @@ describe('5e 2014 character schema', () => {
 		}
 	});
 
-	it('includes one dedicated saturated 2014 seed for sheet-level rehearsal', () => {
-		const saturated = seedChars.find((character) => character.meta.id === 'char-5e-2014-saturated');
-
-		expect(saturated).toBeDefined();
-		if (!saturated || saturated.system.id !== SYSTEM_ID_5E2014) return;
-		const parsed = parse5e2014CharacterDocument(saturated);
+	it('maintains one dedicated saturated 2014 rehearsal fixture for sheet-level review', () => {
+		const parsed = parse5e2014CharacterDocument(saturatedCharacter5e2014);
 		expect(parsed.systemData.inventory.length).toBeGreaterThanOrEqual(40);
 		expect(parsed.systemData.spellcasting?.spells?.length).toBeGreaterThanOrEqual(20);
 		expect(parsed.systemData.notes.length).toBeGreaterThanOrEqual(10);
 	});
 
-	it('keeps linked and fully custom runtime actions in representative seed characters', () => {
-		const representativeCharacters = seedChars
-			.filter((character) => ['char-001', 'char-002'].includes(character.meta.id))
-			.map((character) => parse5e2014CharacterDocument(character));
+	it('keeps linked and fully custom runtime actions in historical representative characters', () => {
+		const representativeCharacters = [historicalTheren, historicalBram].map((character) =>
+			parse5e2014CharacterDocument(character)
+		);
 
 		expect(representativeCharacters).toHaveLength(2);
 		for (const character of representativeCharacters) {

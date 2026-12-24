@@ -3,8 +3,7 @@ import {
 	representativeCharacter5e2024 as mira,
 	sparseCharacter5e2024 as pip
 } from '../../../../../fixtures/characters-5e2024';
-import { seedChars } from '../../../../../fixtures/characters';
-import { is5e2014Character } from '../../../../../schema/storedCharacters';
+import { historicalTheren as theren } from '../../../../../fixtures/historical-examples';
 import { safeParse5e2024CharacterDocument } from '../../../../../schema/system-5e2024';
 import { abilityModifier, checkModifier } from '../../../dnd5e-modifiers';
 import { createSheetEditSession } from '../sheet-edit-session';
@@ -326,8 +325,6 @@ describe('modifier data', () => {
 	});
 
 	it('preserves the existing 2014 fixture and its independent recorded values', () => {
-		const theren = seedChars.find((c) => c.meta.id === 'char-001');
-		if (!theren || !is5e2014Character(theren)) throw Error('Missing 2014 fixture');
 		const { abilities, skills, saves, proficiencyBonus } = theren.systemData;
 		const int = abilityModifier(abilities.int.score, abilities.int.mod);
 		expect(int).toMatchObject({ source: 'manual', value: 2, calculated: 2 });

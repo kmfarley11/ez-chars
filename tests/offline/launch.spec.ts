@@ -19,8 +19,8 @@ if (downloadProof) {
 		await page.goto(site.home);
 		await expect(page.getByRole('alert', { name: 'Offline download proof' })).toBeVisible();
 		await expect(page.getByRole('region', { name: 'Character data recovery' })).toHaveCount(0);
-		await page.getByRole('button', { name: 'Open Theren Vael', exact: true }).click();
-		await expect(page).toHaveURL(/\/ez-chars\/dl-proof\/charsheets\/5e\?id=char-001$/);
+		await page.getByRole('button', { name: 'Open Tamsin Fen (Player)', exact: true }).click();
+		await expect(page).toHaveURL(/\/ez-chars\/dl-proof\/charsheets\/5e\?id=char-5e-2014-wizard$/);
 		await expect(page.getByRole('region', { name: 'Character data recovery' })).toHaveCount(0);
 	});
 }
@@ -73,18 +73,20 @@ test('an interrupted first install stays unready and can be retried', async ({ p
 
 test('offline links retain ID selection and system guards', async ({ page, context, site }) => {
 	await page.goto(site.home);
-	await expect(page.getByRole('button', { name: 'Open Theren Vael' }).first()).toBeVisible();
+	await expect(
+		page.getByRole('button', { name: 'Open Tamsin Fen (Player)' }).first()
+	).toBeVisible();
 	await expect((await preparation(page)).getByText('App ready offline')).toBeVisible();
 	site.network.disconnected = true;
 	await context.setOffline(true);
 	for (const [id, name] of [
-		['char-001', 'Theren Vael'],
-		['char-bryltin', 'Bryltin Brewhammer']
+		['char-5e-2014-wizard', 'Tamsin Fen (Player)'],
+		['char-bryltin', 'Bryltin Brewhammer (NPC)']
 	]) {
 		await page.goto(site.home + 'charsheets/5e?id=' + id);
 		await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
 	}
-	await page.goto(site.home + 'charsheets/5e2024?id=char-001');
+	await page.goto(site.home + 'charsheets/5e2024?id=char-5e-2014-wizard');
 	await expect(page.getByRole('heading', { name: 'Different character system.' })).toBeVisible();
 	await page.goto(site.home + 'charsheets/shadowdark?id=missing');
 	await expect(page.getByRole('heading', { name: 'Character not found.' })).toBeVisible();
@@ -160,7 +162,7 @@ test('Home alone enables a cold offline launch, a saved note and full-book Find'
 	const cold = await context.newPage();
 	await cold.setViewportSize({ width: 390, height: 844 });
 	await cold.goto(site.home);
-	await cold.getByRole('button', { name: 'Open Theren Vael', exact: true }).click();
+	await cold.getByRole('button', { name: 'Open Tamsin Fen (Player)', exact: true }).click();
 	await cold.getByRole('button', { name: 'Add notes for Current HP' }).click();
 	const notes = cold.getByRole('dialog').filter({ visible: true });
 	await notes.getByRole('button', { name: 'Add note for Current HP', exact: true }).click();
@@ -221,7 +223,7 @@ for (const modern of [false, true]) {
 		await sheet.goto(site.home);
 		await sheet
 			.getByRole('button', {
-				name: modern ? 'Open Mira — 2024 Representative' : 'Open Theren Vael',
+				name: modern ? 'Open Mira (Player)' : 'Open Tamsin Fen (Player)',
 				exact: true
 			})
 			.click();
@@ -275,7 +277,7 @@ for (const modern of [false, true]) {
 		await expect.poll(() => site.requests.filter(match).length).toBe(1);
 		await page
 			.getByRole('button', {
-				name: modern ? 'Open Mira — 2024 Representative' : 'Open Theren Vael',
+				name: modern ? 'Open Mira (Player)' : 'Open Tamsin Fen (Player)',
 				exact: true
 			})
 			.click();
@@ -365,7 +367,7 @@ if (process.env.OFFLINE_UPGRADE === '1') {
 		await expect(dialog.getByText('Your app is up to date.')).toBeVisible();
 
 		const draft = await context.newPage();
-		await draft.goto(site.home + 'charsheets/5e?id=char-001');
+		await draft.goto(site.home + 'charsheets/5e?id=char-5e-2014-wizard');
 		await draft.getByRole('button', { name: 'Add notes for Current HP' }).click();
 		const notes = draft.getByRole('dialog').filter({ visible: true });
 		await notes.getByRole('button', { name: 'Add note for Current HP', exact: true }).click();
@@ -394,6 +396,7 @@ if (process.env.OFFLINE_UPGRADE === '1') {
 		await expect(field).toHaveValue('Safe in another tab');
 		await notes.getByRole('button', { name: 'Save note', exact: true }).click();
 		await expect(notes.getByText('Safe in another tab')).toBeVisible();
+		await draft.goto('about:blank');
 		await draft.close();
 		site.network.disconnected = true;
 		await context.setOffline(true);
@@ -405,7 +408,7 @@ if (process.env.OFFLINE_UPGRADE === '1') {
 		const b = await current.getByText(/^Release /).innerText();
 		expect(b).not.toBe(a);
 		await current.getByRole('button', { name: 'Close', exact: true }).click();
-		await page.getByRole('button', { name: 'Open Theren Vael', exact: true }).click();
+		await page.getByRole('button', { name: 'Open Tamsin Fen (Player)', exact: true }).click();
 		await page.getByRole('button', { name: /^View notes.*for Current HP/ }).click();
 		await expect(page.getByText('Safe in another tab')).toBeVisible();
 		expect(site.requests.filter((file) => file.endsWith('.pdf'))).toHaveLength(2);
@@ -422,7 +425,7 @@ if (process.env.OFFLINE_UPGRADE === '1') {
 		await expect(initial.getByText('All ready offline')).toBeVisible();
 		const a = await initial.getByText(/^Release /).innerText();
 		await page.close();
-		const sheetUrl = site.home + 'charsheets/5e?id=char-001';
+		const sheetUrl = site.home + 'charsheets/5e?id=char-5e-2014-wizard';
 		async function open(url = site.home) {
 			const tab = await context.newPage();
 			await tab.setViewportSize({ width: 390, height: 844 });
@@ -522,7 +525,7 @@ test('manifest starts at Home even from a sheet and uses same-scope icons', asyn
 	site,
 	request
 }) => {
-	const page = await request.get(site.home + 'charsheets/5e?id=char-001');
+	const page = await request.get(site.home + 'charsheets/5e?id=char-5e-2014-wizard');
 	expect(await page.text()).toContain('manifest.webmanifest');
 	const manifestUrl = site.home + 'manifest.webmanifest';
 	const manifest = await (await request.get(manifestUrl)).json();
@@ -540,7 +543,7 @@ test('manifest starts at Home even from a sheet and uses same-scope icons', asyn
 for (const width of [390, 1100]) {
 	test(`the offline menu dismisses and restores focus at ${width}px`, async ({ page, site }) => {
 		await page.setViewportSize({ width, height: 760 });
-		await page.goto(site.home + 'charsheets/5e?id=char-001');
+		await page.goto(site.home + 'charsheets/5e?id=char-5e-2014-wizard');
 		const trigger = page.getByRole('button', { name: 'More options', exact: true });
 		const item = page.getByRole('button', { name: 'Offline & Install', exact: true });
 		await trigger.click();
@@ -717,30 +720,39 @@ test('prepared Home filters by touch offline and clears filters on return', asyn
 			await expect(resetSystems).toBeDisabled();
 			await expect(shadowdark).toHaveAttribute('aria-pressed', 'false');
 			await expect(
-				cardList.getByRole('button', { name: 'Open Theren Vael', exact: true })
+				cardList.getByRole('button', { name: 'Open Tamsin Fen (Player)', exact: true })
 			).toBeVisible();
 			await expect(
-				cardList.getByRole('button', { name: 'Open Mira — 2024 Representative', exact: true })
+				cardList.getByRole('button', { name: 'Open Mira (Player)', exact: true })
 			).toBeVisible();
 			await expect(
-				cardList.getByRole('button', { name: 'Open Vale Flint', exact: true })
+				cardList.getByRole('button', { name: 'Open Vale Flint (Player)', exact: true })
 			).toBeVisible();
 		};
 
-		// Touch filter -> open Vale Flint -> return via explicit Home while disconnected
+		// Touch filter -> open Vale Flint -> edit HP and confirm persistence offline -> return via explicit Home
 		await shadowdark.tap();
 		await expect(shadowdark).toHaveAttribute('aria-pressed', 'true');
 		await search.fill('fight');
 		await expect(
-			cardList.getByRole('button', { name: 'Open Vale Flint', exact: true })
+			cardList.getByRole('button', { name: 'Open Vale Flint (Player)', exact: true })
 		).toBeVisible();
 		await expect(cardList.getByRole('button', { name: /^Open / })).toHaveCount(1);
 
-		await cardList.getByRole('button', { name: 'Open Vale Flint', exact: true }).tap();
+		await cardList.getByRole('button', { name: 'Open Vale Flint (Player)', exact: true }).tap();
 		await expect(cold).toHaveURL(/\/ez-chars\/charsheets\/shadowdark\?id=char-shadowdark-crawler$/);
 		await expect(
-			cold.getByRole('heading', { level: 1, name: 'Vale Flint', exact: true })
+			cold.getByRole('heading', { level: 1, name: 'Vale Flint (Player)', exact: true })
 		).toBeVisible();
+		await cold.getByRole('button', { name: 'Edit Current HP', exact: true }).tap();
+		await cold.getByRole('spinbutton', { name: 'Current HP', exact: true }).fill('10');
+		await cold.getByRole('button', { name: 'Confirm Current HP', exact: true }).tap();
+		await cold.reload();
+		await cold.getByRole('button', { name: 'Edit Current HP', exact: true }).tap();
+		await expect(cold.getByRole('spinbutton', { name: 'Current HP', exact: true })).toHaveValue(
+			'10'
+		);
+		await cold.getByRole('button', { name: 'Cancel editing Current HP', exact: true }).tap();
 
 		await cold.getByRole('button', { name: 'Main menu', exact: true }).tap();
 		await cold.getByRole('button', { name: 'Home', exact: true }).tap();
@@ -749,10 +761,10 @@ test('prepared Home filters by touch offline and clears filters on return', asyn
 		// Repeat -> return via browser Back while disconnected
 		await shadowdark.tap();
 		await search.fill('fight');
-		await cardList.getByRole('button', { name: 'Open Vale Flint', exact: true }).tap();
+		await cardList.getByRole('button', { name: 'Open Vale Flint (Player)', exact: true }).tap();
 		await expect(cold).toHaveURL(/\/ez-chars\/charsheets\/shadowdark\?id=char-shadowdark-crawler$/);
 		await expect(
-			cold.getByRole('heading', { level: 1, name: 'Vale Flint', exact: true })
+			cold.getByRole('heading', { level: 1, name: 'Vale Flint (Player)', exact: true })
 		).toBeVisible();
 
 		await cold.goBack();

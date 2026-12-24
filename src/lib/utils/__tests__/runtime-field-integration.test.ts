@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'svelte/server';
-import { bryltin } from '../../../fixtures/characters';
+import { historicalBryltin as bryltin } from '../../../fixtures/historical-examples';
 import { sparseCharacter5e2024 } from '../../../fixtures/characters-5e2024';
 import { create5eSheetEditSession } from '$lib/systems/dnd5e-2014/editing/sheet-edit-session';
 import { createSheetEditSession } from '$lib/systems/dnd5e-2024/editing/sheet-edit-session';

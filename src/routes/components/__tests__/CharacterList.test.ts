@@ -34,8 +34,8 @@ describe('CharacterList component markup contract', () => {
 
 		// Desktop table assertions
 		expect(body).toContain('<table');
-		expect(body).toContain('Bryltin Brewhammer');
-		expect(body).toContain('warrior 8');
+		expect(body).toContain('Bryltin Brewhammer (NPC)');
+		expect(body).toContain('Warrior 3');
 
 		// Mobile card list assertions
 		expect(body).toContain('<ul role="list"');
@@ -43,8 +43,8 @@ describe('CharacterList component markup contract', () => {
 		expect(body).toContain('char-unnamed-001'); // Fallback for unnamed character
 
 		// Action targets
-		expect(body).toContain('aria-label="Open Bryltin Brewhammer"');
-		expect(body).toContain('aria-label="Delete Bryltin Brewhammer"');
+		expect(body).toContain('aria-label="Open Bryltin Brewhammer (NPC)"');
+		expect(body).toContain('aria-label="Delete Bryltin Brewhammer (NPC)"');
 	});
 
 	it('renders empty state without filter controls when no characters are present', () => {

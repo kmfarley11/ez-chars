@@ -43,7 +43,7 @@ test('recovery protects repeated demo edits and offers exact download and cancel
 	await expect(createButton).toBeDisabled();
 	expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBe(original);
 	await page
-		.getByRole('button', { name: 'Open Theren Vael', exact: true })
+		.getByRole('button', { name: 'Open Tamsin Fen (Player)', exact: true })
 		.filter({ visible: true })
 		.click();
 	for (const hp of ['8', '9']) {
@@ -56,7 +56,7 @@ test('recovery protects repeated demo edits and offers exact download and cancel
 	await page.reload();
 	await expect(notice).toBeVisible();
 	expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBe(original);
-	await expect(page.getByText('Current HP', { exact: true }).locator('..')).toContainText('17');
+	await expect(page.getByText('Current HP', { exact: true }).locator('..')).toContainText('20');
 
 	const pendingDownload = page.waitForEvent('download');
 	await notice.getByRole('button', { name: 'Download original data' }).click();
@@ -71,7 +71,7 @@ test('recovery protects repeated demo edits and offers exact download and cancel
 test('explicit reset on a sheet restores durable editing and status focus', async ({ page }) => {
 	await page.goto('/');
 	await page
-		.getByRole('button', { name: 'Open Theren Vael', exact: true })
+		.getByRole('button', { name: 'Open Tamsin Fen (Player)', exact: true })
 		.filter({ visible: true })
 		.click();
 	const notice = page.getByRole('region', { name: 'Character data recovery' });

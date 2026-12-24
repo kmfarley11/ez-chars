@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import CharacterSheetStory from './character-sheet-story.svelte';
 import { saturatedCharacter5e2014 } from '../../../../fixtures/saturatedCharacter.5e2014';
-import { bryltin, zindra } from '../../../../fixtures/characters';
+import {
+	historicalBryltin as bryltin,
+	historicalZindra as zindra
+} from '../../../../fixtures/historical-examples';
 
 const meta = {
 	title: 'Systems/D&D 2014/Character Sheet',

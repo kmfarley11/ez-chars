@@ -1,12 +1,106 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { get } from 'svelte/store';
 import { installMemoryLocalStorage } from '../../../test-utils/browser';
-import { createCharacterExportEnvelope } from '../../../schema/importExport';
+import {
+	applyCharacterImport,
+	createCharacterExportEnvelope,
+	safeParseCharacterExportEnvelope
+} from '../../../schema/importExport';
+import { is5e2014Character } from '../../../schema/storedCharacters';
+import {
+	historicalBryltin,
+	historicalTheren,
+	historicalZindra
+} from '../../../fixtures/historical-examples';
+import { npcBryltin5e2014, npcZindra5e2014 } from '../../../fixtures/characters-5e2014';
+import { seedChars } from '../../../fixtures/characters';
 
 vi.mock('$app/env', () => ({ browser: true }));
 
 const storageKey = 'ez-chars.characters.v1';
 const original = ' {"version":1,"characters":[{"reviewFixture":"unsupported-original"}]}\n';
+
+describe('roster updates across fresh, empty, and previous-roster profiles', () => {
+	it('loads the fourteen curated defaults on a fresh profile and keeps an intentionally empty list empty', async () => {
+		vi.resetModules();
+		installMemoryLocalStorage();
+		const fresh = await import('../store');
+		expect(get(fresh.charsArray)).toEqual(seedChars);
+		expect(get(fresh.charsArray)).toHaveLength(14);
+
+		vi.resetModules();
+		installMemoryLocalStorage();
+		localStorage.setItem(storageKey, JSON.stringify({ version: 1, characters: [] }));
+		const emptyProfile = await import('../store');
+		expect(get(emptyProfile.charsStorageIssue)).toBeNull();
+		expect(get(emptyProfile.charsArray)).toEqual([]);
+	});
+
+	it('preserves saved level 8 Bryltin and Zindra, local edits, retired examples, and personal records across upgrade and failed reset, then resets cleanly once', async () => {
+		vi.resetModules();
+		installMemoryLocalStorage();
+
+		const editedBryltin = structuredClone(historicalBryltin);
+		editedBryltin.systemData.notes.push({
+			id: 'bryltin-local-edit',
+			title: 'Player edit',
+			body: 'Carry extra lamp oil.',
+			kind: 'quick'
+		});
+		const savedZindra = structuredClone(historicalZindra);
+		const retiredTheren = structuredClone(historicalTheren);
+		const personal = structuredClone(historicalTheren);
+		personal.meta.id = 'char-personal-custom';
+		personal.systemData.identity.name = 'Custom Local Hero';
+
+		const previousRoster = [editedBryltin, savedZindra, retiredTheren, personal];
+		const initialSerialized = JSON.stringify({ version: 1, characters: previousRoster });
+		localStorage.setItem(storageKey, initialSerialized);
+
+		// Upgrade load preserves all four records verbatim and does not auto-insert new examples.
+		const store = await import('../store');
+		expect(get(store.charsStorageIssue)).toBeNull();
+		expect(get(store.charsArray)).toEqual(previousRoster);
+		expect(get(store.charsArray)).toHaveLength(4);
+
+		// Failed reset preserves the previous roster and localStorage bytes.
+		const failedWrite = vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => {
+			throw new Error('quota');
+		});
+		expect(store.resetExampleCharacters()).toBe(false);
+		expect(get(store.charsArray)).toEqual(previousRoster);
+		expect(localStorage.getItem(storageKey)).toBe(initialSerialized);
+		failedWrite.mockRestore();
+
+		// Confirmed reset replaces matching examples once, adds missing current examples, and keeps retired/personal records.
+		expect(store.resetExampleCharacters()).toBe(true);
+		const afterReset = get(store.charsArray);
+		const ids = afterReset.map((character) => character.meta.id);
+		expect(new Set(ids).size).toBe(ids.length);
+		expect(afterReset).toHaveLength(seedChars.length + 2);
+
+		const restoredBryltin = afterReset.find((c) => c.meta.id === 'char-bryltin');
+		const restoredZindra = afterReset.find((c) => c.meta.id === 'char-zindra');
+		expect(restoredBryltin && is5e2014Character(restoredBryltin)).toBe(true);
+		expect(restoredZindra && is5e2014Character(restoredZindra)).toBe(true);
+		expect(restoredBryltin).toEqual(npcBryltin5e2014);
+		expect(restoredZindra).toEqual(npcZindra5e2014);
+		expect(afterReset.find((c) => c.meta.id === 'char-001')).toEqual(retiredTheren);
+		expect(afterReset.find((c) => c.meta.id === 'char-personal-custom')).toEqual(personal);
+
+		// Reload and JSON export/restore preserve identical IDs and authored values.
+		vi.resetModules();
+		const reloaded = await import('../store');
+		expect(get(reloaded.charsArray)).toEqual(afterReset);
+
+		const exported = createCharacterExportEnvelope(afterReset);
+		const parsed = safeParseCharacterExportEnvelope(JSON.parse(JSON.stringify(exported)));
+		expect(parsed.success).toBe(true);
+		if (!parsed.success) return;
+		const restored = applyCharacterImport([], parsed.data, 'replace');
+		expect(restored.characters).toEqual(afterReset);
+	});
+});
 
 describe('resetting examples in a valid collection', () => {
 	it('restores edited and missing examples once, preserves personal records and keeps the old list on write failure', async () => {

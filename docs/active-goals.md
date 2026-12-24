@@ -8,7 +8,7 @@ Prepare a local-first, mobile-friendly character-data companion for a first exte
 
 The current application preserves the D&D 5e 2014 baseline and includes the BL-070 authored 2024 sheet, owner-approved on 2026-10-26 and archived on 2026-10-28 with the explicitly accepted tooling-audit exception recorded below. The owner approved the Shadowdark rollout on 2026-12-14. All three sheets are available for rehearsal. External playtesting and durable schema decisions remain ahead.
 
-The [recommended sequence](backlog.md#next-recommended-sequence) puts playable one-shot characters (BL-098) next after the completed Home filters and search (BL-097). Resume the paused BL-072 readiness proposal with both in place. BL-081 remains the final feedback gate before invitations. Defer contextual rules inside editing (BL-087) and dialog footer alignment (BL-092) until after the playtest unless rehearsal reveals a blocker.
+The [recommended sequence](backlog.md#next-recommended-sequence) resumes the BL-072 three-system readiness proposal now that Home filters and search (`BL-097`) and the fourteen-character playable one-shot roster (`BL-098`) are complete. BL-081 remains the final feedback gate before invitations. Defer contextual rules inside editing (BL-087) and dialog footer alignment (BL-092) until after the playtest unless rehearsal reveals a blocker.
 
 The owner approved BL-089 on 2026-11-06. Shared boolean and text controls support both editions’ live-state Inspiration and 2024 Conditions on ordinary sheets, with optional-value protection and consistent mobile sizing. 2014 Conditions remains deferred.
 
@@ -18,7 +18,7 @@ Character data created during this phase is experimental and is not guaranteed t
 
 ## Active Delivery Scope
 
-- focus the first external sessions on runtime use and sheet readability for newcomers and experienced players. Prepare [playable one-shot examples](backlog.md#prepare-playable-one-shot-characters) alongside the implemented [Home filters and search](../openspec/specs/character-list-presentation/spec.md) before final rehearsal. Keep blank character creation in owner and automated checks. Participants can begin with an existing character in their local list.
+- focus the first external sessions on runtime use and sheet readability for newcomers and experienced players using the delivered [playable one-shot roster](../openspec/specs/multi-system-characters/spec.md) and [Home filters and search](../openspec/specs/character-list-presentation/spec.md). Keep blank character creation and historical stress fixtures in owner and automated checks. Participants can begin with an existing character in their local list.
 - preserve and polish the implemented D&D 5e 2014 sheet as the first system proof;
 - maintain explicit D&D 5e 2024 support for the adopted SRD 5.2.1 release, with provenance rechecked before public handoff and any later-version upgrade requiring an explicit owner decision;
 - maintain the system-native Shadowdark sheet using user-authored data and the conservative external-source locator baseline; separately gate any bundled, excerpted, ingested, transformed, branded, or official-form behavior;
@@ -32,13 +32,15 @@ Character data created during this phase is experimental and is not guaranteed t
 - meet the mobile, keyboard, touch, assistive-technology, empty-state, and error-handling gates in PRD v1;
 - use Storybook and black-box browser tests for isolated and end-to-end evidence where appropriate.
 
+**Cruise playtest stretch goal** — If time permits, include the [BL-095 offline dice tray](backlog.md#roll-dice-offline-from-home-and-any-character-sheet) in the phone rehearsal. A tap-to-roll numeric result is sufficient. Dice rolling remains outside the [required playtest contract](vision/PRD-v1.md#explicit-non-goals) and can be deferred without delaying invitations.
+
 ## Out Of Scope
 
 - systems beyond 2014 D&D, the one adopted 2024 D&D release, and Shadowdark, unless the owner explicitly amends PRD v1; Cairn v1 is the leading optional fourth-system candidate rather than implicit scope
 - accounts or backend storage
 - shared editing or multiplayer
 - durable backward compatibility for character layouts created before the first real external playtest
-- dice rolling engines or heavy rules automation
+- dice expression engines, automatic rolls from character data or heavy rules automation
 - hosting premium or copyrighted rules text
 - a complete character builder, normalized rules compendium/API, arbitrary PDF ingestion, OCR, or image-sheet import
 - making fillable-PDF import/export a first-playtest readiness prerequisite; the [interoperability audit](fillable-pdf-interoperability-audit.md) keeps it as an early complementary proof
@@ -60,6 +62,7 @@ Character data created during this phase is experimental and is not guaranteed t
 
 This summary covers the three implemented systems. The backlog, archived OpenSpec changes and Git history record delivery dates and verification details.
 
+- Completed `BL-098` (2026-12-23). First use and confirmed example reset now provide a fourteen-character playable one-shot roster with explicit `(Player)` and `(NPC)` labels across D&D 2014, D&D 2024, and Shadowdark, while preserving the eleven original review examples, frozen canonical digests, and an archive-safe three-system stress rehearsal backup (`src/fixtures/rehearsal-stress-backup.json`) separately. See [multi-system-characters](../openspec/specs/multi-system-characters/spec.md), [dense-collection-interaction](../openspec/specs/dense-collection-interaction/spec.md), and [archived verification](../openspec/changes/archive/2026-12-23-bl-098-prepare-one-shot-characters/verify.md).
 - Completed `BL-097` (2026-12-22). Home now supports multi-system quick filters and case-insensitive name/class-summary search across desktop and mobile layouts, including offline, while keeping filters temporary on return and preserving full-collection backups. See [character-list-presentation](../openspec/specs/character-list-presentation/spec.md) and [archived verification](../openspec/changes/archive/2026-12-22-bl-097-filter-home-characters/verify.md).
 - BL-094 adds [offline play](../openspec/specs/offline-app-availability/spec.md) for all three sheets, local JSON backup and restore, and both searchable D&D books. The first connected visit prepares the app and books automatically. Installation is optional. The owner approved the implementation on 2026-12-21 after a Safari cold launch and automated browser checks. Only the isolated Pages proof was published.
 - Completed `BL-093` (2026-12-21). Shadowdark shows calculated and manual modifiers for all six abilities. Both D&D editions show provisional totals even on untouched skills and saves. Include sparse characters in the [rollout rehearsal](../openspec/changes/archive/2026-12-21-bl-093-explain-shadowdark-ability-modifiers/verify.md#integrated-review) to assess warning density.

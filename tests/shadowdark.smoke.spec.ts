@@ -1,6 +1,8 @@
 import { expect, test, type Locator } from '@playwright/test';
+import { shadowdarkExamples } from '../src/fixtures/characters-shadowdark';
 import { installBrowserErrorGuard, expectNoBrowserErrors } from './browserTestGuards';
 
+const storageKey = 'ez-chars.characters.v1';
 const path = (name: string) => '/ez-chars/charsheets/shadowdark?id=char-shadowdark-' + name;
 test.beforeEach(({ page }) => installBrowserErrorGuard(page));
 test.afterEach(({ page }) => expectNoBrowserErrors(page));
@@ -20,7 +22,7 @@ test('the outline and visible panels follow the same order across sheet sizes', 
 	const sheet = page.getByRole('main', { name: 'Shadowdark character sheet' });
 	const outline = page.getByRole('navigation', { name: 'Character sheet navigation' });
 	await expect(sheet).toBeVisible();
-	await expect(sheet.getByRole('heading', { level: 1, name: 'Vale Flint' })).toBeVisible();
+	await expect(sheet.getByRole('heading', { level: 1, name: 'Vale Flint (Player)' })).toBeVisible();
 	await expect(sheet.getByText('Shadowdark', { exact: true })).toBeVisible();
 	expect((await outline.boundingBox())!.x).toBe(0);
 	const labeledSections = page.getByRole('list', { name: 'Character sections' });
@@ -78,6 +80,12 @@ test('panel subcontainers scale from one to two to three columns as the sheet wi
 test('identity labels isolate their own field while an ability keeps its score and modifier', async ({
 	page
 }) => {
+	await page.addInitScript(
+		({ key, value }) => {
+			if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(value));
+		},
+		{ key: storageKey, value: { version: 1, characters: shadowdarkExamples } }
+	);
 	await page.goto(path('crawler'));
 	for (const label of [
 		'Name',
@@ -246,12 +254,10 @@ test('a hireling keeps ability choices, notes, HP and gear through mixed backup 
 	await page.getByRole('button', { name: 'Replace All' }).click();
 	await page.getByRole('button', { name: 'Done', exact: true }).click();
 	await expect(
-		page.getByRole('button', { name: 'Open Bryltin Brewhammer', exact: true })
+		page.getByRole('button', { name: 'Open Bryltin Brewhammer (NPC)', exact: true })
 	).toBeVisible();
-	await expect(
-		page.getByRole('button', { name: 'Open Mira — 2024 Representative', exact: true })
-	).toBeVisible();
-	await page.getByRole('button', { name: 'Open Nell Reed', exact: true }).click();
+	await expect(page.getByRole('button', { name: 'Open Mira (Player)', exact: true })).toBeVisible();
+	await page.getByRole('button', { name: 'Open Nell Reed (NPC)', exact: true }).click();
 	await expect(page.getByText('+3', { exact: true })).toBeVisible();
 	await page.reload();
 	await expect(page.getByRole('img', { name: /score missing/ })).toHaveCount(5);
@@ -408,6 +414,12 @@ test('a player switches between Quickstart and owned-book citations without losi
 test('a dense collection keeps an individual spell note after keyboard edit and reload', async ({
 	page
 }) => {
+	await page.addInitScript(
+		({ key, value }) => {
+			if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(value));
+		},
+		{ key: storageKey, value: { version: 1, characters: shadowdarkExamples } }
+	);
 	await page.goto(path('saturated'));
 	const collection = page.getByRole('region', { name: 'Spells', exact: true });
 	await expect(collection).toBeVisible();
