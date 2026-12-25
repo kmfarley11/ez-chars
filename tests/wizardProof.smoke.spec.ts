@@ -61,6 +61,37 @@ test.afterEach(({ page }) => {
 	expectNoBrowserErrors(page);
 });
 
+test('phone action previews expose the target, full effect in one tap and remaining spells', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 360, height: 800 });
+	await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-wizard');
+	const actions = page.getByRole('region', { name: 'Runtime actions', exact: true });
+	const fireBolt = actions.getByRole('button', { name: 'Open Fire Bolt', exact: true });
+	const target = actions
+		.getByText('Target: One creature or object within 120 ft')
+		.filter({ visible: true });
+	await expect(target).toBeVisible();
+	// Page overflow alone misses a label squeezed between Pin and Source.
+	for (const text of [fireBolt, target]) {
+		expect(await text.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+	}
+	await fireBolt.click();
+	const detail = page.getByRole('dialog', { name: 'Fire Bolt', exact: true });
+	await expect(detail.getByText('One creature or object within 120 ft')).toBeInViewport();
+	await expect(detail.getByText(/\+5 spell attack · 1d10 fire/)).toBeInViewport();
+	await detail.getByRole('button', { name: 'Close', exact: true }).click();
+
+	await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-cleric');
+	await expect(actions.getByText('Showing 5 of 16 actions.')).toBeVisible();
+	await expect(actions.getByRole('button', { name: /^Open / })).toHaveCount(5);
+	await actions.getByRole('button', { name: 'Browse all 16 items' }).click();
+	const browse = page.getByRole('dialog', { name: 'Runtime actions', exact: true });
+	await expect(browse.getByRole('button', { name: /^Open / })).toHaveCount(16);
+	await expect(browse.getByText('Spell', { exact: true })).toHaveCount(13);
+	await expect(browse.getByRole('button', { name: 'Open Lesser Restoration' })).toBeVisible();
+});
+
 for (const viewport of [
 	{ name: 'phone (360x800)', width: 360, height: 800 },
 	{ name: 'desktop (1280x800)', width: 1280, height: 800 }

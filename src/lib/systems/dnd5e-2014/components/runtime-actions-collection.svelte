@@ -165,14 +165,10 @@
 				<li class="theme-text-muted text-xs font-bold"><h4>{group}</h4></li>
 			{/if}
 			<li class="rounded-md border px-3 py-2" data-row-key={action.id}>
-				<div class="flex min-w-0 items-start justify-between gap-3">
-					<div class="min-w-0 flex-1">
-						<p
-							class={compact
-								? 'flex min-w-0 items-baseline gap-1 overflow-hidden text-sm'
-								: 'text-sm'}
-						>
-							<span class={compact ? 'min-w-0 truncate font-semibold' : 'font-semibold'}>
+				<div class="flex flex-wrap items-start gap-x-3 gap-y-1">
+					<div class="min-w-0 grow basis-72 wrap-anywhere">
+						<div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+							<span class="min-w-0 text-sm font-semibold">
 								{#if labelEntry}
 									<DetailLabelButton
 										id={`runtime-action-${action.id}-detail`}
@@ -184,8 +180,6 @@
 									/>
 								{:else}{action.name}{/if}
 							</span>
-						</p>
-						<div class="mt-1 flex flex-wrap items-center gap-1.5">
 							<Badge label={action.timingLabel} />
 							{#if action.categoryLabel}<Badge label={action.categoryLabel} />{/if}
 							{#if action.sourceCategoryLabel}
@@ -195,7 +189,7 @@
 								<span class="theme-text-muted text-xs">{action.source.context}</span>
 							{/if}
 						</div>
-						{#if !compact && action.target}
+						{#if action.target}
 							<p class="theme-text-muted mt-1 text-xs">Target: {action.target}</p>
 						{/if}
 						{#if (action.annotations?.length ?? 0) > 0}
@@ -214,7 +208,7 @@
 						{/if}
 					</div>
 					{#if action.source || !labelEntry || onTogglePin}<div
-							class="flex shrink-0 items-center gap-1"
+							class="ml-auto flex flex-wrap items-center gap-1"
 						>
 							{#if onTogglePin}
 								<IconButton
@@ -283,6 +277,11 @@
 		{onFocusedOpened}
 	>
 		{#snippet preview()}
+			{#if previewRows.length < filteredRows.length}
+				<p class="theme-text-muted text-xs">
+					Showing {previewRows.length} of {filteredRows.length} actions. Search above or browse all below.
+				</p>
+			{/if}
 			{@render actionRows(previewRows, true, 'Runtime actions preview')}
 		{/snippet}
 		{#snippet results()}

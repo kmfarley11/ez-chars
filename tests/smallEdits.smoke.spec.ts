@@ -390,6 +390,35 @@ test('Tier 1 notes stay independent of HP and score entry retains its paired mod
 	).toBeVisible();
 });
 
+test('a quick note needs only its text and saves once after cancelling a draft', async ({
+	page
+}) => {
+	const add = page.getByRole('button', { name: 'Add quick note', exact: true });
+	const dialog = page.getByRole('dialog', { name: 'Add quick note', exact: true });
+	const note = dialog.getByRole('textbox', { name: 'Note', exact: true });
+	const save = dialog.getByRole('button', { name: 'Save', exact: true });
+	await add.press('Enter');
+	await note.fill('Discard this');
+	await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+	await expect(add).toBeFocused();
+
+	await add.click();
+	await expect(note).toHaveValue('');
+	await note.fill('   ');
+	await save.click();
+	await expect(dialog.getByRole('alert')).toBeVisible();
+	await note.fill('Look under the bridge.');
+	await save.click();
+	await expect(add).toBeFocused();
+	await page.reload();
+	await page.getByRole('button', { name: 'View Misc. Notes & Scratchpad details' }).click();
+	const scratchpad = page.getByRole('dialog').filter({ visible: true });
+	await expect(scratchpad).toContainText('Look under the bridge.');
+	await expect(scratchpad).not.toContainText('Discard this');
+	await expect(scratchpad.getByRole('button', { name: /^Remove Note/ })).toHaveCount(1);
+	await expect(scratchpad.getByRole('button', { name: 'Remove Note 1: Untitled' })).toBeVisible();
+});
+
 test('scratchpad lifecycle and roleplay notes use independent edits without nested dialogs', async ({
 	page
 }) => {

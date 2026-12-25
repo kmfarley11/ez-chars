@@ -9,6 +9,8 @@
 	import type { SheetNavigationHost } from '$lib/navigation/sheet-navigation-host';
 	import type { SheetEditOwner } from '../editing/sheet-edit-session';
 	import SmallEditScope from '$lib/ui/organisms/small-edit-scope.svelte';
+	import GridContentEditDialog from '$lib/ui/organisms/grid-content-edit-dialog.svelte';
+	import type { SmallEditAction } from '$lib/utils/smallEdit';
 	import {
 		create5eSmallGridModel,
 		create5eSmallRecordModel,
@@ -175,6 +177,20 @@
 		reject: () => owner.reject?.() ?? false
 	};
 	const edits = create5eSheetEditSession(smallEditOwner);
+	let quickNoteTrigger = $state<HTMLButtonElement>();
+	let quickNoteAction = $state.raw<SmallEditAction>();
+	let addingQuickNote = $state(false);
+
+	const startQuickNote = () => {
+		quickNoteAction = create5eSmallGridModel(
+			smallEditOwner,
+			scratchpadNotesData,
+			'Scratchpad notes',
+			annotationEditorConfig
+		)?.actions?.find((action) => action.key === 'add-scratch-note');
+		addingQuickNote = !!quickNoteAction;
+	};
+
 	const reportSave = (result: SheetCommitResult) => {
 		if (!result.ok) console.warn('Could not apply structured 5e sheet edit.', result.message);
 		return result.ok;
@@ -323,7 +339,7 @@
 									displayMaxCols={1}
 									inlineFieldControls={false}
 								/>
-								<div class="mt-2 border-t border-[var(--color-surface-border)] pt-2">
+								<div class="mt-2 border-t border-(--color-surface-border) pt-2">
 									<ClassCollection owner={smallEditOwner} {annotationEditorConfig} />
 								</div>
 							</PanelSurface>
@@ -558,6 +574,24 @@
 								</PanelSurface>
 							</ResponsiveGrid>
 							<PanelSurface>
+								<BaseButton
+									size="sm"
+									ariaHaspopup="dialog"
+									bind:buttonEl={quickNoteTrigger}
+									onclick={startQuickNote}
+								>
+									Add quick note
+								</BaseButton>
+								<GridContentEditDialog
+									title="Add quick note"
+									bind:open={addingQuickNote}
+									data={{ body: { fieldName: 'Note', value: '', multiline: true } }}
+									handleEditSave={({ body }) =>
+										typeof body.value === 'string' &&
+										!!body.value.trim() &&
+										(quickNoteAction?.commit({ body: body.value, kind: 'quick' }).ok ?? false)}
+									onClosed={() => quickNoteTrigger?.focus()}
+								/>
 								<GridContentCard
 									detailTitle="Scratchpad notes"
 									handleFieldSavePatch={handleFieldPatchSave}

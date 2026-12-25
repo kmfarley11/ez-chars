@@ -1,6 +1,17 @@
 # BL-072 rehearsal record
 
-**2026-12-22 — Planning only.** No BL-072 application run, device result, release, migration approval or final owner approval yet. Use [tasks](tasks.md) for progress and the [PRD](../../../docs/vision/PRD-v1.md#playtest-readiness-gates) for acceptance. Append dated evidence here. Keep original failure sequences alongside retests.
+**2026-12-24 · D&D 2014 phone test drive · WIP**
+
+[Open the app](https://kmfarley11.github.io/ez-chars/) · [Skip to the four prompts](#first-sitting) · [How feedback works](#feedback-and-triage)
+
+### On your phone
+
+1. Open the app **online** in the browser or Home Screen app you want to test. In **More options (⋯) → Offline & Install**, compare **Release** at the bottom with the number in the handoff. If older, save drafts, close other ez-chars tabs and choose **Check for updates**. When ready, choose **Update & reload** and check the number again.
+2. Use a disposable browser profile with the current examples. An update preserves existing characters. If your roster is older or contains edits you care about, use a fresh browser profile for this test. **No reset or Replace All needed.** A private tab is fine for a short online check if you keep it open through reload. Its data may disappear when closed.
+3. Use your normal phone width. [Try the prompts](#first-sitting) and leave desktop for later. Even one observation helps. If you only have a minute, try Tamsin.
+4. **Optional offline check.** Keep this guide available as a screenshot. In a regular browser profile, wait for **App ready offline**, save any edits and reopen the app once online. Then disconnect and reopen the same app. Try the clue and reload. Reconnect to send feedback. If anything fails, note the release, browser or Home Screen, and last message you saw. Keep your saved data intact.
+
+This is an interim owner review. Physical-device evidence and both compatibility and final approval are pending. See [results](#results), [tasks](tasks.md) and the [readiness criteria](../../../docs/vision/PRD-v1.md#playtest-readiness-gates).
 
 ## The review loop at a glance
 
@@ -29,11 +40,9 @@ Approving priorities only selects the next work. The [runtime proof](#first-sitt
 
 ## First sitting
 
-**Budget about 10 minutes once the proof is ready.** This is a solo usability check on the existing v0 format. No adventure, group, survey or new character is needed. Stop after any prompt. The agent records where to resume. A skipped prompt stays pending.
+**Budget about 10 minutes.** This is a solo usability check on the existing v0 format. No adventure, group, survey or new character is needed. Stop after any prompt. The agent records where to resume. A skipped prompt stays pending.
 
-**Agent setup.** Run `npm run dev` and supply the printed origin at `/ez-chars/` in a fresh disposable browser profile with the fourteen defaults. Keep personal collections untouched. Prepare both widths, a before/after comparison and a short list of known limitations. Use the [production build](../../../docs/verification.md#offline-cold-launch) separately for offline checks. The development server does not exercise offline preparation.
-
-**Owner prompts.** Start at 360 × 800. Try the following in your own order, without looking at the expected route first.
+**Owner prompts.** [Open the app](https://kmfarley11.github.io/ez-chars/) on your phone. Use 360 × 800 if emulating. Try the following in your own order, without looking at the expected route first.
 
 1. Choose D&D 2014 and search for **player**. Open Tamsin Fen. A guard is 60 feet away. Can you use Fire Bolt? Say what you target, what you roll and what happens on a hit.
 2. Open Maren Sol. A friend needs **Lesser Restoration**. Find it from Runtime Actions and tell me what it does. Did it look like it was missing?
@@ -44,7 +53,11 @@ Approving priorities only selects the next work. The [runtime proof](#first-sitt
 
 **Agent checks and retest.** Compare Rowan’s Longsword with the three prompts above. From an open sheet, count commands through reading the primary action (at most one) and committing the clue (at most two). Exclude typing, focus movement and scrolling. Report what was readable without Detail. For Maren, check the unfiltered preview, Browse and search for `lesser restoration`, then clear search and check Bonus action. Check that the full list includes all 13 spells among 16 actions. Record discoverability separately from missing content. The one-command limit applies to the designated primary choice.
 
-**Runtime ergonomics decision — pending.** Record the revision, widths, owner observations, requested changes and explicit decision here. Approval unlocks wider v0 checks and compatibility preparation only. The agent keeps the other systems, device evidence and handoff decision pending.
+**Compact view question.** If the sheet felt busy, which fields would you keep on screen for a first-timer’s first turn? What would you tuck away? Note whether the same sections got in the way on Doran and Tamsin. There is no compact toggle in this build.
+
+**Runtime ergonomics decision — pending.** The agent tested the working tree on `affb6b9` at 360 × 800 and 1280 × 800. Record the build actually tried, observations, requested changes and explicit decision here. Approval unlocks wider v0 checks and compatibility preparation only. The other systems, device evidence and handoff decision remain pending.
+
+**Local alternative for agents.** Run `npm run dev` and use the printed origin at `/ez-chars/` in a fresh disposable browser profile with the fourteen defaults. Prepare both widths, a before/after comparison and known limitations. Use the [production build](../../../docs/verification.md#offline-cold-launch) for offline checks. The development server omits offline preparation.
 
 ### Earlier evidence to reproduce
 
@@ -119,8 +132,13 @@ The agent appends dated rounds below. Keep original reports, decisions and retes
 - **Owner review** — pending or dated corrections and choices, including which work to start or defer. Record gate approval separately.
 - **Resume point** — paused BL-072 task, linked work, last tested revision, next prompt and checks to repeat.
 
-| Ref | Observation and evidence | Type | Priority, reason and handoff impact | Destination and proposed response | Owner decision | Retest and status |
-| --- | ------------------------ | ---- | ----------------------------------- | --------------------------------- | -------------- | ----------------- |
+| Ref | Observation and evidence                                                                | Type            | Priority, reason and handoff impact                                                           | Destination and proposed response                                                    | Owner decision | Retest and status                                                             |
+| --- | --------------------------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------- | ----------------------------------------------------------------------------- |
+| F01 | Agent reproduced clipped names and cramped text even on Doran. [Measurements](#results) | Layout bug      | P0. Obscures the opening choice on a phone.                                                   | BL-072 proof lets Pin and Source wrap below the text and moves Target and Detail up. | Pending        | Four primary moves checked at both widths. Owner to compare Tamsin and Doran. |
+| F02 | Owner suspected missing spells on Maren. Agent found all 13 in the complete list.       | Discoverability | Provisional P1. Search and Browse both work. Escalate if a needed action remains unreachable. | BL-072 proof labels the partial preview.                                             | Pending        | Try Lesser Restoration without guidance.                                      |
+| F03 | Agent counted three commands to save a clue.                                            | Usability       | P0. Exceeds the two-command limit.                                                            | BL-072 proof adds direct quick entry on the scratchpad.                              | Pending        | Saved in two commands on empty and populated scratchpads.                     |
+
+**Round 1 · 2026-12-24.** Local v0 proof on `affb6b9`, followed by owner-authorized WIP deployment for phone review. The entries above describe the initial proof and its [agent checks](#results). Resume at task **1.4** with the [first sitting](#first-sitting), starting with Tamsin. No owner prompts completed yet. Record the release actually tested and review the whole batch together before any revisions or detour.
 
 ## Readiness summary
 
@@ -128,7 +146,7 @@ The agent updates this summary after each sitting. A short review can end with a
 
 | Output                                                                  | Current state                                                                 |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| First-turn decision and most confusing interaction                      | Pending proof                                                                 |
+| First-turn decision and most confusing interaction                      | Phone proof ready, owner review pending                                       |
 | Owner checks passed and next unfinished row                             | 0 of 9 phone, 0 of 6 desktop                                                  |
 | Open blockers, reproduction steps, retest and owner                     | See [suspected failures](#suspected-failures) and [review rounds](#round-log) |
 | Compatibility decision for each system and rollback limits              | Pending isolated proof                                                        |
@@ -178,6 +196,41 @@ Use `npm run storybook` at port 6006. Under **Systems**, use **D&D 2014 / Charac
 - **2026-12-23 local retest** — The menu and sheet dismissal checks above passed in Chromium, Firefox and WebKit on the final static output. No viewport-specific absence reproduced. The live site and physical devices still need the checks above after deployment.
 
 ## Results
+
+**2026-12-24 — WIP release preparation.** The pre-commit production build passed local checks for the [phone test drive](#on-your-phone). Worker type checking passed. Both HTML entries and the retirement worker were present. Packaged documents and five PDF.js support directories matched their sources, and local-only documents were absent. The final static Chromium suite passed 23/23. Desktop and mobile Chromium preview checks passed 19 with one desktop-only skip, including deep links, references, phone actions and quick notes. These checks used local production output. The deployment rebuilds after commit to include the WIP revision in About. Record the actual phone result and release number separately.
+
+**2026-12-24 — Runtime proof, task 1.3.** Local working tree on `affb6b9`, macOS arm64, Playwright Chromium 160.0.8195.19. Six disposable-profile checks passed at 360 × 800 with touch and 1280 × 800 with keyboard. Compared rendered widths, screenshots and the first Detail view with the [same prompts](#first-sitting). No horizontal page overflow. The phone rows are still 210 px wide. Pin and Source now wrap below the text, leaving 184 px instead of 26 px for the name, target and summary.
+
+| Move                     | Phone after                                                                                          | Desktop after                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Doran · Greataxe         | Full roll, damage and Reckless text inline. Row height fell from 819 to 315 px.                      | Full text inline                      |
+| Rowan · Longsword        | Name, target, attack and damage visible. Open once for the complete qualifier.                       | Full text, 352 of 654 px list visible |
+| Tamsin · Fire Bolt       | Name and 120 ft target visible. Open once for the full +5 attack, 1d10 fire and ignition text.       | Full text, 352 of 1,668 px visible    |
+| Maren · Spiritual Weapon | Name and target including movement visible. Open once for the full attack, damage and casting limit. | Full text, 352 of 1,684 px visible    |
+
+- **Action access.** Tap the name or press Enter. Target and Detail now precede Timing and Category in the 2014 action editor. The three dense phone previews intentionally shorten the summary to one line. The full effect is available in one activation. Desktop lists still scroll within the sheet.
+- **Maren.** The phone preview announces five of 16 actions and points to Search and Browse. Browse on the phone and the desktop list each showed 13 spell entries. Search for `lesser restoration`, open it and read the effect. Clear search, select Bonus action and check for three results. The spell was outside the preview. No fixture or pin changes were needed.
+- **Clue.** At the scratchpad choose **Add quick note**, type **Look under the bridge.** and choose **Save**. Two commands with tap or Enter, down from three. The note appeared on the sheet and survived reload in both starting states. Reopening and pressing Escape returned focus. Separate browser coverage checks Cancel, a blank submission, correction, focus and a single untitled record after reload. The original full Add Note form remains available.
+- **Limits.** Only the D&D 2014 v0 interaction changed. The owner still needs to judge discoverability and tap comfort. Actual devices, offline operation, isolated restore and rejected writes remain pending. No publication or compatibility change.
+
+**2026-12-24 — Verification after the proof.** `npm run verify:smoke` passed with zero Svelte diagnostics, clean cached lint, 563 unit tests, 141 Chromium passes with five skips and 119 Storybook passes. Full `npm run lint` passed after formatting this record. The focused 2014 adapter suite passed 40/40. The Svelte autofixer reported no issues. Local ESLint still requires the existing parameter suppressions it suggested removing. Both Svelte files passed the Tailwind compiler's canonical class check.
+
+The first parallel cross-browser run hit the 10-second Firefox limit twice after the action checks, during the later gear and Home steps. Preserved both traces in the temporary proof directory under `cross1/`. Separated the new phone proof from the longer scenario and reran serially at the same timeout. Firefox, WebKit and Mobile Chrome passed 11 checks with one inapplicable desktop skip. Both Firefox journeys passed. Reproduce from the repository root with `node_modules/.bin/playwright test tests/wizardProof.smoke.spec.ts tests/smallEdits.smoke.spec.ts --grep "first-use defaults|a quick note needs|phone action previews" --workers=1` to include Chromium as well.
+
+**2026-12-23 — First-turn reproduction, task 1.2, before edits.** On `affb6b9`, six temporary Chromium Playwright checks passed as measurements. Each started in a fresh context. At 360 × 800 with touch and 1280 × 800 with keyboard, Home search found 10 players and four NPCs. With the D&D 2014 chip it found five and three respectively. Choose the 2014 chip, search `player`, open the named hero and scroll to Runtime actions. Inspect the row first and then activate its name once.
+
+| Move                     | Phone before                                                   | Desktop before                       |
+| ------------------------ | -------------------------------------------------------------- | ------------------------------------ |
+| Doran · Greataxe         | Text squeezed to 26 px, row 819 px high even on the short list | Readable inline                      |
+| Rowan · Longsword        | Name clipped, effect truncated, target absent                  | Readable, 352 of 780 px list visible |
+| Tamsin · Fire Bolt       | Name clipped, effect reduced to “C…”, target absent            | Readable, 352 of 2,004 px visible    |
+| Maren · Spiritual Weapon | Name clipped, effect truncated, target absent                  | Readable, 352 of 2,020 px visible    |
+
+The phone rows measured 210 px with 26 px left for the text. No page overflow, so that check alone missed the defect. Each action opened its own Detail in one command. Maren’s Lesser Restoration was outside the five-row preview. Browse and the search `lesser restoration` found it. Clearing search and choosing Bonus action gave three matches at both widths.
+
+**Clue reproduction.** Start on Maren with her existing note or the empty E2E Test Adventurer. Open Misc. Notes & Scratchpad details, choose Add Note, fill Body with **Look under the bridge.** without touching Title, and confirm Add Note. Both widths and both starting states needed three commands. The clue survived reload. Retest with a direct entry, one confirmation and no required title. These are agent observations on emulated viewports, pending owner review.
+
+**2026-12-23 — BL-072 v0 baseline, task 1.1.** Started from clean `affb6b9`, Node 22.23.4 and Playwright 1.66.0. `npm run verify:smoke` passed with local server and browser access. Diagnostics had zero errors or warnings, cached lint passed, 562 unit tests passed, Chromium passed 139 with five skips and Storybook passed 119. The fresh-profile roster tests opened the fourteen defaults at both widths. No failures to preserve. Use the existing Vite origin at `/ez-chars/` (HTTP 200 locally on port 5173) and the [first sitting](#first-sitting) in a disposable profile. The separate BL-094 static results below cover the earlier release only.
 
 **2026-12-23 — BL-094 cleanup only, before BL-072 apply.** Node 22.23.4. The sandbox could not reuse the running Vite server or launch the local browser suite. With local browser and server access, the smoke stages passed separately (diagnostics, lint, 562 unit tests, 139 Chromium checks with five skips and 119 Storybook checks). Both static builds, worker type checking and all 12 [update and rollback checks](../../../docs/verification.md#release-and-rollback-rehearsal) passed.
 

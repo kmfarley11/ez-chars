@@ -336,6 +336,16 @@ describe('small-edit proof domain adapters', () => {
 		expect(removed.character.systemData.collectionPins?.inventory ?? []).not.toContain(before.id);
 		expect(removed.character.systemData.runtimeActions[0].source).toBeUndefined();
 	});
+	it('shows the authored target and effect before action classification in Detail', () => {
+		const model = create5eSmallRecordModel(fixture(), 'runtime-action:action-1')!;
+		expect(model.fields.map((field) => field.label)).toEqual([
+			'Name',
+			'Target',
+			'Detail',
+			'Timing',
+			'Category'
+		]);
+	});
 	it('leaves a missing runtime category unset until chosen and permits clearing it', () => {
 		const owner = fixture();
 		delete owner.read().systemData.runtimeActions[0].category;

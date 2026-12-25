@@ -712,6 +712,8 @@ export const create5eSmallRecordModel = (
 			);
 		properties = [
 			name,
+			{ path: ['target'], label: 'Target' },
+			{ path: ['notes'], label: 'Detail', kind: 'multiline' },
 			{
 				path: ['timing'],
 				label: 'Timing',
@@ -725,9 +727,7 @@ export const create5eSmallRecordModel = (
 				kind: 'select',
 				canClear: true,
 				options: ['attack', 'effect', 'other']
-			},
-			{ path: ['target'], label: 'Target' },
-			{ path: ['notes'], label: 'Detail', kind: 'multiline' }
+			}
 		];
 	} else return undefined;
 	const resolve = () => (owner.read().meta.id === ownerId ? locate() : undefined);
