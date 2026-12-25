@@ -642,6 +642,54 @@ test('touch menu and iPhone instructions explain separate downloads and import c
 	}
 });
 
+test('2014 conditions on sparse Bram survive offline reload and backup restore', async ({
+	page,
+	context,
+	site
+}, info) => {
+	await page.goto(site.home);
+	await expect((await preparation(page)).getByText('App ready offline')).toBeVisible();
+	site.network.disconnected = true;
+	await context.setOffline(true);
+	const sheet = site.home + 'charsheets/5e?id=char-002';
+	await page.goto(sheet);
+	await expect(page.getByRole('heading', { name: 'Bram (NPC)', exact: true })).toBeVisible();
+	const live = page.getByRole('region', { name: 'Live state' });
+	const conditions = live.getByRole('region', { name: 'Conditions' });
+	const names = conditions.getByRole('listitem');
+	await expect(names).toHaveCount(0);
+	for (const name of ['Prone', 'Poisoned']) {
+		await conditions.getByRole('button', { name: 'Add condition' }).click();
+		await conditions.getByRole('textbox', { name: 'Condition name' }).fill(name);
+		await conditions.getByRole('button', { name: 'Save condition' }).click();
+	}
+	await conditions.getByRole('button', { name: 'Remove condition 1, Prone' }).click();
+	await live.getByRole('checkbox', { name: 'Inspiration', exact: true }).check();
+	await page.reload();
+	await expect(names).toHaveText(['Poisoned']);
+	await expect(live.getByRole('checkbox', { name: 'Inspiration', exact: true })).toBeChecked();
+	await page.goto(site.home);
+	await page.getByRole('button', { name: 'Export Characters' }).click();
+	const download = page.waitForEvent('download');
+	await page.getByRole('dialog').getByRole('button', { name: 'Export', exact: true }).click();
+	const file = info.outputPath('conditions.json');
+	await (await download).saveAs(file);
+	await page.goto(sheet);
+	await conditions.getByRole('button', { name: 'Remove condition 1, Poisoned' }).click();
+	await page.reload();
+	await expect(conditions).toBeVisible();
+	await expect(names).toHaveCount(0);
+	await page.goto(site.home);
+	const choose = page.waitForEvent('filechooser');
+	await page.getByRole('button', { name: 'Import Characters' }).click();
+	await (await choose).setFiles(file);
+	const dialog = page.getByRole('dialog', { name: 'Import Characters' });
+	await dialog.getByRole('button', { name: 'Replace All' }).click();
+	await expect(dialog.getByText(/Replaced local characters/)).toBeVisible();
+	await page.goto(sheet);
+	await expect(names).toHaveText(['Poisoned']);
+});
+
 test('offline creation, edits, mixed JSON restore and external source limits', async ({
 	page,
 	context,

@@ -6,6 +6,7 @@
 
 - [components](dnd5e-2014/components/): system-owned sections and controls, with colocated **Systems / D&D 2014** stories.
 - [pages](dnd5e-2014/pages/): production sheet composition and isolated **Systems / D&D 2014 / Character Sheet** examples (Bryltin, Zindra, Saturated).
+- [Theren](dnd5e-2014/pages/character-sheet.stories.ts) pairs two classes with active Conditions. Open Wizard from its Evocation badge, then compare that Detail dialog with editing a condition name inline.
 - [editing](dnd5e-2014/editing/): concrete mutation adapters and the edit session shared by application and story hosts.
 - Root helpers: projections, landmarks, collection/source rules and injected reference resolution; nearby `__tests__/` protect their contracts.
 

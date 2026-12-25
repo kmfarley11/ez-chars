@@ -2,6 +2,8 @@ import type { GridContentAnnotation } from '$lib/utils/gridContentTypes';
 
 export const GRID_CONTENT_LIST_PREVIEW_LIMIT = 5;
 
+export type GridContentListPresentation = 'cards' | 'compact' | 'grouped';
+
 export type GridContentListRow = {
 	key: string;
 	label: string;

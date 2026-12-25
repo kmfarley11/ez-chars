@@ -26,6 +26,7 @@
 	import type { SheetEditIntent } from '$lib/systems/dnd5e-2014/editing/sheet-edit-intents';
 	import AbilitiesAndProficiencies from '$lib/systems/dnd5e-2014/components/abilities-and-proficiencies.svelte';
 	import QuickReference from '$lib/ui/organisms/quick-reference.svelte';
+	import GriddedCollection from '$lib/ui/molecules/gridded-collection.svelte';
 	import Spellcasting from '$lib/systems/dnd5e-2014/components/spellcasting.svelte';
 	import { projectPrioritizedSupportingCollectionRows } from '$lib/systems/dnd5e-2014/components/supporting-collection-rows';
 
@@ -109,7 +110,11 @@
 				annotationEditorConfig={projection.annotationEditorConfig}
 				onFieldSavePatch={applyCharacterJsonPatch}
 				onSavePatches={applyPatches}
-			/>
+			>
+				{#snippet afterLiveFields()}
+					<GriddedCollection model={edits.conditions} />
+				{/snippet}
+			</QuickReference>
 		{:else if section === 'abilities-proficiencies'}
 			<AbilitiesAndProficiencies
 				{character}

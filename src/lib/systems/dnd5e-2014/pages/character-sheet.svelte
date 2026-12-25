@@ -23,6 +23,7 @@
 	import ClassCollection from '../components/class-collection.svelte';
 	import DenseCollectionCard from '$lib/systems/dnd5e-2014/components/dense-collection-card.svelte';
 	import QuickReference from '$lib/ui/organisms/quick-reference.svelte';
+	import GriddedCollection from '$lib/ui/molecules/gridded-collection.svelte';
 	import AbilitiesAndProficiencies from '$lib/systems/dnd5e-2014/components/abilities-and-proficiencies.svelte';
 	import Spellcasting from '$lib/systems/dnd5e-2014/components/spellcasting.svelte';
 	import ResponsiveGrid from '$lib/ui/molecules/responsive-grid.svelte';
@@ -373,7 +374,11 @@
 							{annotationEditorConfig}
 							onFieldSavePatch={handleFieldPatchSave}
 							onSavePatches={handleGridPatchesSave}
-						/>
+						>
+							{#snippet afterLiveFields()}
+								<GriddedCollection model={edits.conditions} />
+							{/snippet}
+						</QuickReference>
 					</NavigablePanel>
 					<NavigablePanel landmark={landmark('sheet-actions-heading')}>
 						<ResponsiveGrid cols={1} classes="gap-3">

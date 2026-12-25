@@ -65,7 +65,6 @@ These lightweight queues record priority membership only. Detailed definitions l
 #### Desired before the cruise playtest if time permits
 
 - [`BL-095` — Roll dice offline from Home and any character sheet](#roll-dice-offline-from-home-and-any-character-sheet)
-- [`BL-099` — Track D&D 2014 conditions in Live state](#track-dd-2014-conditions-in-live-state)
 - [`BL-100` — Test short section descriptions on phones](#test-short-section-descriptions-on-phones)
 - [`BL-101` — Resume the last Rules page during play](#resume-the-last-rules-page-during-play)
 
@@ -96,8 +95,8 @@ The queues above record strategic priority membership; this list records the dep
    - Begin with the [short solo test drive](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#first-sitting) on the playable roster. Judge first-turn readability and saving a clue within two commands before wider changes. The agent tests recovery after a refused write. Complete the [owner rehearsal](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#owner-rehearsal) in short sittings on the candidate. Check the actual devices offline before adding optional work.
    - **Next phone review (task 1.4)** — Try [full 2014 action descriptions](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#inline-roll-readability) in the existing proof. Compare reading the roll without Detail against finding the next action. Keep this check independent of the dice tray.
    - Keep BL-072 open through [owner test drives and triage](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#feedback-and-triage). Review priorities together before fixes or a pivot. Track independent changes under their own IDs, record where to resume and retest the affected journeys on the combined build.
-   - **Pre-cruise compact sheet proof** — After the [task 1.4 review](../openspec/changes/bl-072-harden-playtest-readiness/tasks.md#1-prove-runtime-usability-on-the-current-roster) and triage, use the phone feedback and task 1.5 GM observations to shape a [side-by-side comparison](#compact-sheet-proof). Prioritize it ahead of dice and conditions. Protect time for blockers and offline rehearsal.
-   - **Cruise stretch goals, in order** — [BL-095](#roll-dice-offline-from-home-and-any-character-sheet) instant numeric rolls, [BL-099](#track-dd-2014-conditions-in-live-state) manual Conditions, [BL-100](#test-short-section-descriptions-on-phones) a phone heading experiment if players hesitate, then [BL-101](#resume-the-last-rules-page-during-play) session-only page resume. Skip any that would delay the final offline rehearsal or feedback path. Repeat affected BL-072 checks on the handoff build.
+   - **Pre-cruise compact sheet proof** — After the [task 1.4 review](../openspec/changes/bl-072-harden-playtest-readiness/tasks.md#1-prove-runtime-usability-on-the-current-roster) and triage, use the phone feedback and task 1.5 GM observations to shape a [side-by-side comparison](#compact-sheet-proof). Prioritize it ahead of dice. Protect time for blockers and offline rehearsal.
+   - **Cruise stretch goals, in order** — [BL-095](#roll-dice-offline-from-home-and-any-character-sheet) instant numeric rolls, [BL-100](#test-short-section-descriptions-on-phones) a phone heading experiment if players hesitate, then [BL-101](#resume-the-last-rules-page-during-play) session-only page resume. Skip any that would delay the final offline rehearsal or feedback path. Repeat affected BL-072 checks on the handoff build.
 2. [BL-081](#prepare-playtest-feedback-collection) — Use rehearsal findings to finalize the survey and verify the feedback path before invitations.
 
 Defer [BL-087](#bring-contextual-rules-references-into-focused-editing) and [BL-092](#keep-dialog-dismissal-controls-in-a-consistent-position) until after the playtest unless rehearsal reveals a blocker. Once participants have played, [BL-096](#reconcile-external-playtest-evidence) owns the findings.
@@ -451,17 +450,6 @@ ID: `BL-095`
 - **Success** — After preparing only the app from Home and restarting offline, a player can make their first roll in two taps and roll again in one. Verify touch and keyboard operation, immediate results with reduced motion, and dismissal without losing focus or scroll position on Home and all three sheets. If quantity selection ships, roll 3d6 and then a single d20 to check that the count and results are clear.
 - **Recommended workflow** — Use a compact OpenSpec change to add a shared dice-rolling requirement and coordinate the proof, placement and offline checks. No ADR is needed for the proposed scope. Revisit if adopting a new dependency.
 
-### Track D&D 2014 conditions in Live state
-
-ID: `BL-099`
-
-- **Purpose** — Answer the BL-089 owner request to see temporary conditions near Inspiration during a 2014 turn.
-- **Included behavior** — Show a compact manual list in Live state. Add, edit and remove individual player-authored names. Preserve the [existing optional string list](../src/schema/zod/system.5e2014.ts), including order, duplicate names, punctuation and untouched absence.
-- **Excluded behavior** — No new stored fields, conversion to the 2024 text format, predefined rule list, durations, effects or automatic application from spells. Other systems stay unchanged.
-- **Ambiguities** — Choose the compact empty presentation and whether removing the last entry leaves an empty list or an absent field. Keep untouched records unchanged.
-- **Success** — On a phone, add Prone and Poisoned, clear only Prone and find Poisoned again beside current state after offline reload and JSON restore. Cancel an edit without changing the list. Check a sparse NPC, keyboard access and touch targets.
-- **Recommended workflow** — Compact OpenSpec change. Add a narrow [sheet editing](../openspec/specs/character-sheet-editing/spec.md) requirement and coordinate list editing and round-trip tests. No ADR with the existing schema and editing patterns.
-
 ### Test short section descriptions on phones
 
 ID: `BL-100`
@@ -704,6 +692,7 @@ If players report unwanted downloads, delays or data costs, consider selecting s
   - _Constraints_: Preserve stable identities and annotations, avoid duplicating editable content across canonical records and grants, retain offline ownership, and do not add provider-specific fields to generic core records prematurely.
   - _Refinement trigger_: Refine before background features become action sources or before an external compendium begins adding or enriching character-owned features.
 - Reconcile existing OpenSpec specifications with OpenSpec 2.x `--strict` validation warnings in an isolated spec-hygiene pass.
+  - **2026-12-25 after BL-099 archive** — All 26 items passed standard validation. The updated `character-sheet-editing` spec passed strict validation. The same seven unrelated main specs and BL-066 still fail strict validation.
   - **2026-12-23 after BL-098 archive** — Both affected main specs (`dense-collection-interaction` and `multi-system-characters`) now pass `--strict` validation with zero warnings. Seven unrelated main specs and `bl-066` retain pre-existing warnings.
   - **2026-12-22 BL-072 proposal** — Regular validation passed 25/25 and strict validation passed 16/25. The existing long mixed-backup requirement in `import-export-workflow` affects strict archive validation independently of the BL-072 import success delta.
   - _Why_: Upgrading `@fission-ai/openspec` to `2.4.1` keeps `openspec validate --all` passing (`22/22`), but `openspec validate --all --strict` now warns on 12 existing specs/changes (requirements exceeding 500 characters and the placeholder `## Purpose` in `openspec/specs/developer-workflow/spec.md`). Rewriting approved normative specs during a dependency upgrade would add unnecessary churn and risk drifting requirement meaning.
@@ -743,6 +732,8 @@ Success:
 
 ## Done Recently
 
+- `2026-12-25 09:54 EST` completed `BL-099`, including `BL-102`. The 2014 sheet now supports individual Conditions with Undo in Live state. Each grouped class opens Detail from anywhere on its button. [Archived verification](../openspec/changes/archive/2026-12-25-bl-099-track-2014-conditions/verify.md) records owner approval and offline, keyboard and touch checks. BL-072 retains physical device rehearsal.
+
 - `2026-12-23 22:50 EST` completed `BL-098`. First use and confirmed example reset now supply a fourteen-character playable one-shot roster with explicit `(Player)` and `(NPC)` designations across D&D 2014 (5 level 3 heroes + 3 sparse GM NPCs), D&D 2024 (`Mira`), and Shadowdark (4 level 2 heroes + sparse `Nell Reed`), while isolating the eleven original review examples and frozen canonical digests in `src/fixtures/historical-examples.ts` and supplying an archive-safe three-system stress backup (`src/fixtures/rehearsal-stress-backup.json`). [Archived verification](../openspec/changes/archive/2026-12-23-bl-098-prepare-one-shot-characters/verify.md) records Wizard proof and final owner approval; `BL-072` owns mobile/desktop Runtime Actions readability and discoverability follow-ups, and automatic action-economy sync remains deferred in the Ideation Sandbox.
 
 - `2026-12-22 20:44 EST` completed `BL-097`. Home now combines multi-system quick filters with case-insensitive name and class-summary search across the desktop table and mobile cards, clears on return from a sheet (including offline), restores focus to search after filtered deletion, and preserves full-collection exports. [Archived verification](../openspec/changes/archive/2026-12-22-bl-097-filter-home-characters/verify.md) records owner approval and cross-browser/offline results; BL-072 retains the rehearsal checks for filter retention and level filtering.
@@ -750,5 +741,3 @@ Success:
 - `2026-12-21 21:31 EST` completed `BL-094`. Offline play covers all three sheets, both searchable D&D books, retry and safe updates. The owner approved the [isolated proof and automated results](../openspec/changes/archive/2026-12-21-bl-094-offline-pwa-support/verify.md#owner-decision). BL-072 retains the physical-phone checks and release follow-up.
 
 - `2026-12-21 06:42 EST` completed `BL-093`. Shadowdark now calculates all six ability modifiers and preserves manual overrides across edits and backup restore. Both D&D sheets show provisional totals for untouched skills and saves. [Archived verification](../openspec/changes/archive/2026-12-21-bl-093-explain-shadowdark-ability-modifiers/verify.md#integrated-review) records owner approval and cross-browser results.
-
-- `2026-12-20 13:12 EST` completed `BL-090`. The owner approved explainable ability, skill and saving throw modifiers in D&D 2014 and 2024. Missing inputs stay unrecorded, and manual overrides survive score edits, reload and JSON backup. [Archived verification](../openspec/changes/archive/2026-12-20-bl-090-explain-dnd-modifiers/verify.md#integrated-rollout) covers the rollout and final review.

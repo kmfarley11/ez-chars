@@ -5,6 +5,7 @@ import {
 	type CollectionPriorityKind5e2014
 } from '../../../../schema';
 import { applyGridPatches } from '$utils/characterGridHelpers';
+import { createGriddedCollection } from '$lib/ui/molecules/gridded-collection';
 import type { GridContentPatch } from '$utils/gridContentTypes';
 import { decode5eGridPatches } from '$lib/systems/dnd5e-2014/editing/sheet-edit-decoder';
 import {
@@ -67,6 +68,16 @@ export const create5eSheetEditSession = (owner: SheetEditOwner) => {
 		commit5eCandidate(owner, owner.read(), changes);
 	return {
 		intents,
+		conditions: createGriddedCollection({
+			title: 'Conditions',
+			itemLabel: 'condition',
+			read: () => owner.read().systemData.combat.conditions,
+			save: (names) => {
+				const candidate = structuredClone(owner.read());
+				candidate.systemData.combat.conditions = names;
+				return commit5eCandidate(owner, candidate);
+			}
+		}),
 		patch(patch: JSONPatchDocument): SheetCommitResult {
 			if (!patch.length) return { ok: true };
 			const writes = patch.filter((op) => op.op !== 'test');

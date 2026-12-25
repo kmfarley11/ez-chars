@@ -68,7 +68,7 @@
 
 <GridContentList
 	title="Classes"
-	presentation="compact"
+	presentation="grouped"
 	{rows}
 	onOpenRow={openRow}
 	onAdd={add}

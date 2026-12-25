@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { JSONPatchDocument } from 'immutable-json-patch';
 	import GridContentCard from '$lib/ui/organisms/grid-content-card.svelte';
 	import PanelSurface from '$lib/ui/molecules/panel-surface.svelte';
@@ -11,6 +12,7 @@
 
 	interface Props {
 		liveData: GridContentData;
+		afterLiveFields?: Snippet;
 		referenceData: GridContentData;
 		sectionBreakBefore?: string;
 		annotationEditorConfig?: GridAnnotationEditorConfig;
@@ -22,6 +24,7 @@
 
 	let {
 		liveData,
+		afterLiveFields,
 		referenceData,
 		sectionBreakBefore = 'speed',
 		annotationEditorConfig = undefined,
@@ -41,6 +44,7 @@
 				displayMaxCols={2}
 				data={liveData}
 			/>
+			{@render afterLiveFields?.()}
 		</section>
 	</PanelSurface>
 	<PanelSurface>

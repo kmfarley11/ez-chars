@@ -22,6 +22,73 @@ const fixture = () => {
 	};
 };
 
+describe('2014 manual conditions', () => {
+	it('keeps absence until a valid addition and preserves the latest unrelated edits', () => {
+		const { owner, edits } = fixture();
+		const combat = owner.read().systemData.combat;
+		delete combat.conditions;
+		expect(edits.conditions.commit(undefined, { type: 'add', name: '  ' }).ok).toBe(false);
+		expect(owner.write).not.toHaveBeenCalled();
+		expect(combat).not.toHaveProperty('conditions');
+		combat.inspiration = true;
+		expect(edits.conditions.commit(undefined, { type: 'add', name: 'Prone, briefly' }).ok).toBe(
+			true
+		);
+		expect(owner.read().systemData.combat).toEqual({ ...combat, conditions: ['Prone, briefly'] });
+		expect(edits.conditions.commit(undefined, { type: 'add', name: 'Stale' }).ok).toBe(false);
+		expect(owner.write).toHaveBeenCalledTimes(1);
+	});
+
+	it('targets one duplicate, restores its exact position and rejects a shifted draft', () => {
+		const { owner, edits } = fixture();
+		const initial = ['Prone', 'Poisoned', 'Prone', '', '  Dazed, briefly  '];
+		owner.read().systemData.combat.conditions = initial;
+		const remove = edits.conditions.commit(initial, { type: 'remove', index: 2 });
+		expect(owner.read().systemData.combat.conditions).toEqual([
+			'Prone',
+			'Poisoned',
+			'',
+			'  Dazed, briefly  '
+		]);
+		expect(edits.conditions.commit(initial, { type: 'edit', index: 0, name: 'Dazed' }).ok).toBe(
+			false
+		);
+		expect(remove.undo?.().ok).toBe(true);
+		expect(owner.read().systemData.combat.conditions).toEqual(initial);
+		expect(edits.conditions.commit(initial, { type: 'edit', index: 2, name: 'Hidden' }).ok).toBe(
+			true
+		);
+		expect(owner.read().systemData.combat.conditions).toEqual([
+			'Prone',
+			'Poisoned',
+			'Hidden',
+			'',
+			'  Dazed, briefly  '
+		]);
+	});
+
+	it('distinguishes clearing from absence and guards Undo from competing changes', () => {
+		const { owner, edits } = fixture();
+		owner.read().systemData.combat.conditions = ['Prone'];
+		const removal = edits.conditions.commit(['Prone'], { type: 'remove', index: 0 });
+		expect(owner.read().systemData.combat.conditions).toEqual([]);
+		expect(edits.conditions.commit(undefined, { type: 'add', name: 'Stale' }).ok).toBe(false);
+		expect(edits.conditions.commit([], { type: 'add', name: 'Hidden' }).ok).toBe(true);
+		expect(removal.undo?.().ok).toBe(false);
+		expect(owner.read().systemData.combat.conditions).toEqual(['Hidden']);
+	});
+
+	it('never publishes rejected changes or offers undo for a failed removal', () => {
+		const { owner, edits, reject } = fixture();
+		owner.read().systemData.combat.conditions = ['Prone'];
+		reject();
+		const result = edits.conditions.commit(['Prone'], { type: 'remove', index: 0 });
+		expect(result.ok).toBe(false);
+		expect(result.undo).toBeUndefined();
+		expect(owner.write).not.toHaveBeenCalled();
+	});
+});
+
 describe('shared 2014 sheet edit acceptance', () => {
 	it('initializes missing death saves without mutating the source document', () => {
 		const { owner, edits } = fixture();

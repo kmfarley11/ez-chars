@@ -9,6 +9,7 @@
 		GRID_CONTENT_LIST_PREVIEW_LIMIT,
 		getGridContentListBrowseLabel,
 		getGridContentListPreview,
+		type GridContentListPresentation,
 		type GridContentListRow as GridContentListRowData,
 		type GridContentListRowAction
 	} from '$lib/ui/molecules/grid-content-list';
@@ -17,7 +18,7 @@
 		title: string;
 		rows: ReadonlyArray<GridContentListRowData>;
 		emptyText?: string;
-		presentation?: 'cards' | 'compact';
+		presentation?: GridContentListPresentation;
 		query?: string;
 		onOpenRow?: GridContentListRowAction;
 		onTogglePinRow?: GridContentListRowAction;
@@ -86,7 +87,7 @@
 </script>
 
 <section
-	class={presentation === 'compact' ? 'space-y-1' : 'space-y-3'}
+	class={presentation === 'cards' ? 'space-y-3' : 'space-y-1'}
 	aria-labelledby={`${uid}-heading`}
 >
 	<div class="flex flex-wrap items-center justify-between gap-2">
@@ -152,7 +153,10 @@
 		{:else if rows.length === 0}
 			<p class="theme-text-muted rounded-md border px-3 py-3 text-sm italic">{emptyText}</p>
 		{:else if isDense}
-			<ul class="space-y-2" aria-label={`${title} preview`}>
+			<ul
+				class={presentation === 'grouped' ? 'flex flex-wrap gap-1.5' : 'space-y-2'}
+				aria-label={`${title} preview`}
+			>
 				{#each preview.rows as row, index (row.key)}
 					{#if row.groupLabel && row.groupLabel !== preview.rows[index - 1]?.groupLabel}
 						<li aria-hidden="true" class="px-1 pt-1 first:pt-0">
@@ -205,6 +209,7 @@
 		{rows}
 		{retrieval}
 		searchEnabled={!controls}
+		presentation={presentation === 'grouped' ? 'grouped' : 'cards'}
 		bind:query
 		{emptyText}
 		onOpenRow={onOpenRow && openFromBrowse}

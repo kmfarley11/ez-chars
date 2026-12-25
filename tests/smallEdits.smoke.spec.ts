@@ -165,7 +165,9 @@ test('selective centered currency keeps its read and edit alignment without chan
 	await attachProof(page, testInfo, 'centered-spellcasting');
 });
 
-test('name and class labels expose independent editing and coherent creation', async ({ page }) => {
+test('name and grouped class buttons expose independent editing and coherent creation', async ({
+	page
+}) => {
 	await page.getByRole('button', { name: 'View Name details', exact: true }).click();
 	const dialog = page.getByRole('dialog').filter({ visible: true });
 	await expect(dialog.getByRole('region', { name: 'Name', exact: true })).toHaveAttribute(
@@ -180,10 +182,14 @@ test('name and class labels expose independent editing and coherent creation', a
 	await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Wizard');
 	await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(dialog).toHaveCount(0);
-	await page
-		.getByRole('button', { name: 'Open Wizard', exact: true })
-		.filter({ visible: true })
-		.click();
+	const wizard = page.getByRole('button', { name: /^Open Wizard\b/ });
+	await wizard.getByText('Level 1', { exact: true }).click();
+	await expect(
+		dialog.getByRole('button', { name: 'Edit Class 1 Level', exact: true })
+	).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(wizard).toBeFocused();
+	await wizard.press('Enter');
 	await expect(
 		dialog.getByRole('button', { name: 'Edit Class 1 Level', exact: true })
 	).toBeVisible();
@@ -205,7 +211,7 @@ test('pending class removal cannot retarget a shifted class after Save and conti
 	await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Fighter');
 	await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 	await page
-		.getByRole('button', { name: 'Open Fighter', exact: true })
+		.getByRole('button', { name: /^Open Fighter\b/ })
 		.filter({ visible: true })
 		.click();
 	for (const name of ['Wizard', 'Rogue']) {
@@ -229,7 +235,7 @@ test('pending class removal cannot retarget a shifted class after Save and conti
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 	await page.reload();
 	await page
-		.getByRole('button', { name: 'Open Wizard', exact: true })
+		.getByRole('button', { name: /^Open Wizard\b/ })
 		.filter({ visible: true })
 		.click();
 	await expect(dialog.getByRole('region', { name: 'Class 1 Name', exact: true })).toContainText(

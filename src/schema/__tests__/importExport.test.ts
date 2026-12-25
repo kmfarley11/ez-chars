@@ -14,6 +14,23 @@ import {
 } from '../system.5e2014';
 
 describe('character import/export envelope', () => {
+	it('preserves absent, cleared and ordered 2014 conditions through JSON restore', () => {
+		const characters = [undefined, [], ['Prone', 'Hidden, briefly', 'Prone', '']].map(
+			(names, index) => {
+				const character = create5e2014Character({ meta: { id: `conditions-${index}` } });
+				if (names !== undefined) character.systemData.combat.conditions = names;
+				return character;
+			}
+		);
+		expect(characters[0].systemData.combat).not.toHaveProperty('conditions');
+		const envelope = JSON.parse(JSON.stringify(createCharacterExportEnvelope(characters)));
+		const parsed = safeParseCharacterExportEnvelope(envelope);
+		expect(parsed.success).toBe(true);
+		if (parsed.success) {
+			expect(applyCharacterImport([], parsed.data, 'replace').characters).toStrictEqual(characters);
+		}
+	});
+
 	it('creates a parseable versioned backup envelope for character documents', () => {
 		const envelope = createCharacterExportEnvelope(seedChars);
 		const parsed = safeParseCharacterExportEnvelope(envelope);

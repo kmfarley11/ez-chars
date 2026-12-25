@@ -6,6 +6,7 @@
 	import {
 		filterGridContentListRows,
 		getGridContentListCountLabel,
+		type GridContentListPresentation,
 		type GridContentListRow as GridContentListRowData,
 		type GridContentListRowAction
 	} from '$lib/ui/molecules/grid-content-list';
@@ -17,7 +18,7 @@
 		bounded?: boolean;
 		searchEnabled?: boolean;
 		emptyText?: string;
-		presentation?: 'cards' | 'compact';
+		presentation?: GridContentListPresentation;
 		onOpenRow?: GridContentListRowAction;
 		onTogglePinRow?: GridContentListRowAction;
 		controls?: Snippet;
@@ -39,6 +40,13 @@
 	}: Props = $props();
 
 	const uid = $props.id();
+	const listClasses = $derived(
+		{
+			cards: 'space-y-2',
+			compact: 'flex flex-wrap items-center gap-x-4 gap-y-1',
+			grouped: 'flex flex-wrap items-center gap-1.5'
+		}[presentation]
+	);
 	const searchLabel = $derived(`Search ${title}`);
 	const effectiveQuery = $derived(searchEnabled ? query : '');
 	const hasQuery = $derived(effectiveQuery.trim().length > 0);
@@ -73,7 +81,7 @@
 		</div>
 	{/if}
 
-	{#if presentation !== 'compact' || searchEnabled || retrieval?.narrowed}
+	{#if presentation === 'cards' || searchEnabled || retrieval?.narrowed}
 		<p class="theme-text-muted text-xs" role="status" aria-live="polite">{countLabel}</p>
 	{/if}
 
@@ -102,12 +110,7 @@
 			viewportId="bounded-collection"
 			maxHeight="20rem"
 		>
-			<ul
-				class={presentation === 'compact'
-					? 'flex flex-wrap items-center gap-x-4 gap-y-1'
-					: 'space-y-2'}
-				aria-label={`${title} results`}
-			>
+			<ul class={listClasses} aria-label={`${title} results`}>
 				{#each filteredRows as row, index (row.key)}
 					{#if row.groupLabel && row.groupLabel !== filteredRows[index - 1]?.groupLabel}
 						<li aria-hidden="true" class="px-1 pt-2 first:pt-0">
@@ -121,12 +124,7 @@
 			</ul>
 		</BoundedCollectionRegion>
 	{:else}
-		<ul
-			class={presentation === 'compact'
-				? 'flex flex-wrap items-center gap-x-4 gap-y-1'
-				: 'space-y-2'}
-			aria-label={`${title} results`}
-		>
+		<ul class={listClasses} aria-label={`${title} results`}>
 			{#each filteredRows as row, index (row.key)}
 				{#if row.groupLabel && row.groupLabel !== filteredRows[index - 1]?.groupLabel}
 					<li aria-hidden="true" class="px-1 pt-2 first:pt-0">

@@ -3,6 +3,7 @@ import CharacterSheetStory from './character-sheet-story.svelte';
 import { saturatedCharacter5e2014 } from '../../../../fixtures/saturatedCharacter.5e2014';
 import {
 	historicalBryltin as bryltin,
+	historicalTheren as theren,
 	historicalZindra as zindra
 } from '../../../../fixtures/historical-examples';
 
@@ -25,3 +26,24 @@ type Story = StoryObj<typeof meta>;
 export const Saturated: Story = {};
 export const Bryltin: Story = { args: { fixture: bryltin } };
 export const Zindra: Story = { args: { fixture: zindra } };
+
+// Pair two feature-owning classes with temporary state in one isolated example.
+export const Theren: Story = {
+	args: {
+		fixture: {
+			...theren,
+			systemData: {
+				...theren.systemData,
+				combat: { ...theren.systemData.combat, conditions: ['Prone', 'Poisoned'] }
+			}
+		}
+	},
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'Open Wizard by tapping Evocation, add a note to its level and close Detail. Try the note count, keyboard entry and focus return. Compare with inline editing in Conditions.'
+			}
+		}
+	}
+};

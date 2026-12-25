@@ -10,7 +10,7 @@ The current application preserves the D&D 5e 2014 baseline and includes the BL-0
 
 The [recommended sequence](backlog.md#next-recommended-sequence) resumes the BL-072 three-system readiness proposal now that Home filters and search (`BL-097`) and the fourteen-character playable one-shot roster (`BL-098`) are complete. BL-081 remains the final feedback gate before invitations. Defer contextual rules inside editing (BL-087) and dialog footer alignment (BL-092) until after the playtest unless rehearsal reveals a blocker.
 
-The owner approved BL-089 on 2026-11-06. Shared boolean and text controls support both editions’ live-state Inspiration and 2024 Conditions on ordinary sheets, with optional-value protection and consistent mobile sizing. Manual 2014 Conditions is an optional [BL-099 stretch goal](backlog.md#track-dd-2014-conditions-in-live-state).
+The owner approved BL-089 on 2026-11-06. Shared boolean and text controls support both editions’ live-state Inspiration and 2024 Conditions on ordinary sheets, with optional-value protection and consistent mobile sizing. On 2026-12-25 the owner approved the integrated [BL-099](../openspec/changes/archive/2026-12-25-bl-099-track-2014-conditions/verify.md) changes to the 2014 sheet. Gridded Collection supports manual Conditions, and each grouped class button opens Detail from anywhere in its summary.
 
 The owner approved BL-088’s ordinary-sheet rollout on 2026-12-06. Both D&D editions use direct field activation and focused Detail contexts. See the [archived review and verification](../openspec/changes/archive/2026-12-06-bl-088-improve-field-editing-ergonomics/verify.md).
 
