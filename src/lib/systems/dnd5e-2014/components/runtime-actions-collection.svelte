@@ -152,11 +152,7 @@
 	{/if}
 {/snippet}
 
-{#snippet actionRows(
-	items: ReadonlyArray<RuntimeActionRow | PrioritizedActionRow>,
-	compact: boolean,
-	label: string
-)}
+{#snippet actionRows(items: ReadonlyArray<RuntimeActionRow | PrioritizedActionRow>, label: string)}
 	<ul class="space-y-2" aria-label={label}>
 		{#each items as action, index (action.id)}
 			{@const group = 'groupLabel' in action ? action.groupLabel : undefined}
@@ -198,11 +194,7 @@
 							/>
 						{/if}
 						{#if action.notes}
-							<p
-								class={compact
-									? 'theme-text-muted mt-1 truncate text-sm italic'
-									: 'theme-text-muted mt-1 whitespace-pre-line text-sm italic'}
-							>
+							<p class="theme-text-muted mt-1 whitespace-pre-line text-sm italic">
 								{action.notes}
 							</p>
 						{/if}
@@ -282,10 +274,10 @@
 					Showing {previewRows.length} of {filteredRows.length} actions. Search above or browse all below.
 				</p>
 			{/if}
-			{@render actionRows(previewRows, true, 'Runtime actions preview')}
+			{@render actionRows(previewRows, 'Runtime actions preview')}
 		{/snippet}
 		{#snippet results()}
-			{@render actionRows(filteredRows, false, 'Runtime actions results')}
+			{@render actionRows(filteredRows, 'Runtime actions results')}
 		{/snippet}
 		{#snippet focusedActions()}
 			{@render actions(true)}

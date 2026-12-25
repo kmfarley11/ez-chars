@@ -6,6 +6,8 @@
 
 ### On your phone
 
+**Check the build first.** Release `1798164217946` (`a3c7f23`) is the one-line baseline. For [F04](#inline-roll-readability), use the local proof at 360 × 800 or the new release in the deployment handoff. If Fire Bolt ends in an ellipsis on the baseline, that is expected. No roster reset is needed to update the layout.
+
 1. Open the app **online** in the browser or Home Screen app you want to test. In **More options (⋯) → Offline & Install**, compare **Release** at the bottom with the number in the handoff. If older, save drafts, close other ez-chars tabs and choose **Check for updates**. When ready, choose **Update & reload** and check the number again.
 2. Use a disposable browser profile with the current examples. An update preserves existing characters. If your roster is older or contains edits you care about, use a fresh browser profile for this test. **No reset or Replace All needed.** A private tab is fine for a short online check if you keep it open through reload. Its data may disappear when closed.
 3. Use your normal phone width. [Try the prompts](#first-sitting) and leave desktop for later. Even one observation helps. If you only have a minute, try Tamsin.
@@ -40,7 +42,7 @@ Approving priorities only selects the next work. The [runtime proof](#first-sitt
 
 ## First sitting
 
-**Budget about 10 minutes.** This is a solo usability check on the existing v0 format. No adventure, group, survey or new character is needed. Stop after any prompt. The agent records where to resume. A skipped prompt stays pending.
+**Budget about 10 minutes.** For the December 25 review, start with the [short inline roll comparison](#inline-roll-readability) using prompts 1 and 4. This is a solo usability check on the existing v0 format. No adventure, group, survey or new character is needed. Stop after any prompt. The agent records where to resume. A skipped prompt stays pending.
 
 **Owner prompts.** [Open the app](https://kmfarley11.github.io/ez-chars/) on your phone. Use 360 × 800 if emulating. Try the following in your own order, without looking at the expected route first.
 
@@ -58,6 +60,20 @@ Approving priorities only selects the next work. The [runtime proof](#first-sitt
 **Runtime ergonomics decision — pending.** The agent tested the working tree on `affb6b9` at 360 × 800 and 1280 × 800. Record the build actually tried, observations, requested changes and explicit decision here. Approval unlocks wider v0 checks and compatibility preparation only. The other systems, device evidence and handoff decision remain pending.
 
 **Local alternative for agents.** Run `npm run dev` and use the printed origin at `/ez-chars/` in a fresh disposable browser profile with the fourteen defaults. Prepare both widths, a before/after comparison and known limitations. Use the [production build](../../../docs/verification.md#offline-cold-launch) for offline checks. The development server omits offline preparation.
+
+### Inline roll readability
+
+**F04 · December 24 owner request · task 1.4 review pending.** The owner wants to see the dice and modifiers while deciding what to roll. On the baseline, Tamsin's phone preview exposed the name and target but needed Detail for the complete attack and damage. The [local comparison](#f04-measurements) checks the full authored description in that same preview. No owner device result or approval has been recorded.
+
+**December 25 evening — short owner review.** Use the same fresh roster and [setup](#on-your-phone) as the first sitting. Confirm which build shows the revised proof before comparing it with the one-line preview on `a3c7f23`. Use the local alternative above for an unpublished proof.
+
+- On Tamsin, try prompt 1 without opening Detail. Can you call the attack and damage, then find another action? Note any extra scrolling or lost place.
+- Compare Doran's Greataxe. Can you tell which damage applies while raging? If time permits, try Maren's unpinned spell from prompt 2. Report the hardest row to scan.
+- If you have another minute, find Rowan’s Longsword critical range. On Maren, find Spiritual Weapon’s casting restriction, then reach Browse. Which extra lines helped, and which made the next action harder to find?
+
+**Agent comparison.** On the D&D 2014 sheet at 360 × 800 and 1280 × 800, check the rendered text before opening Detail. Fire Bolt should show the 120 ft target, +5 spell attack, 1d10 fire and ignition text. Check Greataxe (+5 to hit, 1d12+3 or 1d12+5 while raging), Rowan's Longsword (including the critical range) and Maren's Spiritual Weapon (+5, 1d8+3 and the casting restriction). Record clipping, how far the next choice and Browse move, and whether Pin, Source, Detail and keyboard return still work. Keep the five-item preview and check Search and Browse. Text presence alone cannot establish visibility.
+
+**December 26 morning — triage and retest.** Record the revision, device, result and owner decision. Keep wrapping if it helps and the next choice remains easy to find. If the extra height hurts, bring the affected row and the [concise summary preference](../../../docs/backlog.md#harden-the-three-system-external-playtest-matrix) to triage. Distinguish a failed one-command requirement from a preference for zero commands. Protect time for blockers and offline rehearsal. After explicit 1.4 approval, compare Mira's Fire Bolt and Vale's Longsword strike in 1.5 and carry the findings into the [compact sheet proof](../../../docs/backlog.md#compact-sheet-proof).
 
 ### Earlier evidence to reproduce
 
@@ -137,8 +153,11 @@ The agent appends dated rounds below. Keep original reports, decisions and retes
 | F01 | Agent reproduced clipped names and cramped text even on Doran. [Measurements](#results) | Layout bug      | P0. Obscures the opening choice on a phone.                                                   | BL-072 proof lets Pin and Source wrap below the text and moves Target and Detail up. | Pending        | Four primary moves checked at both widths. Owner to compare Tamsin and Doran. |
 | F02 | Owner suspected missing spells on Maren. Agent found all 13 in the complete list.       | Discoverability | Provisional P1. Search and Browse both work. Escalate if a needed action remains unreachable. | BL-072 proof labels the partial preview.                                             | Pending        | Try Lesser Restoration without guidance.                                      |
 | F03 | Agent counted three commands to save a clue.                                            | Usability       | P0. Exceeds the two-command limit.                                                            | BL-072 proof adds direct quick entry on the scratchpad.                              | Pending        | Saved in two commands on empty and populated scratchpads.                     |
+| F04 | [Dense phone rows shorten the roll on the baseline](#inline-roll-readability).          | Usability       | Provisional P1. Detail meets the one-command limit but interrupts the roll.                   | BL-072 task 1.4. Compare wrapping with the one-line preview.                         | Pending        | [Local proof checked](#f04-measurements). Awaiting owner feedback.            |
 
 **Round 1 · 2026-12-24.** Local v0 proof on `affb6b9`, followed by owner-authorized WIP deployment for phone review. The entries above describe the initial proof and its [agent checks](#results). Resume at task **1.4** with the [first sitting](#first-sitting), starting with Tamsin. No owner prompts completed yet. Record the release actually tested and review the whole batch together before any revisions or detour.
+
+**December 24 update.** Resume at **1.4** with [F04](#inline-roll-readability). Compare the local revision against the one-line baseline on `a3c7f23`. F01–F03 and the gate remain open. Review findings together before revising the proof or proceeding to 1.5.
 
 ## Readiness summary
 
@@ -196,6 +215,27 @@ Use `npm run storybook` at port 6006. Under **Systems**, use **D&D 2014 / Charac
 - **2026-12-23 local retest** — The menu and sheet dismissal checks above passed in Chromium, Firefox and WebKit on the final static output. No viewport-specific absence reproduced. The live site and physical devices still need the checks above after deployment.
 
 ## Results
+
+### F04 measurements
+
+**2026-12-24 · Agent comparison.** Fresh disposable profiles on `a3c7f23` and the local F04 revision using `npm run dev` at `/ez-chars/`. On macOS arm64, Playwright Chromium 160.0.8195.19, open each 2014 player from Home and scroll to Runtime actions. At 360 × 800 with touch, measure from the tested row’s top to the next action button and from the preview list’s top to Browse. Values are CSS pixels, baseline → F04. They measure placement, not the number of swipes.
+
+| Move                     | Readable inline after wrapping                         | Row height | Next action | Browse          |
+| ------------------------ | ------------------------------------------------------ | ---------- | ----------- | --------------- |
+| Tamsin · Fire Bolt       | 120 ft, +5 attack, 1d10 fire and ignition              | 191 → 231  | 208 → 248   | 1,063 → 1,263   |
+| Doran · Greataxe         | Both damage values and Reckless already visible        | 315 → 315  | 332 → 332   | All four inline |
+| Rowan · Longsword        | Damage, Dueling and 19–20 critical range               | 195 → 235  | 212 → 252   | 1,092 → 1,272   |
+| Maren · Spiritual Weapon | Attack, force damage, duration and casting restriction | 212 → 272  | 253 → 313   | 1,085 → 1,325   |
+
+All four descriptions fit without clipping or horizontal page scrolling. The three dense previews still show five actions. Their Browse buttons moved 180–240 px lower. At 1280 × 800 with keyboard the four row heights and next-action offsets were unchanged. Eight temporary comparison cases per build measured layout. On F04 they also checked Detail, Source menu dismissal, focus return, search, Pin and Unpin, and Browse where present. Searching Maren for `lesser restoration` still found the unpinned choice.
+
+The new Fire Bolt overflow assertion failed against the baseline. Its 489 px line was squeezed into 184 px. The trace was preserved separately before rerunning. The focused test now checks both dimensions of Fire Bolt and Spiritual Weapon text before Detail. It passed on Chromium, Firefox, WebKit and Mobile Chrome. Repeat with `node_modules/.bin/playwright test tests/wizardProof.smoke.spec.ts --grep "phone action previews" --workers=1`.
+
+**Decision pending.** This 2014 proof deliberately tests an exception to the [single-line preview requirement](../../specs/dense-collection-interaction/spec.md#requirement-phone-sized-collection-cards-preserve-at-a-glance-priority). Review the added scrolling before retaining it. Keep task 1.4 open for the owner. The comparison does not establish physical-device or assistive-technology results.
+
+**2026-12-24 · F04 verification.** `npm run verify:smoke` passed with zero Svelte diagnostics, clean cached lint, 563 unit tests, 141 Chromium passes with five skips and 119 Storybook passes. Full `npm run lint` and strict BL-072 validation passed. The Svelte autofixer found no issues and flagged the existing lint suppressions previously checked against local ESLint. Tailwind reported no canonical class changes.
+
+### Earlier checks
 
 **2026-12-24 — WIP release preparation.** The pre-commit production build passed local checks for the [phone test drive](#on-your-phone). Worker type checking passed. Both HTML entries and the retirement worker were present. Packaged documents and five PDF.js support directories matched their sources, and local-only documents were absent. The final static Chromium suite passed 23/23. Desktop and mobile Chromium preview checks passed 19 with one desktop-only skip, including deep links, references, phone actions and quick notes. These checks used local production output. The deployment rebuilds after commit to include the WIP revision in About. Record the actual phone result and release number separately.
 

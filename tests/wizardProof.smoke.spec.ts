@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 import { e2eCharacter } from './fixtures/characters';
 import { expectNoBrowserErrors, installBrowserErrorGuard } from './browserTestGuards';
 
@@ -61,21 +61,30 @@ test.afterEach(({ page }) => {
 	expectNoBrowserErrors(page);
 });
 
-test('phone action previews expose the target, full effect in one tap and remaining spells', async ({
+async function expectUnclipped(text: Locator) {
+	await expect(text).toBeVisible();
+	// An ellipsis or line clamp can hide the roll even when the text matches.
+	expect(
+		await text.evaluate(
+			(el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight
+		),
+		`Clipped text in ${text}`
+	).toBe(true);
+}
+
+test('phone action previews show rolls inline and keep Detail and remaining spells reachable', async ({
 	page
 }) => {
 	await page.setViewportSize({ width: 360, height: 800 });
 	await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-wizard');
 	const actions = page.getByRole('region', { name: 'Runtime actions', exact: true });
-	const fireBolt = actions.getByRole('button', { name: 'Open Fire Bolt', exact: true });
-	const target = actions
-		.getByText('Target: One creature or object within 120 ft')
-		.filter({ visible: true });
-	await expect(target).toBeVisible();
-	// Page overflow alone misses a label squeezed between Pin and Source.
-	for (const text of [fireBolt, target]) {
-		expect(await text.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-	}
+	const preview = actions.getByRole('list', { name: 'Runtime actions preview' });
+	const fireBolt = preview.getByRole('button', { name: 'Open Fire Bolt', exact: true });
+	await expectUnclipped(fireBolt);
+	await expectUnclipped(preview.getByText('Target: One creature or object within 120 ft'));
+	await expectUnclipped(
+		preview.getByText('+5 spell attack · 1d10 fire. Ignites unattended flammables.')
+	);
 	await fireBolt.click();
 	const detail = page.getByRole('dialog', { name: 'Fire Bolt', exact: true });
 	await expect(detail.getByText('One creature or object within 120 ft')).toBeInViewport();
@@ -84,6 +93,9 @@ test('phone action previews expose the target, full effect in one tap and remain
 
 	await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-cleric');
 	await expect(actions.getByText('Showing 5 of 16 actions.')).toBeVisible();
+	await expectUnclipped(
+		preview.getByText(/\+5 spell attack · 1d8\+3 force .*Casting turn: only 1-action cantrips/)
+	);
 	await expect(actions.getByRole('button', { name: /^Open / })).toHaveCount(5);
 	await actions.getByRole('button', { name: 'Browse all 16 items' }).click();
 	const browse = page.getByRole('dialog', { name: 'Runtime actions', exact: true });
