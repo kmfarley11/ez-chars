@@ -196,6 +196,7 @@
 <DialogShell
 	bind:this={browseDialog}
 	bind:open={focusedOpen}
+	reading
 	{title}
 	closeText={`Close ${title}`}
 	fullHeightMobile={true}

@@ -1,6 +1,7 @@
 <script>
 	import NavBar from '$lib/components/NavBar.svelte';
 	import { onMount } from 'svelte';
+	import { scrollY } from 'svelte/reactivity/window';
 	import { initializeTheme } from '$utils/theme';
 	import { startOffline } from '$lib/offline/client';
 	import StorageRecoveryNotice from './components/storage-recovery-notice.svelte';
@@ -8,6 +9,8 @@
 	import '../app.css';
 
 	let { children } = $props();
+	let headerHeight = $state(0);
+	const headerVisible = $derived(Math.max(0, headerHeight - (scrollY.current ?? 0)));
 
 	onMount(() => {
 		initializeTheme();
@@ -15,18 +18,19 @@
 	});
 </script>
 
-<div class="theme-page">
-	<NavBar />
-	<NoticeBanner title="Pre-Release Playtest" role="alert">
-		<p>
-			The app is in an active pre-release phase. Data preservation between exports and imports is
-			not guaranteed during ongoing updates.
-		</p>
-		<p>
-			Known preview issue: Firefox on macOS may glitch during rapid character-sheet scrolling. Try a
-			different browser if encountered.
-		</p>
-	</NoticeBanner>
-	<StorageRecoveryNotice />
+<div class="theme-page" style:--header-visible={`${headerVisible}px`}>
+	<div bind:clientHeight={headerHeight} class="flow-root">
+		<NavBar />
+		<NoticeBanner title="Pre-Release Playtest" role="alert">
+			<p>
+				The app is in an active pre-release phase. Data preservation between exports and imports is
+				not guaranteed.
+			</p>
+			<p>
+				Known preview issue: Firefox on macOS may glitch during rapid character-sheet scrolling.
+			</p>
+		</NoticeBanner>
+		<StorageRecoveryNotice />
+	</div>
 	{@render children()}
 </div>

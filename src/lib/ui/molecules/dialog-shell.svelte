@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
 	import { createScrollAffordanceAttachment } from '$lib/ui/molecules/scroll-affordance';
+	import { getReadingTool } from './reading-tool';
 
 	interface Props {
 		open?: boolean;
 		onClose?: () => void;
 		onOpened?: () => void;
 		actions?: Snippet<[() => void]>;
+		reading?: boolean;
 		children?: Snippet;
 		closeText?: string;
 		splitFooter?: boolean;
@@ -35,6 +37,7 @@
 		onClose,
 		onOpened,
 		actions,
+		reading = false,
 		children,
 		closeText = 'Close',
 		splitFooter = false,
@@ -51,6 +54,9 @@
 		onBack,
 		onCancel
 	}: Props = $props();
+
+	const readingTool = getReadingTool();
+	const showTool = $derived(open && reading && !!readingTool);
 
 	let dialogEl: HTMLDialogElement | undefined = $state();
 	let headingEl: HTMLHeadingElement | undefined = $state();
@@ -162,6 +168,7 @@
 	bind:this={dialogEl}
 	class="dialog-shell theme-dialog theme-dialog-backdrop {mobileClasses}"
 	class:dialog-shell-workspace={workspace}
+	class:dialog-reading={showTool}
 	style:--workspace-width={workspaceWidth ? `${workspaceWidth}px` : undefined}
 	{@attach workspace || contentFillsSpace ? fitPhoneViewport : () => {}}
 	aria-label={title}
@@ -243,6 +250,7 @@
 					{closeText}
 				</button>
 				{@render actions?.(handleCloseAction)}
+				{#if showTool}{@render readingTool?.()}{/if}
 			</div>
 		</div>
 	{/if}
@@ -297,6 +305,18 @@
 		margin-top: 0.5rem;
 		border-top: 1px solid var(--color-surface-border);
 		padding-top: 0.75rem;
+	}
+
+	.dialog-reading .dialog-shell-scroll-viewport::after {
+		content: '';
+		display: block;
+		height: var(--reading-clearance, 0px);
+	}
+
+	@media (max-width: 44rem) {
+		.dialog-reading .dialog-shell-separated-footer {
+			padding-inline-start: 3rem;
+		}
 	}
 
 	.dialog-shell-fill-layout {

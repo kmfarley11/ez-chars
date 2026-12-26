@@ -12,6 +12,7 @@
 	} from '$storage/store.js';
 
 	import BaseButton from '$lib/ui/atoms/base-button.svelte';
+	import DiceSurface from '$lib/dice/dice-surface.svelte';
 	import CharacterList from './components/CharacterList.svelte';
 	import MenuItemButton from '$lib/ui/molecules/menu-item-button.svelte';
 	import MenuButton from '$lib/ui/molecules/menu-button.svelte';
@@ -291,6 +292,8 @@
 		</div>
 	{/if}
 </div>
+
+<DiceSurface />
 
 <DialogShell
 	bind:open={resetOpen}

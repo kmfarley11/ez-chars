@@ -32,7 +32,7 @@ Character data created during this phase is experimental and is not guaranteed t
 - meet the mobile, keyboard, touch, assistive-technology, empty-state, and error-handling gates in PRD v1;
 - use Storybook and black-box browser tests for isolated and end-to-end evidence where appropriate.
 
-**Cruise playtest stretch goals** — Use the [BL-072 phone review](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#inline-roll-readability) and sparse GM checks to guide the [compact sheet comparison](backlog.md#compact-sheet-proof) before spending spare time on [instant offline dice rolls, manual 2014 Conditions, a phone section description experiment and session-only Rules page recall](backlog.md#desired-before-the-cruise-playtest-if-time-permits), in that order. Include any selected improvements in the final offline phone rehearsal. The [required playtest contract](vision/PRD-v1.md#explicit-non-goals) and invitation criteria stay unchanged.
+**Cruise playtest** — [Offline dice rolling](../openspec/specs/dice-rolling/spec.md) is available on Home and all three sheets. Include first rolls and reading dialogs in the final offline phone rehearsal. Use the [BL-072 phone review](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#inline-roll-readability) and sparse GM checks to guide the [compact sheet comparison](backlog.md#compact-sheet-proof) before the remaining [stretch goals](backlog.md#desired-before-the-cruise-playtest-if-time-permits). Try short phone section descriptions first, then session-only Rules page recall. The [required playtest contract](vision/PRD-v1.md#explicit-non-goals) and invitation criteria stay unchanged.
 
 ## Out Of Scope
 

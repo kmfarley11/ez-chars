@@ -377,6 +377,7 @@
 	bind:open
 	bind:scrollTop
 	splitFooter={removeInFooter}
+	reading={!editor && !operation && !pending && !removingRecord && !reference}
 	title={reference?.resource.title ?? model.title}
 	fullHeightMobile
 	wide={!!reference}

@@ -2,12 +2,14 @@
 
 **Status:** Automated implementation resolved; physical-device and screen-reader review retained before external playtesting  
 **Audit date:** 2026-08-02
-**Last reviewed:** 2026-12-13
+**Last reviewed:** 2026-12-25
 **Scope:** Current home-to-character-sheet flow, including dense inventory/spell browsing and 2014 landmark navigation, on the phone-sized, coarse-pointer presentation
 
 This is a bounded audit of control families, not an inventory of every repeated character record. A family is complete only when its accessible name, touch geometry, keyboard order, automated evidence, and any manual-only conclusion are accounted for.
 
 ## Evidence
+
+- **BL-095 Dice (2026-12-25)** — The launcher, die buttons, result pin, Clear and Close inherit BaseButton targets. The native **Dice per roll** selector uses the same 44 px coarse-pointer minimum. The slim Clear pill sits inside its full target. [Catalog checks](../tests/catalog/dice-tray.spec.ts) cover sizing, reduced motion and repeated announcements in the status region. [App checks](../tests/dice.smoke.spec.ts) cover Escape, focus return, phone rotation and the outline beside Dice. No new exception. Physical tapping and spoken output still need human review.
 
 - **BL-071 Shadowdark:** The ordinary sheet inherits landmark navigation, inline HP editing, row activation, note editing and focus return from shared controls. The publisher link uses the shared touch-target class. The [rollout review card](../openspec/changes/archive/2026-12-14-bl-071-add-shadowdark-sheet/verify.md) records browser coverage. BL-072 retains physical-device and assistive-technology review.
 

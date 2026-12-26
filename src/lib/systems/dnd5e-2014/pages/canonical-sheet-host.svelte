@@ -5,7 +5,10 @@
 	import type { CharacterDocument5e2014 } from '../../../../schema';
 	import type { SheetNavigationHost } from '$lib/navigation/sheet-navigation-host';
 	import { createCanonicalSheetState } from '$lib/storybook/canonical-sheet-state';
-	let { fixture }: { fixture: CharacterDocument5e2014 } = $props();
+	let {
+		fixture,
+		showGuidance = true
+	}: { fixture: CharacterDocument5e2014; showGuidance?: boolean } = $props();
 	const sandbox = $derived(
 		createCanonicalSheetState<CharacterDocument5e2014>($state.snapshot(fixture))
 	);
@@ -63,6 +66,7 @@
 
 <StorySurface>
 	<section
+		hidden={!showGuidance}
 		aria-label="Canonical example guidance"
 		class="theme-muted-surface m-3 space-y-2 rounded-md border p-3 text-sm"
 	>
@@ -104,7 +108,11 @@
 			</li>
 		</ul>
 	</section>
-	<div class="m-3 flex flex-wrap items-center gap-3" aria-label="Sandbox controls">
+	<div
+		hidden={!showGuidance}
+		class={['m-3 flex-wrap items-center gap-3', { flex: showGuidance }]}
+		aria-label="Sandbox controls"
+	>
 		<BaseButton onclick={reset}>Reset example</BaseButton>
 		<label class="touch-target flex cursor-pointer items-center gap-2">
 			<input type="checkbox" bind:checked={rejectSaves} />Reject character saves

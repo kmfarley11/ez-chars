@@ -159,6 +159,7 @@
 {#if focusedOpen}
 	<DialogShell
 		bind:open={focusedOpen}
+		reading
 		bind:scrollTop={focusedScrollTop}
 		{title}
 		closeText={`Close ${title}`}

@@ -106,7 +106,7 @@
 				<!-- eslint-disable svelte/no-navigation-without-resolve -->
 				<a
 					href={homeHref}
-					class="theme-link touch-target flex min-h-9 items-center gap-2 rounded-md px-2 text-sm font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
+					class="theme-link touch-target flex min-h-9 items-center gap-2 rounded-md px-2 text-sm font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-(--color-brand)"
 				>
 					<HomeIcon />
 					Home
@@ -118,7 +118,7 @@
 			<div>
 				<button
 					type="button"
-					class="theme-btn-dark touch-target btn min-h-9 w-full cursor-pointer rounded-md border px-2 py-1 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]"
+					class="theme-btn-dark touch-target btn min-h-9 w-full cursor-pointer rounded-md border px-2 py-1 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand)"
 					onclick={() => void selectLandmark(region, fromDialog)}
 				>
 					{region.label}
@@ -128,7 +128,7 @@
 						<li>
 							<button
 								type="button"
-								class="theme-btn-light touch-target btn flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-md border px-2 py-1 text-left text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]"
+								class="theme-btn-light touch-target btn flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-md border px-2 py-1 text-left text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand)"
 								onclick={() => void selectLandmark(child, fromDialog)}
 							>
 								{#if child.icon}
@@ -166,7 +166,10 @@
 				{@render chevronLeft()}
 			</BaseButton>
 		</div>
-		<div class="p-1.5">
+		<!-- Extend the scroll range beneath an overlay without changing the outline's size. -->
+		<div
+			class="relative p-1.5 after:pointer-events-none after:absolute after:top-full after:left-0 after:h-(--outline-clearance) after:w-px"
+		>
 			{@render completeOutline(false)}
 		</div>
 	{:else}
@@ -182,7 +185,7 @@
 				<LandmarkIcon variant="outline" classes="h-5 w-5" />
 			</BaseButton>
 			{#if showsDestinationRail}
-				<div class="my-1 h-px w-8 bg-[var(--color-surface-border)]" aria-hidden="true"></div>
+				<div class="my-1 h-px w-8 bg-(--color-surface-border)" aria-hidden="true"></div>
 				{#each destinationLandmarks as landmark (landmark.fragmentId)}
 					<BaseButton
 						size="lg"

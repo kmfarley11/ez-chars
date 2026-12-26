@@ -22,7 +22,7 @@ The agent prepares the URL, named characters and before/after evidence. Compare 
 
 **Task 1.4 revision — [inline roll readability](verify.md#inline-roll-readability).** Compare the current one-line preview with full wrapping of the existing action notes in the [2014 Runtime Actions collection](../../../src/lib/systems/dnd5e-2014/components/runtime-actions-collection.svelte). Reuse the full list's text treatment within the same five-row phone preview. Preserve the authored wording, target, controls and access to Detail. Keep desktop and Doran's shorter list as comparisons. This isolates the cost of taller rows without parsing prose, changing fixtures or adding dice controls. Assess visibility before opening Detail separately from the one-command readiness limit.
 
-After 1.4 approval, use the 1.5 player and sparse GM observations to shape the [compact sheet comparison](../../../docs/backlog.md#compact-sheet-proof) ahead of optional dice work. Compare the same 2014 document and edits in both views, including which roll information remains visible. Keep the comparison isolated pending owner review. Defer a production toggle, wider rollout, automated summaries and source synchronization.
+After 1.4 approval, use the 1.5 player and sparse GM observations to shape the [compact sheet comparison](../../../docs/backlog.md#compact-sheet-proof) before the remaining stretch goals. Compare the same 2014 document and edits in both views, including which roll information remains visible. Keep the comparison isolated pending owner review. Defer a production toggle, wider rollout, automated summaries and source synchronization.
 
 ### Rehearse all three systems in short sittings
 
@@ -42,7 +42,7 @@ Triage each report by the effect on the playtest. Separate the observed problem 
 
 Keep fixes to existing readiness requirements in BL-072. Route independent work through the [backlog workflow](../../../docs/backlog.md#backlog-triage--refinement-workflow). Each separate OpenSpec change owns its scope, spec deltas, approvals and archive. Record the paused task, last tested build, affected checks and return point here in [verify.md](verify.md#feedback-and-triage). Another change can finish while this one stays open. Resume BL-072 explicitly, compare any overlapping requirements with the latest main specs and repeat affected checks on the combined build. A side change cannot approve a paused checkpoint.
 
-For example, after the first review and initial device checks the owner may choose [BL-095](../../../docs/backlog.md#roll-dice-offline-from-home-and-any-character-sheet). On return, check the Dice control against the outline and Rules on short screens, focus and scroll after dismissal, and offline launch on Home and all three sheets. Keep unrelated evidence linked to its original revision. Revisit compatibility approval if a change affects the reviewed layouts, writes or rollback assumptions.
+The owner approved the [BL-095 dice roller](../archive/2026-12-25-bl-095-offline-dice-roller/verify.md#evidence-and-handoff) during task 1.4. On the combined build, check the Dice control against the outline and Rules on short screens, focus and scroll after dismissal, and offline launch on Home and all three sheets. Keep unrelated evidence linked to its original revision. Revisit compatibility approval if a change affects the reviewed layouts, writes or rollback assumptions.
 
 ### Mixed-system compatibility proof
 

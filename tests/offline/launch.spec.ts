@@ -143,6 +143,39 @@ test('a missing reader file and then a captive portal leave the app usable', asy
 	]);
 });
 
+test('first dice rolls on Home and every sheet work after a Home-only offline restart', async ({
+	page,
+	context,
+	site
+}) => {
+	// Leave both books unavailable and never touch the dice or sheet routes online.
+	site.failures.add('pdfjs/wasm/openjpeg.wasm');
+	await page.goto(site.home);
+	await expect((await preparation(page)).getByText('App ready offline')).toBeVisible();
+	expect(site.transfers.some(({ file }) => file.endsWith('.pdf'))).toBe(false);
+	site.network.disconnected = true;
+	await context.setOffline(true);
+	await page.close();
+	const cold = await context.newPage();
+	for (const route of [
+		'',
+		'charsheets/5e?id=char-5e-2014-wizard',
+		'charsheets/5e2024?id=char-5e-2024-representative',
+		'charsheets/shadowdark?id=char-shadowdark-crawler'
+	]) {
+		await cold.goto(site.home + route);
+		const dice = cold.getByRole('button', { name: 'Dice', exact: true });
+		await expect(dice).toHaveText('');
+		await dice.click();
+		const tray = cold.getByRole('group', { name: 'Dice tray' });
+		await tray.getByRole('button', { name: 'Roll d20', exact: true }).click();
+		await expect(tray.getByRole('button', { name: /^Pin result ([1-9]|1\d|20)$/ })).toBeVisible();
+		await tray.getByRole('combobox', { name: 'Dice per roll' }).selectOption({ label: '3×' });
+		await tray.getByRole('button', { name: 'Roll 3d6' }).click();
+		await expect(tray.getByRole('status')).toContainText('Rolled 3d6');
+	}
+});
+
 test('Home alone enables a cold offline launch, a saved note and full-book Find', async ({
 	page,
 	context,

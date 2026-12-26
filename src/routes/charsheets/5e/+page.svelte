@@ -6,6 +6,7 @@
 	import CharacterRouteNotice from '../../components/character-route-notice.svelte';
 	import CharacterSheet from '$lib/systems/dnd5e-2014/pages/character-sheet.svelte';
 	import { createAppSheetNavigationHost } from '../../sheet-navigation-host';
+	import DiceSurface from '$lib/dice/dice-surface.svelte';
 
 	const { data }: { data: { id: string | null } } = $props();
 	const requestedCharacterId = $derived(data.id?.trim() ?? '');
@@ -30,5 +31,7 @@
 {#if !char}
 	<CharacterRouteNotice requestedId={requestedCharacterId} character={selected} />
 {:else}
-	{#key char.meta.id}<CharacterSheet {owner} {navigation} />{/key}
+	{#key char.meta.id}
+		<DiceSurface><CharacterSheet {owner} {navigation} /></DiceSurface>
+	{/key}
 {/if}
