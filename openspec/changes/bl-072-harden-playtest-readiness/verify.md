@@ -1,12 +1,12 @@
 # BL-072 rehearsal record
 
-**2026-12-24 · D&D 2014 phone test drive · WIP**
+**December 25 mobile triage accepted · D&D 2014 ergonomics proof in progress**
 
-[Open the app](https://kmfarley11.github.io/ez-chars/) · [Skip to the four prompts](#first-sitting) · [How feedback works](#feedback-and-triage)
+[Open the app](https://kmfarley11.github.io/ez-chars/) · [Next phone review](#ergonomics-review) · [Four prompts](#first-sitting) · [How feedback works](#feedback-and-triage)
 
 ### On your phone
 
-**Check the build first.** Release `1798164217946` (`a3c7f23`) is the one-line baseline. For [F04](#inline-roll-readability), use the local proof at 360 × 800 or the new release in the deployment handoff. If Fire Bolt ends in an ellipsis on the baseline, that is expected. No roster reset is needed to update the layout.
+**Check the build first.** Release `1798164217946` (`a3c7f23`) is the one-line baseline. Use the revision or release named in the latest proof handoff. A local revision alone says nothing about what is deployed. If Fire Bolt ends in an ellipsis on the baseline, that is expected. No roster reset is needed to update the layout.
 
 1. Open the app **online** in the browser or Home Screen app you want to test. In **More options (⋯) → Offline & Install**, compare **Release** at the bottom with the number in the handoff. If older, save drafts, close other ez-chars tabs and choose **Check for updates**. When ready, choose **Update & reload** and check the number again.
 2. Use a disposable browser profile with the current examples. An update preserves existing characters. If your roster is older or contains edits you care about, use a fresh browser profile for this test. **No reset or Replace All needed.** A private tab is fine for a short online check if you keep it open through reload. Its data may disappear when closed.
@@ -17,7 +17,7 @@ This is an interim owner review. Physical-device evidence and both compatibility
 
 ## The review loop at a glance
 
-Start with the [10-minute test drive](#first-sitting). Coming back after a break? Pick up at the last [round log](#round-log) entry.
+Start with the [10-minute test drive](#first-sitting). Returning after the dice work? See the [current handoff](#current-handoff).
 
 ```mermaid
 flowchart TD
@@ -38,11 +38,11 @@ flowchart TD
 
 Use [triage](#feedback-and-triage) to park optional ideas without holding up the next round. For a detour like **BL-095 dice**, log the paused task and build first. On return, try rolling offline and check that closing the tray leaves you in the same place on the sheet.
 
-Approving priorities only selects the next work. The [runtime proof](#first-sitting), [compatibility proof](#mixed-system-compatibility-proof) and [final review](#readiness-summary) each need their own decision.
+Approving priorities only selects the next work. Review [ergonomics](#ergonomics-review) at 1.4, then [compact presentation](#compact-review) at 1.5.2. The [compatibility proof](#mixed-system-compatibility-proof) at 2.3 and [final review](#readiness-summary) at 6.3 each need their own decision.
 
 ## First sitting
 
-**Budget about 10 minutes.** For the December 25 review, start with the [short inline roll comparison](#inline-roll-readability) using prompts 1 and 4. This is a solo usability check on the existing v0 format. No adventure, group, survey or new character is needed. Stop after any prompt. The agent records where to resume. A skipped prompt stays pending.
+**Budget about 10 minutes.** Start with the [short inline roll comparison](#inline-roll-readability) using prompts 1 and 4. This is a solo usability check on the existing v0 format. No adventure, group, survey or new character is needed. Stop after any prompt. The agent records where to resume. A skipped prompt stays pending.
 
 **Owner prompts.** [Open the app](https://kmfarley11.github.io/ez-chars/) on your phone. Use 360 × 800 if emulating. Try the following in your own order, without looking at the expected route first.
 
@@ -57,7 +57,7 @@ Approving priorities only selects the next work. The [runtime proof](#first-sitt
 
 **Compact view question.** If the sheet felt busy, which fields would you keep on screen for a first-timer’s first turn? What would you tuck away? Note whether the same sections got in the way on Doran and Tamsin. There is no compact toggle in this build.
 
-**Runtime ergonomics decision — pending.** The agent tested the working tree on `affb6b9` at 360 × 800 and 1280 × 800. Record the build actually tried, observations, requested changes and explicit decision here. Approval unlocks wider v0 checks and compatibility preparation only. The other systems, device evidence and handoff decision remain pending.
+**Runtime ergonomics decision — pending.** The agent tested the working tree on `affb6b9` at 360 × 800 and 1280 × 800. Record the build actually tried, observations, requested changes and explicit decision here. Approval unlocks the wider v0 checks in 1.5. The other systems, device evidence and handoff decision remain pending.
 
 **Local alternative for agents.** Run `npm run dev` and use the printed origin at `/ez-chars/` in a fresh disposable browser profile with the fourteen defaults. Prepare both widths, a before/after comparison and known limitations. Use the [production build](../../../docs/verification.md#offline-cold-launch) for offline checks. The development server omits offline preparation.
 
@@ -65,7 +65,7 @@ Approving priorities only selects the next work. The [runtime proof](#first-sitt
 
 **F04 · December 24 owner request · task 1.4 review pending.** The owner wants to see the dice and modifiers while deciding what to roll. On the baseline, Tamsin's phone preview exposed the name and target but needed Detail for the complete attack and damage. The [local comparison](#f04-measurements) checks the full authored description in that same preview. No owner device result or approval has been recorded.
 
-**December 25 evening — short owner review.** Use the same fresh roster and [setup](#on-your-phone) as the first sitting. Confirm which build shows the revised proof before comparing it with the one-line preview on `a3c7f23`. Use the local alternative above for an unpublished proof.
+**Short owner review.** Use the same fresh roster and [setup](#on-your-phone) as the first sitting. Confirm which build shows the revised proof before comparing it with the one-line preview on `a3c7f23`. Use the local alternative above for an unpublished proof.
 
 - On Tamsin, try prompt 1 without opening Detail. Can you call the attack and damage, then find another action? Note any extra scrolling or lost place.
 - Compare Doran's Greataxe. Can you tell which damage applies while raging? If time permits, try Maren's unpinned spell from prompt 2. Report the hardest row to scan.
@@ -73,7 +73,28 @@ Approving priorities only selects the next work. The [runtime proof](#first-sitt
 
 **Agent comparison.** On the D&D 2014 sheet at 360 × 800 and 1280 × 800, check the rendered text before opening Detail. Fire Bolt should show the 120 ft target, +5 spell attack, 1d10 fire and ignition text. Check Greataxe (+5 to hit, 1d12+3 or 1d12+5 while raging), Rowan's Longsword (including the critical range) and Maren's Spiritual Weapon (+5, 1d8+3 and the casting restriction). Record clipping, how far the next choice and Browse move, and whether Pin, Source, Detail and keyboard return still work. Keep the five-item preview and check Search and Browse. Text presence alone cannot establish visibility.
 
-**December 26 morning — triage and retest.** Record the revision, device, result and owner decision. Keep wrapping if it helps and the next choice remains easy to find. If the extra height hurts, bring the affected row and the [concise summary preference](../../../docs/backlog.md#harden-the-three-system-external-playtest-matrix) to triage. Distinguish a failed one-command requirement from a preference for zero commands. Protect time for blockers and offline rehearsal. After explicit 1.4 approval, compare Mira's Fire Bolt and Vale's Longsword strike in 1.5 and carry the findings into the [compact sheet proof](../../../docs/backlog.md#compact-sheet-proof).
+**Triage and retest.** Record the revision, device, result and owner decision. Keep wrapping if it helps and the next choice remains easy to find. If the extra height hurts, bring the affected row and the [concise summary preference](../../../docs/backlog.md#harden-the-three-system-external-playtest-matrix) to triage. Distinguish a failed one-command requirement from a preference for zero commands. Protect time for blockers and offline rehearsal. After explicit 1.4 approval, compare Mira's Fire Bolt and Vale's Longsword strike in 1.5 and carry the findings into the [compact sheet proof](../../../docs/backlog.md#compact-sheet-proof).
+
+### Ergonomics review
+
+**1.4 · pending revised proof.** The agent supplies the build, the two preview variants and any unresolved [device checks](#check-first). Take these in short sittings. Report where you got stuck, even if you skipped the rest.
+
+- On Tamsin, try Fire Bolt and a second move. Tap the description and padding. Expect the same action as tapping its name. Pin and Source should work independently. Scroll past a card without opening it.
+- Filter for Fire Bolt. Choose **View source** from the card and then from action Detail. Expect the linked spell each time. Back should preserve your place and filter. Try the separately labeled section jump, then repeat with Doran’s Greataxe. Neither path should refresh your action.
+- On Tamsin, scroll down in Other Gear Browse, then type `brass key` without scrolling back. Can you still see and reach the result with the keyboard up?
+- Compare five and three wrapped cards on Tamsin and Maren. Find Lesser Restoration and save the clue from the [first sitting](#first-sitting). Record any missed choices or extra scrolling. Compare spacing separately, including badge edges, enlarged text and accidental taps. Try the outline and Rules beside Dice in landscape.
+
+**Decision to record** — Which changes help, which need another pass, and which can wait? Record the build, unresolved issues and explicit 1.4 decision. Five stays the default pending review and any required spec revision.
+
+### Compact review
+
+**1.5.2 · pending 1.4 and wider checks.** First try Mira and Vale and switch between Bryltin, Zindra and Bram from Home. Record repeated searches and what the GM needed at a glance. The agent then supplies one [isolated 2014 comparison](../../../docs/backlog.md#compact-sheet-proof) using the same characters and accepted spacing and action count.
+
+- Try Doran’s turn, a second choice on Tamsin and an NPC switch to Bryltin in each layout. Find HP, a modifier and notes before anyone explains the outline. Compare one cue, then reversible section focus separately. Note lost context between an action and its source.
+- On Tamsin, find spent slots, all slot levels and editing. Find a cantrip and a learned spell independent of slots. Clear search and filters. Record anything you thought was missing.
+- Save the clue, start another edit and return to the full sheet. Check the saved text and draft. Count trips back to the full sheet and note what prompted each.
+
+**Decision to record** — Keep the current layout, request another comparison, defer to protect readiness work or recommend a separate rollout proposal. Record the explicit decision here. No compact mode ships from this review.
 
 ### Earlier evidence to reproduce
 
@@ -163,11 +184,17 @@ The agent appends dated rounds below. Keep original reports, decisions and retes
 
 **2026-12-25 · BL-095 integration handoff.** The local working tree on `fb68199` combines F04, the approved dice design and a concurrent Firefox banner wording change. [Dice verification](../archive/2026-12-25-bl-095-offline-dice-roller/verify.md#integrated-and-offline-checks) covers all three sheets, phone rotation, Conditions drafts and Undo, grouped class focus and cold offline first use. See the [full run and retests](../archive/2026-12-25-bl-095-offline-dice-roller/verify.md#full-verification--2026-12-25) for the interrupted Firefox reader test, Reset recurrence and development audit finding. Resume at **1.4** with Tamsin. On the handoff candidate repeat inline reading, scrolling, short-screen outline and Rules reach, dialog focus and offline first rolls on physical phones. No release or BL-072 approvals implied.
 
+### Current handoff
+
+**December 25 findings · priorities and destinations accepted.** Resume [task 1.3.1](tasks.md#1-prove-runtime-usability-on-the-current-roster) before returning to **1.4**. The planning baseline at `28fb91a` includes the BL-099 and BL-095 work. Keep the earlier measurements tied to their actual builds. Use [F05–F07](#check-first) to check possible blockers first, then F08–F11 and F15–F16 for the [ergonomics comparison](#ergonomics-review). F13–F14 and F17–F18 inform the [compact comparison](#compact-review). See the [backlog](../../../docs/backlog.md#harden-the-three-system-external-playtest-matrix) for deferred work.
+
+**When changing agents or branches**, pass the base and tested revision, any uncommitted paths, task and finding IDs, entry point, checks with results and gaps, and next owner decision. Review the actual diff against the current deltas. Append the next dated result here. Keep one writer per shared file and leave gates open until the owner decides.
+
 ### December 25 mobile triage
 
-**Owner report · task 1.4 · priorities proposed, awaiting review.** Rough mobile use on 2026-12-25. The owner identified iPhone Safari for the Rules issue and said Chrome seemed unaffected. Device, OS, browser versions, release, installed versus browser mode, specific records and offline state otherwise unconfirmed. No new agent device reproduction. The examples below are suggested retests. This report does not close F01–F04, approve 1.4 or establish a matrix pass.
+**Owner report · task 1.4 · priorities reviewed.** Rough mobile use on 2026-12-25. The owner identified iPhone Safari for the Rules issue and said Chrome seemed unaffected. Device, OS, browser versions, release, installed versus browser mode, specific records and offline state otherwise unconfirmed. No new agent device reproduction. The examples below are suggested retests. This report does not close F01–F04, approve 1.4 or establish a matrix pass.
 
-**Retest setup.** Use the [phone setup](#on-your-phone) and record the actual release in Offline & Install. Use a disposable profile and the D&D 2014 examples for the first comparison. For a local layout check, run `npm run dev` and open `/ez-chars/` at 360 × 800. Repeat affected paths on the integrated build after the BL-095 detour. No changes to the queue or implementation are authorized by this record.
+**Retest setup.** Use the [phone setup](#on-your-phone) and record the actual release in Offline & Install. Use a disposable profile and the D&D 2014 examples for the first comparison. For a local layout check, run `npm run dev` and open `/ez-chars/` at 360 × 800. Repeat affected paths on the integrated build after the BL-095 detour.
 
 #### Check first
 
@@ -180,14 +207,14 @@ No confirmed handoff blocker from this report. Investigate these three before ac
 #### Runtime actions and finding a record
 
 - **F08 · P1 usability · action tap area, related to F01.** Only tapping the name opens Detail. Compare tapping Fire Bolt’s name, text and padding. Try one larger opening target with independent Pin and Source controls. Verify scrolling, text selection and keyboard return without accidental opens.
-- **F09 · P1 navigation · source destination.** The owner landed in a section instead of the named spell or item. The [card menu targets a collection](../../specs/runtime-action-inference/spec.md#requirement-source-commands-and-navigation). [Action Detail can open the linked record](../../../src/lib/systems/dnd5e-2014/editing/small-edit-adapters.ts). Compare both routes on Fire Bolt and Greataxe, including Back with a filter active. Prefer making the exact record easy to open and naming a section jump explicitly if retained. If Detail itself goes to the wrong place, investigate as a bug. Keep resync separate.
+- **F09 · P1 navigation · source destination.** The owner landed in a section instead of the named spell or item. The [card menu targets a collection](../../specs/runtime-action-inference/spec.md#requirement-source-commands-and-navigation). [Action Detail can open the linked record](../../../src/lib/systems/dnd5e-2014/editing/small-edit-adapters.ts). Compare both routes on Fire Bolt and Greataxe, including Back with a filter active. The [planned commands](specs/runtime-action-inference/spec.md#requirement-source-commands-and-navigation) open the exact record with View source and label the section jump separately. If Detail itself goes to the wrong place, investigate as a bug. Keep resync separate.
 - **F10 · P1 usability · preview length, extending F02 and F04.** The owner suggested two or three cards after descriptions grew. [F04 measured](#f04-measurements) Browse moving down 180–240 px. Compare five versus three on Tamsin and Maren with identical wording, pins and filters. Time finding a second move and Lesser Restoration. Verify the count, Browse and access to unpinned matches with more pins than places. Keep the full list and other collections unchanged during the comparison. Decide on wrapping and preview length separately.
 - **F11 · P1 usability · sticky search.** In Other Gear, scroll down, then search for `brass key` without returning to the top. Compare with Runtime Actions Browse. The [list host](../../../src/lib/ui/organisms/grid-content-list.svelte) distinguishes supplied controls from built-in search. Test one sticky search field with the phone keyboard open, results still visible and one scrolling list before generalizing.
 - **F12 · P1 usability · Back and Close.** The owner wants a predictable exit beside the title and wondered about a bottom-right duplicate. Route to [BL-092](../../../docs/backlog.md#keep-dialog-dismissal-controls-in-a-consistent-position). Its current direction keeps Back top left and dismissal bottom left. Try Browse → Detail → Back → Close. Check focus, retained search, drafts and the difference between one level back and returning to the sheet. No placement decision yet.
 
-#### Compact sheet comparison
+#### Density and compact sheet comparisons
 
-Use the [2014 comparison](../../../docs/backlog.md#compact-sheet-proof) after review and the task 1.5 checks. Start with the same characters, text and tasks. Vary one choice at a time so that shorter previews, spacing and collapse can be judged independently.
+Compare F15–F16 before 1.4. Carry the chosen spacing into the [compact review](#compact-review) after 1.5. Vary one choice at a time so that shorter previews, spacing and collapse can be judged independently.
 
 - **F13 · P1 discovery · navigation ribbon.** Useful once recognized. Ask a newcomer to find HP, a second action and notes before explaining the compass. Compare the labeled outline with one attention cue or the suggested question mark. [BL-100](../../../docs/backlog.md#test-short-section-descriptions-on-phones) covers heading hints only. Record whether the missed step was finding the ribbon or interpreting a destination.
 - **F14 · P1 investigation · collapse outside focus.** The owner gives this higher weight on phones. Revisit the existing automatic-collapse idea. Compare expanded defaults with reversible focus on one section while moving between an action and its source. Record which sections must stay open together, lost place and extra taps. Preserve drafts. Review before changing defaults.
@@ -196,7 +223,7 @@ Use the [2014 comparison](../../../docs/backlog.md#compact-sheet-proof) after re
 - **F17 · P1 feature · unused spell slots.** Nine levels including 0/0 confuse newcomers. The [full sheet currently shows all levels](../../specs/dense-collection-interaction/spec.md). Trial configured levels in the compact view with a clear route to all levels and editing. Verify spent slots, notes, recorded zeroes and an unconfigured caster remain reachable. Bulk editing is a separate possibility.
 - **F18 · P1 usability · spell filters.** Compare all levels with only levels represented by the spellbook. Include cantrips and learned spells without slots. Check Prepared only, search, clearing active filters and reaching every spell. Slot maxima alone cannot determine these choices.
 
-#### Park for owner review
+#### Deferred observations
 
 - **F19 · P2 visual inconsistency.** Hit Dice Remaining looks different from nearby runtime values. Compare weight, size and alignment beside HP in read and edit states. Include in a density pass if the mismatch persists.
 - **F20 · Someday, icon idea.** Running figure versus lightning for Runtime. Revisit with F13 only if players misidentify the destination. Test the label before switching symbols.
@@ -206,7 +233,7 @@ Use the [2014 comparison](../../../docs/backlog.md#compact-sheet-proof) after re
 - **F24 · Someday, runtime presentation.** The owner floated a calculated play surface combining quick stats, proficiencies, searchable and pinnable actions, coins and inventory. Keep the same character and edits in the compact proof. Revisit [BL-083](../../../docs/backlog.md#investigate-scene-aware-runtime-guidance-and-focus) if retrieval still fails across systems. No new renderer or rules engine planned here.
 - **F25 · Someday, data model.** Separate authored descriptions from player, app or AI notes, starting with Features and Traits. Collect an example where mixing them loses meaning. Compare editing, search, source refresh and backup round-trip before any schema proposal.
 
-**Review decision requested.** Confirm priorities and destinations, add missing device details when available, and choose the smallest next comparison. Resume BL-072 at **1.4** after the approved dice integration. Reconcile accepted follow-ups in the backlog only after owner review.
+**Retest status.** The owner accepted triage. Device details, corrections, comparison results and gate decisions remain open. Append new evidence without replacing these reports.
 
 ## Readiness summary
 
@@ -214,7 +241,8 @@ The agent updates this summary after each sitting. A short review can end with a
 
 | Output                                                                  | Current state                                                                 |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| First-turn decision and most confusing interaction                      | Phone proof ready, owner review pending                                       |
+| First-turn decision and most confusing interaction                      | Mobile triage accepted, revised 1.4 proof pending                             |
+| Compact comparison decision                                             | Pending wider v0 checks and 1.5.2 review                                      |
 | Owner checks passed and next unfinished row                             | 0 of 9 phone, 0 of 6 desktop                                                  |
 | Open blockers, reproduction steps, retest and owner                     | See [suspected failures](#suspected-failures) and [review rounds](#round-log) |
 | Compatibility decision for each system and rollback limits              | Pending isolated proof                                                        |
