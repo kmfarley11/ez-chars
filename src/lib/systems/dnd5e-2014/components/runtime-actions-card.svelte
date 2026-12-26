@@ -4,7 +4,9 @@
 	import { tick } from 'svelte';
 	import GridRecordDetailWorkflow from '$lib/ui/organisms/grid-record-detail-workflow.svelte';
 	import {
+		get5eRuntimeActionSourceRecordKey,
 		list5eRuntimeActionSourceCandidates,
+		resolve5eRuntimeActionSource,
 		type RuntimeActionDraft
 	} from '$lib/systems/dnd5e-2014/runtime-action-sources';
 	import type {
@@ -90,7 +92,9 @@
 	let selectedId = $state<string | undefined>();
 	let restoreRowFocus = $state<() => boolean>(() => false);
 	let addActionTriggerEl = $state<HTMLButtonElement>();
-	let pendingFocusedRestore = $state<'selected' | 'add' | undefined>();
+	let pendingFocusedRestore = $state<'selected' | 'source' | 'add' | undefined>();
+	let returnFocusTarget = $state<'selected' | 'source'>('selected');
+	let sourceError = $state('');
 	const actionRows = $derived(
 		projectRuntimeActionRows(character.systemData.runtimeActions, character)
 	);
@@ -120,7 +124,9 @@
 		restoreFocus: () => boolean,
 		fromFocusedView: boolean
 	) => {
+		sourceError = '';
 		selectedId = row.id;
+		returnFocusTarget = 'selected';
 		restoreRowFocus = restoreFocus;
 		returnToFocused = fromFocusedView;
 		if (fromFocusedView) {
@@ -143,11 +149,42 @@
 		detailOpen = true;
 	};
 
+	const viewActionSource = async (
+		row: RuntimeActionRow,
+		restoreFocus: () => boolean,
+		fromFocusedView: boolean
+	) => {
+		sourceError = '';
+		const action = character.systemData.runtimeActions.find((entry) => entry.id === row.id);
+		const resolved = action?.source
+			? resolve5eRuntimeActionSource(character, action.source)
+			: undefined;
+		if (!resolved) {
+			sourceError = `The linked source for "${row.name}" is no longer available.`;
+			return;
+		}
+		if (!smallEdit?.enabled) {
+			sourceError = `Open ${resolved.sourceLabel} from its section on the sheet.`;
+			return;
+		}
+		selectedId = row.id;
+		returnFocusTarget = 'source';
+		restoreRowFocus = restoreFocus;
+		returnToFocused = fromFocusedView;
+		if (fromFocusedView) {
+			focusedOpen = false;
+			await tick();
+		}
+		if (!smallEdit.openRecord(get5eRuntimeActionSourceRecordKey(resolved), returnFromDetail)) {
+			sourceError = `The linked source for "${row.name}" is no longer available.`;
+		}
+	};
+
 	const returnFromDetail = async () => {
 		detailOpen = false;
 		await tick();
 		if (returnToFocused) {
-			pendingFocusedRestore = 'selected';
+			pendingFocusedRestore = returnFocusTarget;
 			focusedOpen = true;
 		} else {
 			if (!restoreRowFocus()) addActionTriggerEl?.focus();
@@ -161,7 +198,17 @@
 		const focusedDialog = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].find(
 			(dialog) => dialog.getAttribute('aria-label') === 'Runtime actions'
 		);
-		if (target === 'selected') {
+		if (target === 'source' && selectedId) {
+			const rowEl = focusedDialog?.querySelector<HTMLElement>(
+				`li[data-row-key="${CSS.escape(selectedId)}"]`
+			);
+			const sourceAction = rowEl?.querySelector<HTMLElement>('button[popovertarget]');
+			if (sourceAction instanceof HTMLElement) {
+				sourceAction.focus();
+				return;
+			}
+		}
+		if ((target === 'selected' || target === 'source') && selectedId) {
 			const detailAction = focusedDialog?.querySelector<HTMLElement>(
 				`#${CSS.escape(`runtime-action-${selectedId}-detail`)}`
 			);
@@ -218,6 +265,8 @@
 		rows={actionRows}
 		onAdd={requestSuggestions}
 		onOpenAction={openAction}
+		onViewSource={viewActionSource}
+		{sourceError}
 		{onNavigateToSource}
 		onResyncAction={handleResyncRequest}
 		bind:addActionTriggerEl

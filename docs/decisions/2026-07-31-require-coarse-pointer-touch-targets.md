@@ -4,6 +4,10 @@
 **Author:** Codex  
 **Date:** 2026-07-31
 
+**Last reviewed:** 2026-12-26
+
+**Latest refinement:** BL-072 phone field labels on the 2014 sheet
+
 ## Context & Problem Statement
 
 The character sheet is intended for phone use at active game tables, but compact controls currently mix 28–44 CSS-pixel dimensions. A previous blanket pseudo-element approach did not enlarge measurable control bounds, obscured which controls actually conformed, behaved inconsistently on native replaced controls, and risked overlapping adjacent targets.
@@ -33,7 +37,7 @@ Use an explicit 44-by-44 CSS-pixel minimum for every non-exempt control intended
 
 Native checkboxes and radios retain their platform visual dimensions. Their explicitly associated labels or wrappers receive the padding and minimum dimensions that own the conforming hit area and transfer activation to the named input.
 
-Allow only these exception categories:
+The original three exception categories below were extended on 2026-12-26 for the specific 2014 Detail labels described under Refinements.
 
 1. inline links or controls whose literal dimensions would disrupt flowing prose;
 2. small native controls whose associated label or wrapper supplies the conforming target;
@@ -54,3 +58,11 @@ Every exception must be recorded in `docs/accessibility-control-audit.md`, keep 
 ### 2026-07-31 — Initial application
 
 The `complete-mobile-accessibility-audit` OpenSpec change applies this policy to the current home-to-sheet flow, adds a bounded control-family audit, and protects representative geometry, keyboard order, and overlay behavior with Mobile Chrome and cross-browser checks.
+
+### 2026-12-26 — BL-072 phone field labels
+
+The default follows the [WCAG 2.2 enhanced target size (AAA)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html) to reduce accidental taps. The [AA minimum](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) is 24 × 24 CSS px with exceptions. Meeting a size threshold alone cannot establish overall accessibility.
+
+The owner approved a narrow exception after removing all row gaps still left stacked skill labels harder to scan. At widths up to 767 CSS px on the 2014 sheet, Detail labels in Reference stats may use a minimum height of 35 CSS px and those in ability, save and skill rows 37.5 CSS px. These match the measured desktop spacing. Keep at least 44 CSS px of width, non-overlapping bounds, visible focus and room to wrap. Metadata can match desktop spacing with full targets.
+
+These labels open the named field for reading. An accidental tap can be dismissed without changing data. Editing requires a separate full-size action. Verify adjacent taps and keyboard return per the [control audit](../accessibility-control-audit.md) and restore full height if device review finds frequent misses.

@@ -31,6 +31,7 @@ export type RuntimeActionRow = {
 	categoryLabel?: string;
 	timing?: NonNullable<RuntimeAction['timing']>;
 	sourceCategoryLabel?: string;
+	sourceUnavailable?: boolean;
 	target?: string;
 	notes?: string;
 	annotations?: Array<Annotation>;
@@ -98,7 +99,7 @@ export const projectRuntimeActionRows = (
 					}
 				: !action.source
 					? { sourceCategoryLabel: 'Custom' }
-					: {}),
+					: { sourceUnavailable: true }),
 			...(target ? { target } : {}),
 			...(notes ? { notes } : {}),
 			...(action.annotations ? { annotations: action.annotations } : {}),

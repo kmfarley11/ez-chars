@@ -68,3 +68,6 @@ export const getGridContentListCountLabel = (
 
 export const getGridContentListBrowseLabel = (totalCount: number): string =>
 	`Browse all ${totalCount} ${totalCount === 1 ? 'item' : 'items'}`;
+
+export const getGridContentListBrowseAndSearchLabel = (totalCount: number): string =>
+	`Browse and search all ${totalCount} ${totalCount === 1 ? 'item' : 'items'}`;

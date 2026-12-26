@@ -17,6 +17,7 @@
 		query?: string;
 		bounded?: boolean;
 		searchEnabled?: boolean;
+		externalSearch?: boolean;
 		emptyText?: string;
 		presentation?: GridContentListPresentation;
 		onOpenRow?: GridContentListRowAction;
@@ -31,6 +32,7 @@
 		query = $bindable(''),
 		bounded = false,
 		searchEnabled = true,
+		externalSearch = false,
 		emptyText = 'No items yet.',
 		presentation = 'cards',
 		onOpenRow,
@@ -48,7 +50,7 @@
 		}[presentation]
 	);
 	const searchLabel = $derived(`Search ${title}`);
-	const effectiveQuery = $derived(searchEnabled ? query : '');
+	const effectiveQuery = $derived(searchEnabled || externalSearch ? query : '');
 	const hasQuery = $derived(effectiveQuery.trim().length > 0);
 	const filteredRows = $derived(retrieval ? rows : filterGridContentListRows(rows, effectiveQuery));
 	const countLabel = $derived(
@@ -63,7 +65,7 @@
 <div class="space-y-2">
 	{#if controls}
 		{@render controls()}
-	{:else if searchEnabled}
+	{:else if searchEnabled && !externalSearch}
 		<div class="flex flex-wrap items-end gap-2">
 			<label class="min-w-48 flex-1 space-y-1" for={`${uid}-search`}>
 				<span class="sr-only">{searchLabel}</span>
@@ -81,7 +83,7 @@
 		</div>
 	{/if}
 
-	{#if presentation === 'cards' || searchEnabled || retrieval?.narrowed}
+	{#if !externalSearch && (presentation === 'cards' || searchEnabled || retrieval?.narrowed)}
 		<p class="theme-text-muted text-xs" role="status" aria-live="polite">{countLabel}</p>
 	{/if}
 

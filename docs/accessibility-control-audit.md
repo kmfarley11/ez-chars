@@ -2,12 +2,14 @@
 
 **Status:** Automated implementation resolved; physical-device and screen-reader review retained before external playtesting  
 **Audit date:** 2026-08-02
-**Last reviewed:** 2026-12-25
+**Last reviewed:** 2026-12-26
 **Scope:** Current home-to-character-sheet flow, including dense inventory/spell browsing and 2014 landmark navigation, on the phone-sized, coarse-pointer presentation
 
 This is a bounded audit of control families, not an inventory of every repeated character record. A family is complete only when its accessible name, touch geometry, keyboard order, automated evidence, and any manual-only conclusion are accounted for.
 
 ## Evidence
+
+- **BL-072 field labels (2026-12-26)** — [Approved exception](decisions/2026-07-31-require-coarse-pointer-touch-targets.md#2026-12-26--bl-072-phone-field-labels) for 2014 phone widths up to 767 CSS px. To match desktop scanning, Reference stats labels may use 44 × 35 CSS px bounds and ability, save and skill labels 44 × 37.5 CSS px minimum. Tap or focus the named button and press Enter or Space to open Detail. Close returns focus. Edit remains a separate full-size action. [F16](../tests/runtime-ergonomics.smoke.spec.ts) checks neighboring targets, activation, focus return and enlarged text. [Field navigation](../tests/smallEdits.smoke.spec.ts) checks names and the distinct editing step. Physical tap comfort and screen-reader use remain pending.
 
 - **BL-095 Dice (2026-12-25)** — The launcher, die buttons, result pin, Clear and Close inherit BaseButton targets. The native **Dice per roll** selector uses the same 44 px coarse-pointer minimum. The slim Clear pill sits inside its full target. [Catalog checks](../tests/catalog/dice-tray.spec.ts) cover sizing, reduced motion and repeated announcements in the status region. [App checks](../tests/dice.smoke.spec.ts) cover Escape, focus return, phone rotation and the outline beside Dice. No new exception. Physical tapping and spoken output still need human review.
 

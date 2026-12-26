@@ -174,6 +174,8 @@
 		{#each items as row (row.key)}
 			{@const annotationCount = row.annotations?.length ?? 0}
 			{@const isPinned = priorityEnabled && row.pinned}
+			{@const hasBadges =
+				(row.badges?.length ?? 0) > 0 || Boolean(row.context) || annotationCount > 0}
 			<li
 				class="flex min-w-0 items-center gap-2 rounded-md border px-2 py-1"
 				data-row-key={row.key}
@@ -192,17 +194,24 @@
 							<DetailLabelButton
 								id={`${row.key}-detail-action`}
 								label={row.label}
+								truncate={compact}
 								ariaLabel={`Open ${row.label}`}
 								presentation={smallEdit?.entryStyle === 'button' ? 'button' : 'label'}
 								onclick={(event) => void openRow(row, event.currentTarget as HTMLButtonElement)}
 							/>
 						{:else}<span>{row.label}</span>{/if}
-						{#each row.badges ?? [] as badge (`${row.key}-${badge}`)}<Badge label={badge} />{/each}
-						{#if row.context}<Badge label={row.context} />{/if}
-						{#if annotationCount > 0}<Badge
-								label={`${annotationCount} ${annotationCount === 1 ? 'note' : 'notes'}`}
-							/>{/if}
 					</IconPrefixedListItem>
+					{#if hasBadges}
+						<div class="mt-0.5 flex min-w-0 flex-wrap items-center gap-1">
+							{#each row.badges ?? [] as badge (`${row.key}-${badge}`)}<Badge
+									label={badge}
+								/>{/each}
+							{#if row.context}<Badge label={row.context} />{/if}
+							{#if annotationCount > 0}<Badge
+									label={`${annotationCount} ${annotationCount === 1 ? 'note' : 'notes'}`}
+								/>{/if}
+						</div>
+					{/if}
 					{#if row.detail}<p class="theme-text-muted mt-1 truncate text-xs">{row.detail}</p>{/if}
 				</div>
 				{#if priorityEnabled || !labelEntry}<div class="flex shrink-0 items-center gap-1">

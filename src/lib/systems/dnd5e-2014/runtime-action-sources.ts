@@ -90,6 +90,26 @@ const inventoryGroupLabels: Record<InventoryGroup, string> = {
 	other: 'Other Gear'
 };
 
+export const get5eRuntimeActionSourceSectionLabel = (
+	destination: RuntimeActionSourceDestination
+): string => {
+	switch (destination.kind) {
+		case 'inventory':
+			return inventoryGroupLabels[destination.group];
+		case 'spell':
+			return 'Spells';
+		case 'features':
+			return 'Features';
+		case 'traits':
+			return 'Traits';
+	}
+};
+
+export const get5eRuntimeActionSourceRecordKey = (resolved: ResolvedRuntimeActionSource): string =>
+	resolved.kind === 'class-feature'
+		? `class-feature:${resolved.classIndex}:${resolved.source.id}`
+		: `${resolved.kind}:${resolved.source.id}`;
+
 const spellLevelLabel = (level: SpellListLevel): string =>
 	level === 0 ? 'Cantrip' : `Level ${level}`;
 

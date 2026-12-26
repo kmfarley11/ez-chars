@@ -5,6 +5,7 @@
 	import PanelSurface from '$lib/ui/molecules/panel-surface.svelte';
 	import ResponsiveGrid from '$lib/ui/molecules/responsive-grid.svelte';
 	import type {
+		CompactMobileRows,
 		GridAnnotationEditorConfig,
 		GridContentData,
 		GridContentPatch
@@ -14,6 +15,7 @@
 		liveData: GridContentData;
 		afterLiveFields?: Snippet;
 		referenceData: GridContentData;
+		compactMobileRows?: CompactMobileRows;
 		sectionBreakBefore?: string;
 		annotationEditorConfig?: GridAnnotationEditorConfig;
 		// eslint-disable-next-line no-unused-vars
@@ -26,6 +28,7 @@
 		liveData,
 		afterLiveFields,
 		referenceData,
+		compactMobileRows = false,
 		sectionBreakBefore = 'speed',
 		annotationEditorConfig = undefined,
 		onFieldSavePatch = undefined,
@@ -33,7 +36,7 @@
 	}: Props = $props();
 </script>
 
-<ResponsiveGrid cols={1} colsMd={2} classes="gap-3">
+<ResponsiveGrid cols={1} colsMd={2} classes={compactMobileRows ? 'gap-3 max-md:gap-y-0' : 'gap-3'}>
 	<PanelSurface>
 		<section aria-label="Live state" class="space-y-2">
 			<h3 class="text-sm font-semibold">Live state</h3>
@@ -48,7 +51,10 @@
 		</section>
 	</PanelSurface>
 	<PanelSurface>
-		<section aria-label="Reference stats" class="space-y-2">
+		<section
+			aria-label="Reference stats"
+			class={compactMobileRows ? 'space-y-2 max-md:space-y-1' : 'space-y-2'}
+		>
 			<h3 class="text-sm font-semibold">Reference stats</h3>
 			<GridContentCard
 				detailTitle="Reference stats"
@@ -56,6 +62,7 @@
 				handleFieldSavePatch={onFieldSavePatch}
 				handleEditSavePatches={onSavePatches}
 				{annotationEditorConfig}
+				{compactMobileRows}
 				displayMaxCols={2}
 				displaySectionBreakBefore={sectionBreakBefore}
 				displaySectionBreakLabel="Speeds"

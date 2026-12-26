@@ -8,6 +8,7 @@
 		onClose?: () => void;
 		onOpened?: () => void;
 		actions?: Snippet<[() => void]>;
+		subheader?: Snippet;
 		reading?: boolean;
 		children?: Snippet;
 		closeText?: string;
@@ -37,6 +38,7 @@
 		onClose,
 		onOpened,
 		actions,
+		subheader,
 		reading = false,
 		children,
 		closeText = 'Close',
@@ -63,6 +65,7 @@
 	let scrollViewportEl: HTMLDivElement | undefined = $state();
 	let canScrollUp = $state(false);
 	let canScrollDown = $state(false);
+	let compactHeight = $state(false);
 	const trackScrollAffordance = createScrollAffordanceAttachment((state) => {
 		canScrollUp = state.canScrollUp;
 		canScrollDown = state.canScrollDown;
@@ -148,18 +151,22 @@
 	const fitPhoneViewport = (element: HTMLDialogElement) => {
 		const viewport = window.visualViewport;
 		const measure = () => {
+			const height = window.visualViewport?.height ?? window.innerHeight;
+			element.style.setProperty('--dialog-viewport-height', `${height}px`);
 			element.style.setProperty(
-				'--dialog-viewport-height',
-				`${viewport?.height ?? window.innerHeight}px`
+				'--dialog-viewport-top',
+				`${window.visualViewport?.offsetTop ?? 0}px`
 			);
-			element.style.setProperty('--dialog-viewport-top', `${viewport?.offsetTop ?? 0}px`);
+			compactHeight = height <= 480;
 		};
 		measure();
 		viewport?.addEventListener('resize', measure);
 		viewport?.addEventListener('scroll', measure);
+		window.addEventListener('resize', measure);
 		return () => {
 			viewport?.removeEventListener('resize', measure);
 			viewport?.removeEventListener('scroll', measure);
+			window.removeEventListener('resize', measure);
 		};
 	};
 </script>
@@ -169,8 +176,9 @@
 	class="dialog-shell theme-dialog theme-dialog-backdrop {mobileClasses}"
 	class:dialog-shell-workspace={workspace}
 	class:dialog-reading={showTool}
+	class:dialog-shell-compact-height={compactHeight}
 	style:--workspace-width={workspaceWidth ? `${workspaceWidth}px` : undefined}
-	{@attach workspace || contentFillsSpace ? fitPhoneViewport : () => {}}
+	{@attach workspace || contentFillsSpace || fullHeightMobile ? fitPhoneViewport : () => {}}
 	aria-label={title}
 	onclick={handleBackdropClick}
 	onclose={handleNativeClose}
@@ -185,7 +193,7 @@
 			class:dialog-shell-fill-layout={contentFillsSpace}
 		>
 			{#if title || showBack}
-				<div class="flex items-center gap-2 pb-3 mb-2 border-b">
+				<div class="dialog-shell-header flex items-center gap-2 pb-3 mb-2 border-b">
 					{#if showBack}
 						<button
 							type="button"
@@ -200,12 +208,15 @@
 						<h2
 							bind:this={headingEl}
 							tabindex="-1"
-							class="text-lg font-semibold m-0 flex-1 focus:outline-none"
+							class="dialog-shell-title text-lg font-semibold m-0 flex-1 focus:outline-none"
 						>
 							{title}
 						</h2>
 					{/if}
 				</div>
+			{/if}
+			{#if subheader}
+				<div class="dialog-shell-subheader shrink-0 pb-2">{@render subheader()}</div>
 			{/if}
 			<div class="dialog-shell-scroll-region relative min-h-0 flex-1">
 				<div
@@ -354,6 +365,68 @@
 			margin: 0;
 			height: var(--dialog-viewport-height, 100dvh);
 			max-height: var(--dialog-viewport-height, 100dvh);
+		}
+	}
+
+	/* Keep non-interactive dialog chrome compact when a virtual keyboard or short viewport
+	   constrains vertical height, preserving >= 44px touch targets and usable results space.
+	   Driven both by visualViewport.height (mobile keyboards that keep layout viewport tall)
+	   and @media (max-height: 480px) (layout-viewport shrinks). */
+	.dialog-shell-full-height-mobile.dialog-shell-compact-height > .dialog-shell-layout {
+		min-height: 0;
+		padding: 6px 10px;
+	}
+
+	.dialog-shell-full-height-mobile.dialog-shell-compact-height .dialog-shell-header {
+		margin-bottom: 4px;
+		padding-bottom: 4px;
+	}
+
+	.dialog-shell-full-height-mobile.dialog-shell-compact-height .dialog-shell-title {
+		font-size: 1rem;
+		line-height: 1.25;
+	}
+
+	.dialog-shell-full-height-mobile.dialog-shell-compact-height .dialog-shell-subheader {
+		padding-bottom: 4px;
+	}
+
+	.dialog-shell-full-height-mobile.dialog-shell-compact-height .dialog-shell-scroll-viewport {
+		padding-bottom: 4px;
+	}
+
+	.dialog-shell-full-height-mobile.dialog-shell-compact-height .dialog-shell-separated-footer {
+		margin-top: 4px;
+		padding-top: 6px;
+	}
+
+	@media (max-height: 480px) {
+		.dialog-shell-full-height-mobile > .dialog-shell-layout {
+			min-height: 0;
+			padding: 6px 10px;
+		}
+
+		.dialog-shell-full-height-mobile .dialog-shell-header {
+			margin-bottom: 4px;
+			padding-bottom: 4px;
+		}
+
+		.dialog-shell-full-height-mobile .dialog-shell-title {
+			font-size: 1rem;
+			line-height: 1.25;
+		}
+
+		.dialog-shell-full-height-mobile .dialog-shell-subheader {
+			padding-bottom: 4px;
+		}
+
+		.dialog-shell-full-height-mobile .dialog-shell-scroll-viewport {
+			padding-bottom: 4px;
+		}
+
+		.dialog-shell-full-height-mobile .dialog-shell-separated-footer {
+			margin-top: 4px;
+			padding-top: 6px;
 		}
 	}
 </style>

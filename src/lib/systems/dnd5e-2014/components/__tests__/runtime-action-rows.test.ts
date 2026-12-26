@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { create5e2014Character } from '../../../../../schema/index';
 import { projectRuntimeActionRows } from '$lib/systems/dnd5e-2014/runtime-action-rows';
+import {
+	get5eRuntimeActionSourceRecordKey,
+	get5eRuntimeActionSourceSectionLabel,
+	resolve5eRuntimeActionSource
+} from '$lib/systems/dnd5e-2014/runtime-action-sources';
 
 describe('runtime action row projection', () => {
 	it('projects playable summaries, authored notes, and resolved item sources', () => {
@@ -114,5 +119,39 @@ describe('runtime action row projection', () => {
 			'Feature',
 			'Trait'
 		]);
+		expect(
+			rows.map((row) => get5eRuntimeActionSourceSectionLabel(row.source!.destination))
+		).toEqual(['Weapons', 'Spells', 'Features', 'Traits']);
+	});
+
+	it('marks dangling source links as unavailable without substituting duplicate names', () => {
+		const character = create5e2014Character({
+			inventory: [
+				{ category: 'armorShields', id: 'shield-item', name: 'Shield' },
+				{ category: 'other', id: 'rope-1', name: 'Rope' }
+			],
+			systemData: {
+				spellcasting: {
+					ability: 'int',
+					spells: [{ spellId: 'shield-spell', name: 'Shield', level: 1 }]
+				}
+			}
+		});
+		const rows = projectRuntimeActionRows(
+			[
+				{ id: 'spell-shield', name: 'Shield', source: { kind: 'spell', id: 'shield-spell' } },
+				{ id: 'dangling-shield', name: 'Shield', source: { kind: 'spell', id: 'removed-spell' } }
+			],
+			character
+		);
+		expect(rows[0].sourceUnavailable).toBeUndefined();
+		expect(
+			get5eRuntimeActionSourceRecordKey(
+				resolve5eRuntimeActionSource(character, rows[0].source!.reference)!
+			)
+		).toBe('spell:shield-spell');
+		expect(rows[1].source).toBeUndefined();
+		expect(rows[1].sourceUnavailable).toBe(true);
+		expect(rows[1].sourceCategoryLabel).toBeUndefined();
 	});
 });

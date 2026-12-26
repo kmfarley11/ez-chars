@@ -364,7 +364,7 @@ test('links an inventory suggestion through resync and source deletion fallback'
 	await expect(runtimeActionList.getByText('Original item notes.')).toBeVisible();
 	const weaponsRegion = page.getByRole('region', { name: 'Weapons inventory' });
 	await runtimeActionList.getByRole('button', { name: 'Source actions for Longsword' }).click();
-	await runtimeActionList.getByRole('button', { name: 'View Inventory · Longsword' }).click();
+	await runtimeActionList.getByRole('button', { name: 'Go to Weapons section' }).click();
 	await expect(weaponsRegion).toBeFocused();
 
 	const longswordRow = weaponsRegion.locator('[data-row-key="item:e2e-longsword"]');
@@ -531,15 +531,15 @@ test('creates and navigates spell, feature, trait, and custom runtime actions', 
 		]);
 
 	await actions.getByRole('button', { name: 'Source actions for Shield' }).click();
-	await actions.getByRole('button', { name: 'View Spell · Shield' }).click();
+	await actions.getByRole('button', { name: 'Go to Spells section' }).click();
 	await expect(page.getByRole('region', { name: 'Spellcasting section' })).toBeFocused();
 
 	await actions.getByRole('button', { name: 'Source actions for Arcane Recovery' }).click();
-	await actions.getByRole('button', { name: 'View Feature · Arcane Recovery' }).click();
+	await actions.getByRole('button', { name: 'Go to Features section' }).click();
 	await expect(page.getByRole('region', { name: 'Features' })).toBeFocused();
 
 	await actions.getByRole('button', { name: 'Source actions for Darkvision' }).click();
-	await actions.getByRole('button', { name: 'View Trait · Darkvision' }).click();
+	await actions.getByRole('button', { name: 'Go to Traits section' }).click();
 	await expect(page.getByRole('region', { name: 'Traits' })).toBeFocused();
 });
 

@@ -269,6 +269,18 @@ describe('small-edit proof domain adapters', () => {
 		expect(model.source!.open()).toBeUndefined();
 		expect(model.source!.refresh!.commit({}).ok).toBe(false);
 	});
+	it('keeps unavailable source metadata inspectable without substituting another record', () => {
+		const owner = fixture();
+		const action = owner.read().systemData.runtimeActions[0];
+		action.source = { kind: 'spell', id: 'missing-spell' };
+		action.name = 'Retained snapshot';
+		const model = create5eSmallRecordModel(owner, `runtime-action:${action.id}`)!;
+		expect(model.source).toBeDefined();
+		expect(model.source!.label()).toBeUndefined();
+		expect(model.source!.open()).toBeUndefined();
+		expect(model.source!.refresh!.commit({}).ok).toBe(false);
+		expect(owner.read().systemData.runtimeActions[0].name).toBe('Retained snapshot');
+	});
 	it.each([
 		['Weapons', 'weapons'],
 		['Armor & Shields', 'armorShields'],

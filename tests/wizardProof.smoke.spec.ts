@@ -92,11 +92,11 @@ test('phone action previews show rolls inline and keep Detail and remaining spel
 	await detail.getByRole('button', { name: 'Close', exact: true }).click();
 
 	await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-cleric');
-	await expect(actions.getByText('Showing 5 of 16 actions.')).toBeVisible();
+	await expect(actions.getByText('Showing 3 of 16 actions.')).toBeVisible();
 	await expectUnclipped(
 		preview.getByText(/\+5 spell attack · 1d8\+3 force .*Casting turn: only 1-action cantrips/)
 	);
-	await expect(actions.getByRole('button', { name: /^Open / })).toHaveCount(5);
+	await expect(actions.getByRole('button', { name: /^Open / })).toHaveCount(3);
 	await actions.getByRole('button', { name: 'Browse all 16 items' }).click();
 	const browse = page.getByRole('dialog', { name: 'Runtime actions', exact: true });
 	await expect(browse.getByRole('button', { name: /^Open / })).toHaveCount(16);
@@ -183,7 +183,10 @@ for (const viewport of [
 
 		const openOtherGearSearch = async () => {
 			const otherGear = page.getByRole('region', { name: 'Other inventory', exact: true });
-			const browse = otherGear.getByRole('button', { name: 'Browse all 14 items', exact: true });
+			const browse = otherGear.getByRole('button', {
+				name: 'Browse and search all 14 items',
+				exact: true
+			});
 			if (await browse.isVisible()) {
 				await browse.click();
 				return {

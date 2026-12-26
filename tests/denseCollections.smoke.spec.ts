@@ -256,7 +256,7 @@ test('Weapons, Armor & Shields, and Spells share scoped discovery and focused id
 	const runtimeActions = page.getByRole('list', { name: 'Runtime actions' });
 	await weapons.getByRole('searchbox', { name: 'Search Weapons' }).fill('training sword');
 	await runtimeActions.getByRole('button', { name: 'Source actions for Longsword attack' }).click();
-	await runtimeActions.getByRole('button', { name: 'View Inventory · Longsword' }).click();
+	await runtimeActions.getByRole('button', { name: 'Go to Weapons section' }).click();
 	await expect(weapons).toBeFocused();
 	await expect(weapons.getByRole('searchbox', { name: 'Search Weapons' })).toHaveValue('');
 
@@ -348,7 +348,7 @@ test('Weapons, Armor & Shields, and Spells share scoped discovery and focused id
 	const reloadedSpellSearch = reloadedSpells.getByRole('searchbox', { name: 'Search Spells' });
 	await reloadedSpellSearch.fill('practice spell');
 	await runtimeActions.getByRole('button', { name: 'Source actions for Shield reaction' }).click();
-	await runtimeActions.getByRole('button', { name: 'View Spell · Shield' }).click();
+	await runtimeActions.getByRole('button', { name: 'Go to Spells section' }).click();
 	await expect(page.getByRole('region', { name: 'Spellcasting section' })).toBeFocused();
 	await expect(reloadedSpellSearch).toHaveValue('');
 });
@@ -552,24 +552,30 @@ test('phone previews expose domain-specific limits and focused collections with 
 	}
 
 	const phoneFamilies = [
-		{ region: 'Weapons inventory', title: 'Weapons', count: 9 },
-		{ region: 'Armor and shields inventory', title: 'Armor & Shields', count: 7 },
-		{ region: 'Other inventory', title: 'Other Gear', count: 32 },
-		{ region: 'Spells collection', title: 'Spells', count: 28 }
+		{ region: 'Weapons inventory', title: 'Weapons', browse: 'Browse all 9 items' },
+		{
+			region: 'Armor and shields inventory',
+			title: 'Armor & Shields',
+			browse: 'Browse all 7 items'
+		},
+		{
+			region: 'Other inventory',
+			title: 'Other Gear',
+			browse: 'Browse and search all 32 items'
+		},
+		{ region: 'Spells collection', title: 'Spells', browse: 'Browse all 28 items' }
 	] as const;
 	for (const family of phoneFamilies) {
 		const familyRegion = page.getByRole('region', { name: family.region });
 		await expect(
 			familyRegion.getByRole('list', { name: `${family.title} preview` }).getByRole('listitem')
-		).toHaveCount(5);
-		await expect(
-			familyRegion.getByRole('button', { name: `Browse all ${family.count} items` })
-		).toBeVisible();
+		).toHaveCount(3);
+		await expect(familyRegion.getByRole('button', { name: family.browse })).toBeVisible();
 		await expect(familyRegion.getByRole('button', { name: `Add ${family.title}` })).toBeVisible();
 	}
 
 	const region = page.getByRole('region', { name: 'Other inventory' });
-	const browse = region.getByRole('button', { name: 'Browse all 32 items' });
+	const browse = region.getByRole('button', { name: 'Browse and search all 32 items' });
 	await expectMinimumTouchTarget(browse, 'Other Gear browse action');
 	await browse.click();
 	const dialog = page.getByRole('dialog', { name: 'Other Gear' });
@@ -642,7 +648,7 @@ test('phone previews expose domain-specific limits and focused collections with 
 			.getByRole('list', { name: 'Runtime actions preview' })
 			.getByRole('listitem')
 			.filter({ has: page.getByRole('button', { name: /^Open / }) })
-	).toHaveCount(5);
+	).toHaveCount(3);
 	const browseRuntimeActions = runtimeActions.getByRole('button', {
 		name: 'Browse all 10 items'
 	});
@@ -671,7 +677,7 @@ test('phone previews expose domain-specific limits and focused collections with 
 
 	await runtimeDialogSearch.fill('longsword');
 	await runtimeDialog.getByRole('button', { name: 'Source actions for Longsword attack' }).click();
-	await runtimeDialog.getByRole('button', { name: 'View Inventory · Longsword' }).click();
+	await runtimeDialog.getByRole('button', { name: 'Go to Weapons section' }).click();
 	await expect(runtimeDialog).not.toBeVisible();
 	await expect(page.getByRole('region', { name: 'Weapons inventory' })).toBeFocused();
 

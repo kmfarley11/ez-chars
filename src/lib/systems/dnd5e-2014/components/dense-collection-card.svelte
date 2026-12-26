@@ -89,6 +89,7 @@
 		}
 	});
 	const filtering = $derived(collection.kind === 'spell');
+	const isOtherGear = $derived(collection.kind === 'item' && collection.group === 'other');
 	const matches = $derived(
 		retrieveSpells(rows, character.systemData.spellcasting?.spells ?? [], {
 			query,
@@ -258,12 +259,14 @@
 		label="Level"
 		heading="Spell level & preparedness"
 		options={spellLevelOptions}
+		slimPills
 		bind:selected={levels}
 		bind:query
 	>
 		{#snippet extra()}
 			<ChipButton
 				label="Prepared only"
+				slim
 				selected={preparation.includes('prepared')}
 				onclick={() => (preparation = preparation.includes('prepared') ? [] : ['prepared'])}
 			/>
@@ -278,6 +281,11 @@
 	retrieval={filtering
 		? { total: rows.length, narrowed: matches.narrowed, clear: clearAll }
 		: undefined}
+	denseThreshold={GRID_CONTENT_LIST_PREVIEW_LIMIT}
+	previewLimit={3}
+	browseTriggerPlacement={isOtherGear ? 'before' : 'after'}
+	browseSearchPrompt={isOtherGear}
+	stickyBrowseSearch={isOtherGear}
 	{emptyText}
 	bind:query
 	bind:focusedOpen={isFocusedListOpen}

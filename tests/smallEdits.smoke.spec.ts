@@ -341,7 +341,7 @@ test('label buttons consistently reveal and identify their field without startin
 		if (isMobile) {
 			const bounds = await trigger.boundingBox();
 			expect(bounds?.width).toBeGreaterThanOrEqual(44);
-			expect(bounds?.height).toBeGreaterThanOrEqual(44);
+			expect(bounds?.height).toBeGreaterThanOrEqual(label === 'Prof. Bonus' ? 44 : 37.5);
 		}
 		await trigger.click();
 		const region = dialog.getByRole('region', { name: field, exact: true });

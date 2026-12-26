@@ -21,6 +21,7 @@
 	} from '$lib/utils/gridContentHelpers';
 	import { isGridFieldArray, isGridNestedFields } from '$lib/utils/gridFieldGuards';
 	import type {
+		CompactMobileRows,
 		GridAnnotationEditorConfig,
 		GridContentAnnotation,
 		GridContentData,
@@ -37,7 +38,7 @@
 		targetEntryStyle?: SmallEditEntryStyle;
 		displayMaxCols?: number;
 		compactColumns?: boolean;
-		compactMobileRows?: boolean | 'pair';
+		compactMobileRows?: CompactMobileRows;
 		displayAlign?: 'left' | 'center';
 		displayArrayMode?: 'inline' | 'stack';
 		displayPrimitiveMode?: 'inline' | 'stacked';
@@ -136,9 +137,14 @@
 	{#if displayEntries.length > 0}
 		<div class="@container/gridcontent">
 			<div
+				style:--detail-label-min-height={typeof compactMobileRows === 'object'
+					? `${compactMobileRows.detailLabelMinHeight}px`
+					: undefined}
 				class={[
 					'grid grid-cols-1 gap-2',
 					compactMobileRows === 'pair' && 'paired-rows',
+					compactMobileRows === 'pair' && displayMaxCols >= 2 && 'can-split',
+					typeof compactMobileRows === 'object' && 'compact-detail-rows',
 					compactMobileRows && 'max-md:gap-y-0',
 					compactColumns && 'wrap-anywhere',
 					displayMaxCols >= 2 &&
@@ -153,7 +159,12 @@
 			>
 				{#each displayEntries as [fieldKey, field] (fieldKey)}
 					{#if fieldKey === displaySectionBreakBefore}
-						<div class="col-span-full border-t border-(--color-surface-border) pt-2">
+						<div
+							class={[
+								'col-span-full border-t border-(--color-surface-border) pt-2',
+								compactMobileRows && 'max-md:mt-1 max-md:pt-1'
+							]}
+						>
 							{#if displaySectionBreakLabel}
 								<p class="theme-text-muted text-xs font-semibold tracking-wide uppercase">
 									{displaySectionBreakLabel}
@@ -444,6 +455,13 @@
 {/snippet}
 
 <style>
+	/* BL-072 exception for labels opening Detail. Keep the shared width and allow wrapping. */
+	@media (max-width: 767px) {
+		.compact-detail-rows :global(button.detail-label) {
+			min-block-size: var(--detail-label-min-height);
+		}
+	}
+
 	/* The desktop row pitch is 35px. Shift each label 4.5px inward within its 44px
 	   touch target by adding 9px to the outer side of the usual 2px padding. */
 	@media (pointer: coarse), (max-width: 767px) {
@@ -452,11 +470,18 @@
 		}
 
 		.paired-rows > :first-child :global(button[aria-haspopup='dialog']) {
-			padding-block-start: 0.6875rem;
+			padding-block-start: var(--pair-padding, 0.6875rem);
 		}
 
 		.paired-rows > :last-child :global(button[aria-haspopup='dialog']) {
-			padding-block-end: 0.6875rem;
+			padding-block-end: var(--pair-padding, 0.6875rem);
+		}
+
+		/* Once the two fields share a row, both labels need the same baseline. */
+		@container gridcontent (min-width: 400px) {
+			.paired-rows.can-split {
+				--pair-padding: 0.125rem;
+			}
 		}
 	}
 </style>

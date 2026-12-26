@@ -6,6 +6,8 @@
 	let { label }: Props = $props();
 </script>
 
-<span class="theme-text-muted rounded border px-1 text-[10px] tracking-wide uppercase">
+<span
+	class="theme-text-muted inline-block max-w-full rounded border px-1 align-middle text-[10px] leading-tight tracking-wide uppercase wrap-anywhere"
+>
 	{label}
 </span>

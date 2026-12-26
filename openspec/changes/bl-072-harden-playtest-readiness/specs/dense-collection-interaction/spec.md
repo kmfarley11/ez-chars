@@ -4,12 +4,12 @@
 
 ### Requirement: Phone-sized collection cards preserve at-a-glance priority
 
-Phone previews SHALL show up to five priority-first equipment, spell or Runtime Action records and up to seven Supporting Collection records. Actions and spells SHALL use the same search and quickfilter results as Browse without changing density thresholds. The full list SHALL remain reachable. D&D 2014 Runtime Action descriptions SHALL wrap in full. Other compact summaries SHALL stay on one line with full text available to assistive technology.
+On D&D 2014 phones, Runtime Actions, Spells and each equipment group SHALL show all matches inline for up to five total records and preview the first three matches for larger lists. Supporting Collections SHALL retain their seven-record limit. Previews SHALL preserve priority and the same search and quickfilter results as Browse. Action descriptions SHALL wrap in full. Other summaries SHALL stay on one line with complete text available to assistive technology.
 
 #### Scenario: Phone eligible collection has few enough records
 
-- **WHEN** a phone-sized eligible collection contains no more records than its compact preview limit (5 for equipment and spells; 7 for Supporting Collections)
-- **THEN** every matching record SHALL appear in its canonical priority-first presentation order within the compact card without a remaining-item announcement
+- **WHEN** a phone-sized equipment group or spell collection contains five or fewer records, or a Supporting Collection contains seven or fewer
+- **THEN** all matches SHALL appear in canonical priority-first order without a remaining-item announcement
 
 #### Scenario: Phone Runtime Actions has few enough records
 
@@ -18,10 +18,17 @@ Phone previews SHALL show up to five priority-first equipment, spell or Runtime 
 
 #### Scenario: Phone collection exceeds its preview limit
 
-- **WHEN** a phone-sized collection contains more records than its applicable compact preview limit
-- **THEN** only the applicable first matching canonical records SHALL appear in the compact preview
-- **AND** the complete collection SHALL remain reachable through an explicitly named browse action that includes the exact total item count
-- **AND** for narrowed Runtime Actions and Spells, that action SHALL instead identify the matching count, with a visible matching-versus-total count and independent resets making excluded records recoverable without changing priority
+- **WHEN** a D&D 2014 phone collection exceeds its unfiltered threshold
+- **THEN** the preview SHALL show the first three matching Runtime Actions, Spells or records in that equipment group, or the first seven matching Supporting Collection records, showing all matches if fewer remain
+- **AND** the complete collection SHALL remain reachable through a named browse command with the exact item count
+- **AND** for narrowed collections with on-sheet filters the command SHALL identify the matching count, with visible matching and total counts and independent resets
+
+#### Scenario: Filters narrow a dense list
+
+- **WHEN** a player narrows a 16-action collection to four matching actions
+- **THEN** the phone preview SHALL show the first three matches and Browse SHALL expose all four in the same order
+- **AND** narrowing to one match SHALL show that match, and narrowing to zero SHALL show a no-match state with usable resets
+- **AND** clearing filters SHALL restore the first three of all 16 without changing pins
 
 #### Scenario: Pinned records exceed the eligible preview limit
 
@@ -61,7 +68,14 @@ A D&D 2014 Runtime Action card SHALL allow activation across the card body while
 
 ### Requirement: D&D 2014 Other Gear search stays reachable
 
-On phones, players SHALL be able to search while browsing a long D&D 2014 Other Gear list without first scrolling back to the beginning.
+On D&D 2014 phones, players SHALL be able to discover search before scanning a dense Other Gear preview and use it while browsing without scrolling back to the beginning.
+
+#### Scenario: Discovering Other Gear search
+
+- **WHEN** Other Gear contains 14 items on a D&D 2014 phone sheet
+- **THEN** a single “Browse and search all 14 items” command SHALL precede the three preview records in reading and focus order
+- **AND** activating it SHALL open the complete searchable list with its current total
+- **AND** closing Browse SHALL return focus to the command while it remains available
 
 #### Scenario: Switching from scrolling to search
 

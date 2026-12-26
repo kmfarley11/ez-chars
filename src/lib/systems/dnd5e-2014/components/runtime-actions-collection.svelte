@@ -4,6 +4,7 @@
 	import BaseButton from '$lib/ui/atoms/base-button.svelte';
 	import IconButton from '$lib/ui/atoms/icon-button.svelte';
 	import DetailLabelButton from '$lib/ui/atoms/detail-label-button.svelte';
+	import { activateReading } from '$lib/ui/field-activation';
 	import { getSmallEditAccess, usesDetailLabels } from '$lib/ui/organisms/small-edit-context';
 	const smallEdit = getSmallEditAccess();
 	const labelEntry = $derived(usesDetailLabels(smallEdit));
@@ -12,6 +13,7 @@
 	import ResponsiveCollectionView from '$lib/ui/molecules/responsive-collection-view.svelte';
 	import type { RuntimeActionSource } from '../../../../schema/index';
 	import type { RuntimeActionRow } from '$lib/systems/dnd5e-2014/runtime-action-rows';
+	import { get5eRuntimeActionSourceSectionLabel } from '$lib/systems/dnd5e-2014/runtime-action-sources';
 	import CollectionQuickfilters from '$lib/ui/molecules/collection-quickfilters.svelte';
 	import {
 		actionTimingOptions,
@@ -42,10 +44,13 @@
 		rows: ReadonlyArray<RuntimeActionRow>;
 		query?: string;
 		denseThreshold?: number;
+		previewLimit?: number;
 		onAdd: ActionCallback;
 		onOpenAction: OpenActionCallback;
+		onViewSource?: OpenActionCallback;
 		onNavigateToSource: NavigateCallback;
 		onResyncAction: ResyncCallback;
+		sourceError?: string;
 		addActionTriggerEl?: HTMLButtonElement;
 		focusedOpen?: boolean;
 		onFocusedOpened?: () => void;
@@ -60,10 +65,13 @@
 		rows,
 		query = $bindable(''),
 		denseThreshold = 5,
+		previewLimit = 3,
 		onAdd,
 		onOpenAction,
+		onViewSource = undefined,
 		onNavigateToSource,
 		onResyncAction,
+		sourceError = '',
 		addActionTriggerEl = $bindable(),
 		focusedOpen = $bindable(false),
 		onFocusedOpened = undefined,
@@ -78,7 +86,8 @@
 		retrieveRuntimeActions(rows, { query, timings }, pins, showTimingHeadings)
 	);
 	const filteredRows = $derived(retrieval.rows);
-	const previewRows = $derived(filteredRows.slice(0, denseThreshold));
+	const effectivePreviewLimit = $derived(previewLimit);
+	const previewRows = $derived(filteredRows.slice(0, effectivePreviewLimit));
 	let pinError = $state('');
 	const clearAll = () => {
 		query = '';
@@ -99,6 +108,39 @@
 		await tick();
 		onNavigateToSource(source);
 	};
+
+	const viewSource = async (action: RuntimeActionRow, originEl?: EventTarget | null) => {
+		if (!onViewSource) return;
+		const rowEl =
+			originEl instanceof Element ? originEl.closest<HTMLElement>('li[data-row-key]') : null;
+		const trigger =
+			rowEl?.querySelector<HTMLButtonElement>('button[popovertarget]') ??
+			rowEl?.querySelector<HTMLButtonElement>(
+				`#${CSS.escape(`runtime-action-${action.id}-detail`)}`
+			);
+		const fromFocusedView = focusedOpen;
+		onViewSource(
+			action,
+			() => {
+				const target =
+					trigger && trigger.isConnected
+						? trigger
+						: document.getElementById(`runtime-action-${action.id}-detail`);
+				if (!(target instanceof HTMLElement)) return false;
+				target.focus();
+				return document.activeElement === target;
+			},
+			fromFocusedView
+		);
+	};
+
+	const activateCard = (action: RuntimeActionRow) => (node: HTMLElement) =>
+		activateReading(() => {
+			const trigger = node.querySelector<HTMLButtonElement>(
+				`#${CSS.escape(`runtime-action-${action.id}-detail`)}`
+			);
+			if (trigger) void openAction(action, trigger);
+		})(node);
 
 	const addAction = async () => {
 		const fromFocusedView = focusedOpen;
@@ -135,6 +177,7 @@
 		title="Runtime actions"
 		label="Timing"
 		options={actionTimingOptions}
+		slimPills
 		bind:selected={timings}
 		bind:query
 	/>
@@ -160,7 +203,11 @@
 			{#if group && group !== previous?.groupLabel}
 				<li class="theme-text-muted text-xs font-bold"><h4>{group}</h4></li>
 			{/if}
-			<li class="rounded-md border px-3 py-2" data-row-key={action.id}>
+			<li
+				class="cursor-pointer rounded-md border px-3 py-2 hover:bg-(--color-surface-hover) has-focus-visible:outline-2 has-focus-visible:outline-(--color-brand) max-sm:px-2"
+				{@attach activateCard(action)}
+				data-row-key={action.id}
+			>
 				<div class="flex flex-wrap items-start gap-x-3 gap-y-1">
 					<div class="min-w-0 grow basis-72 wrap-anywhere">
 						<div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -199,7 +246,7 @@
 							</p>
 						{/if}
 					</div>
-					{#if action.source || !labelEntry || onTogglePin}<div
+					{#if action.source || action.sourceUnavailable || !labelEntry || onTogglePin}<div
 							class="ml-auto flex flex-wrap items-center gap-1"
 						>
 							{#if onTogglePin}
@@ -215,6 +262,7 @@
 							{/if}
 							{#if action.source}
 								{@const source = action.source}
+								{@const sectionLabel = get5eRuntimeActionSourceSectionLabel(source.destination)}
 								<MenuButton
 									text="Source"
 									iconVariant="chevron"
@@ -222,13 +270,32 @@
 									ariaLabel={`Source actions for ${action.name}`}
 									title={`Source actions for ${action.name}`}
 								>
+									{#if onViewSource}
+										<MenuItemButton
+											onclick={(event) => void viewSource(action, event.currentTarget)}
+										>
+											View source: {source.label}
+										</MenuItemButton>
+									{/if}
 									<MenuItemButton onclick={() => void navigateToSource(source.reference)}>
-										View {source.label}
+										Go to {sectionLabel} section
 									</MenuItemButton>
 									<MenuItemButton
 										onclick={() => onResyncAction(action.id, action.name, source.label)}
 									>
 										Resync from source
+									</MenuItemButton>
+								</MenuButton>
+							{:else if action.sourceUnavailable && onViewSource}
+								<MenuButton
+									text="Source"
+									iconVariant="chevron"
+									buttonSize="sm"
+									ariaLabel={`Source actions for ${action.name}`}
+									title={`Source actions for ${action.name}`}
+								>
+									<MenuItemButton onclick={(event) => void viewSource(action, event.currentTarget)}>
+										View source (unavailable)
 									</MenuItemButton>
 								</MenuButton>
 							{/if}
@@ -277,11 +344,17 @@
 			{@render actionRows(previewRows, 'Runtime actions preview')}
 		{/snippet}
 		{#snippet results()}
+			{#if sourceError}<p role="alert" class="mb-2 rounded-md border px-3 py-2 text-sm">
+					{sourceError}
+				</p>{/if}
 			{@render actionRows(filteredRows, 'Runtime actions results')}
 		{/snippet}
 		{#snippet focusedActions()}
 			{@render actions(true)}
 		{/snippet}
 	</ResponsiveCollectionView>
+	{#if sourceError && !focusedOpen}<p role="alert" class="rounded-md border px-3 py-2 text-sm">
+			{sourceError}
+		</p>{/if}
 	{#if pinError}<p role="alert" class="text-sm">{pinError}</p>{/if}
 </section>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	filterGridContentListRows,
+	getGridContentListBrowseAndSearchLabel,
 	getGridContentListBrowseLabel,
 	getGridContentListCountLabel,
 	getGridContentListPreview,
@@ -58,16 +59,28 @@ describe('grid content list helpers', () => {
 		expect(filterGridContentListRows([], 'rope')).toEqual([]);
 	});
 
-	it('caps the preview at five rows and reports the exact remaining count', () => {
+	it('caps the preview at five rows by default or an explicit limit and reports remaining counts', () => {
 		expect(getGridContentListPreview(rows)).toEqual({
 			rows: rows.slice(0, 5),
 			remainingCount: 1
+		});
+		expect(getGridContentListPreview(rows, 3)).toEqual({
+			rows: rows.slice(0, 3),
+			remainingCount: 3
+		});
+		expect(getGridContentListPreview(rows.slice(0, 4), 3)).toEqual({
+			rows: rows.slice(0, 3),
+			remainingCount: 1
+		});
+		expect(getGridContentListPreview(rows.slice(0, 1), 3)).toEqual({
+			rows: rows.slice(0, 1),
+			remainingCount: 0
 		});
 		expect(getGridContentListPreview(rows.slice(0, 5))).toEqual({
 			rows: rows.slice(0, 5),
 			remainingCount: 0
 		});
-		expect(getGridContentListPreview([])).toEqual({ rows: [], remainingCount: 0 });
+		expect(getGridContentListPreview([], 3)).toEqual({ rows: [], remainingCount: 0 });
 	});
 
 	it('provides deterministic total, filtered, and focused-browse labels', () => {
@@ -76,5 +89,7 @@ describe('grid content list helpers', () => {
 		expect(getGridContentListCountLabel(1, 1, false)).toBe('1 item');
 		expect(getGridContentListBrowseLabel(1)).toBe('Browse all 1 item');
 		expect(getGridContentListBrowseLabel(12)).toBe('Browse all 12 items');
+		expect(getGridContentListBrowseAndSearchLabel(1)).toBe('Browse and search all 1 item');
+		expect(getGridContentListBrowseAndSearchLabel(14)).toBe('Browse and search all 14 items');
 	});
 });

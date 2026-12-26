@@ -24,6 +24,12 @@ From a freshly opened sheet in any supported system, current state, the scenario
 - **THEN** the player SHALL be able to tell that more results are available and reach the remaining matches from the collection
 - **AND** an unpinned match SHALL remain accessible even when pinned choices fill the preview
 
+#### Scenario: Finding the 2014 scratchpad
+
+- **WHEN** a player opens Background, Roleplay, & Notes on a D&D 2014 sheet
+- **THEN** the scratchpad and its Add quick note command SHALL precede the background and roleplay fields in reading and keyboard order
+- **AND** the same entry point SHALL be available with empty or populated notes
+
 #### Scenario: Capturing a clue
 
 - **WHEN** a player records “Look under the bridge.” from the open sheet by keyboard, pointer or touch

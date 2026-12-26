@@ -52,7 +52,7 @@
 	}: Props = $props();
 </script>
 
-<div class="space-y-3">
+<div class="space-y-3 max-md:space-y-1.5">
 	<div class="w-full">
 		<PanelSurface>
 			<ModifierLegend>
@@ -79,14 +79,14 @@
 					handleEditSavePatches={onSavePatches}
 					{annotationEditorConfig}
 					displayMaxCols={1}
-					compactMobileRows
+					compactMobileRows={{ detailLabelMinHeight: 37.5 }}
 					data={column.data}
 				/>
 			</PanelSurface>
 		{/each}
 	</ResponsiveGrid>
 
-	<ResponsiveGrid cols={1} colsMd={2} classes="gap-3">
+	<ResponsiveGrid cols={1} colsMd={2} classes="gap-3 max-md:gap-y-0">
 		<section aria-label="Prof. Languages" class="grid">
 			<PanelSurface>
 				<SupportingCollectionCard

@@ -7,7 +7,10 @@
 	import IconButton from '$lib/ui/atoms/icon-button.svelte';
 	import {
 		GRID_CONTENT_LIST_PREVIEW_LIMIT,
+		filterGridContentListRows,
+		getGridContentListBrowseAndSearchLabel,
 		getGridContentListBrowseLabel,
+		getGridContentListCountLabel,
 		getGridContentListPreview,
 		type GridContentListPresentation,
 		type GridContentListRow as GridContentListRowData,
@@ -29,6 +32,11 @@
 		addTriggerEl?: HTMLButtonElement;
 		managePinsTriggerEl?: HTMLButtonElement;
 		focusedOpen?: boolean;
+		denseThreshold?: number;
+		previewLimit?: number;
+		browseTriggerPlacement?: 'after' | 'before';
+		browseSearchPrompt?: boolean;
+		stickyBrowseSearch?: boolean;
 		controls?: Snippet;
 		retrieval?: { total: number; narrowed: boolean; clear: () => void };
 	}
@@ -48,6 +56,11 @@
 		addTriggerEl = $bindable(),
 		managePinsTriggerEl = $bindable(),
 		focusedOpen = $bindable(false),
+		denseThreshold = GRID_CONTENT_LIST_PREVIEW_LIMIT,
+		previewLimit = undefined,
+		browseTriggerPlacement = 'after',
+		browseSearchPrompt = false,
+		stickyBrowseSearch = false,
 		controls,
 		retrieval
 	}: Props = $props();
@@ -57,13 +70,43 @@
 	let browseDialog: ReturnType<typeof DialogShell>;
 	let listHeading: HTMLHeadingElement;
 
-	const preview = $derived(getGridContentListPreview(rows));
-	const isDense = $derived((retrieval?.total ?? rows.length) > GRID_CONTENT_LIST_PREVIEW_LIMIT);
+	const effectivePreviewLimit = $derived(previewLimit ?? denseThreshold);
+	const preview = $derived(getGridContentListPreview(rows, effectivePreviewLimit));
+	const isDense = $derived((retrieval?.total ?? rows.length) > denseThreshold);
+	const totalCount = $derived(retrieval?.total ?? rows.length);
 	const browseLabel = $derived(
 		retrieval?.narrowed
 			? `Browse ${rows.length} matching items`
-			: getGridContentListBrowseLabel(retrieval?.total ?? rows.length)
+			: browseSearchPrompt
+				? getGridContentListBrowseAndSearchLabel(totalCount)
+				: getGridContentListBrowseLabel(totalCount)
 	);
+
+	const useStickyBrowseSearch = $derived(stickyBrowseSearch && !controls);
+	const browseHasQuery = $derived(query.trim().length > 0);
+	const browseFilteredCount = $derived(
+		retrieval ? rows.length : filterGridContentListRows(rows, query).length
+	);
+	const browseCountLabel = $derived(
+		getGridContentListCountLabel(
+			browseFilteredCount,
+			retrieval?.total ?? rows.length,
+			retrieval?.narrowed ?? browseHasQuery
+		)
+	);
+	let lastBrowseQuery = '';
+
+	// When filtering in sticky Browse search, reveal the first matching result from the top.
+	$effect(() => {
+		if (!focusedOpen || !useStickyBrowseSearch) {
+			lastBrowseQuery = query;
+			return;
+		}
+		if (query !== lastBrowseQuery) {
+			lastBrowseQuery = query;
+			browseDialog?.restoreScroll(0);
+		}
+	});
 
 	const openFocusedView = () => {
 		focusedOpen = true;
@@ -153,6 +196,16 @@
 		{:else if rows.length === 0}
 			<p class="theme-text-muted rounded-md border px-3 py-3 text-sm italic">{emptyText}</p>
 		{:else if isDense}
+			{#if browseTriggerPlacement === 'before'}
+				<BaseButton
+					size="sm"
+					onclick={openFocusedView}
+					bind:buttonEl={browseTriggerEl}
+					classes="w-full"
+				>
+					{browseLabel}
+				</BaseButton>
+			{/if}
 			<ul
 				class={presentation === 'grouped' ? 'flex flex-wrap gap-1.5' : 'space-y-2'}
 				aria-label={`${title} preview`}
@@ -168,14 +221,16 @@
 					<GridContentListRow {row} {presentation} compact={true} {onOpenRow} {onTogglePinRow} />
 				{/each}
 			</ul>
-			<BaseButton
-				size="sm"
-				onclick={openFocusedView}
-				bind:buttonEl={browseTriggerEl}
-				classes="w-full"
-			>
-				{browseLabel}
-			</BaseButton>
+			{#if browseTriggerPlacement !== 'before'}
+				<BaseButton
+					size="sm"
+					onclick={openFocusedView}
+					bind:buttonEl={browseTriggerEl}
+					classes="w-full"
+				>
+					{browseLabel}
+				</BaseButton>
+			{/if}
 		{:else}
 			<GridContentListView
 				{title}
@@ -193,6 +248,36 @@
 	</div>
 </section>
 
+{#snippet browseSearchHeader()}
+	<div class="space-y-1">
+		<div class="flex items-center gap-1.5">
+			<label class="min-w-0 flex-1" for={`${uid}-browse-search`}>
+				<span class="sr-only">Search {title}</span>
+				<input
+					id={`${uid}-browse-search`}
+					type="search"
+					class="theme-input touch-target w-full rounded-md border px-3 py-1.5 text-base md:text-sm"
+					placeholder={`Search ${title.toLocaleLowerCase()}`}
+					bind:value={query}
+				/>
+			</label>
+			{#if browseHasQuery}
+				<BaseButton
+					size="sm"
+					classes="shrink-0"
+					ariaLabel="Clear search"
+					onclick={() => (query = '')}
+				>
+					Clear
+				</BaseButton>
+			{/if}
+		</div>
+		<p class="theme-text-muted text-xs leading-tight" role="status" aria-live="polite">
+			{browseCountLabel}
+		</p>
+	</div>
+{/snippet}
+
 <DialogShell
 	bind:this={browseDialog}
 	bind:open={focusedOpen}
@@ -201,15 +286,19 @@
 	closeText={`Close ${title}`}
 	fullHeightMobile={true}
 	scrollAffordance={true}
+	subheader={useStickyBrowseSearch ? browseSearchHeader : undefined}
 	onOpened={onFocusedOpened}
 	onClose={closeFocusedView}
 >
-	<div class="theme-dialog sticky top-0 z-10">{@render controls?.()}</div>
+	{#if controls}
+		<div class="theme-dialog sticky top-0 z-10">{@render controls()}</div>
+	{/if}
 	<GridContentListView
 		{title}
 		{rows}
 		{retrieval}
-		searchEnabled={!controls}
+		searchEnabled={!controls && !useStickyBrowseSearch}
+		externalSearch={useStickyBrowseSearch}
 		presentation={presentation === 'grouped' ? 'grouped' : 'cards'}
 		bind:query
 		{emptyText}

@@ -9,6 +9,7 @@
 		toGridJsonPointer
 	} from '$lib/utils/gridContentHelpers';
 	import type {
+		CompactMobileRows,
 		GridAnnotationEditorConfig,
 		GridContentAnnotation,
 		GridContentData,
@@ -23,7 +24,7 @@
 		data: GridContentData;
 		displayMaxCols?: number;
 		compactColumns?: boolean;
-		compactMobileRows?: boolean | 'pair';
+		compactMobileRows?: CompactMobileRows;
 		displayAlign?: 'left' | 'center';
 		displayArrayMode?: 'inline' | 'stack';
 		displayPrimitiveMode?: 'inline' | 'stacked';

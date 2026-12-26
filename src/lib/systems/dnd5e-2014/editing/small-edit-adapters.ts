@@ -40,6 +40,7 @@ import { read2014Modifier } from '../modifier-readings';
 import { project5eSheet } from '$lib/systems/dnd5e-2014/sheet-projections';
 import { reconcile5e2014CollectionPins } from '$lib/systems/dnd5e-2014/collection-priority';
 import {
+	get5eRuntimeActionSourceRecordKey,
 	reconcile5eRuntimeActionSourceLinks,
 	resolve5eRuntimeActionSource
 } from '$lib/systems/dnd5e-2014/runtime-action-sources';
@@ -736,6 +737,10 @@ export const create5eSmallRecordModel = (
 	const initialName = String(
 		getValueAtGridPath(owner.read(), [...initialPath, 'name']) ?? 'Record'
 	);
+	const hasSourceLink = () => {
+		if (kind !== 'runtime-action' || !resolve()) return false;
+		return !!owner.read().systemData.runtimeActions.find((action) => action.id === id)?.source;
+	};
 	const resolveSource = () => {
 		if (kind !== 'runtime-action' || !resolve()) return undefined;
 		const current = owner.read();
@@ -796,18 +801,18 @@ export const create5eSmallRecordModel = (
 			return row?.context ? [row.context] : [];
 		},
 		annotationEditorConfig,
-		source: resolveSource()
+		source: hasSourceLink()
 			? {
 					label: () => resolveSource()?.sourceLabel,
 					description: 'Editable snapshot. Source edits are applied only when you refresh.',
 					open: () => {
 						const source = resolveSource();
 						if (!source) return undefined;
-						const sourceKey =
-							source.kind === 'class-feature'
-								? `class-feature:${source.classIndex}:${source.source.id}`
-								: `${source.kind}:${source.source.id}`;
-						return create5eSmallRecordModel(owner, sourceKey, annotationEditorConfig);
+						return create5eSmallRecordModel(
+							owner,
+							get5eRuntimeActionSourceRecordKey(source),
+							annotationEditorConfig
+						);
 					},
 					refresh: {
 						key: 'refresh-source',

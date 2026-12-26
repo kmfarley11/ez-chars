@@ -8,6 +8,7 @@
 	<BaseButton
 		{id}
 		size="lg"
+		shadingVariant="dark"
 		iconOnly
 		ariaLabel="Rules"
 		title="Open rules"

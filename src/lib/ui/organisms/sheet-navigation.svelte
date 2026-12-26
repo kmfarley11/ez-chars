@@ -177,6 +177,7 @@
 			<BaseButton
 				bind:buttonEl={outlineTriggerEl}
 				size="lg"
+				shadingVariant="dark"
 				iconOnly={true}
 				ariaLabel="Show labeled sheet outline"
 				title="Show labeled sheet outline"

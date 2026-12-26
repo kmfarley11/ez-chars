@@ -329,7 +329,7 @@
 								<IconBookOpen classes="h-4 w-4" />
 							</BaseButton>
 						{/snippet}
-						<ResponsiveGrid cols={1} colsMd={3} classes="gap-3">
+						<ResponsiveGrid cols={1} colsMd={3} classes="gap-3 max-md:gap-y-0">
 							<PanelSurface>
 								<GridContentCard
 									detailTitle="Character identity"
@@ -338,6 +338,7 @@
 									{annotationEditorConfig}
 									data={{ name: metaPrimaryData.name, playerName: metaPrimaryData.playerName }}
 									displayMaxCols={1}
+									compactMobileRows="pair"
 									inlineFieldControls={false}
 								/>
 								<div class="mt-2 border-t border-(--color-surface-border) pt-2">
@@ -350,6 +351,7 @@
 									handleFieldSavePatch={handleFieldPatchSave}
 									handleEditSavePatches={handleGridPatchesSave}
 									{annotationEditorConfig}
+									compactMobileRows="pair"
 									data={metaSecondaryData}
 								/>
 							</PanelSurface>
@@ -359,6 +361,7 @@
 									handleFieldSavePatch={handleFieldPatchSave}
 									handleEditSavePatches={handleGridPatchesSave}
 									{annotationEditorConfig}
+									compactMobileRows="pair"
 									data={metaTertiaryData}
 								/>
 							</PanelSurface>
@@ -371,6 +374,7 @@
 						<QuickReference
 							liveData={quickRefLiveData}
 							referenceData={quickRefReferenceData}
+							compactMobileRows={{ detailLabelMinHeight: 35 }}
 							{annotationEditorConfig}
 							onFieldSavePatch={handleFieldPatchSave}
 							onSavePatches={handleGridPatchesSave}
@@ -546,6 +550,35 @@
 					</NavigablePanel>
 					<NavigablePanel landmark={landmark('sheet-background-notes-heading')}>
 						<ResponsiveGrid cols={1} classes="gap-3">
+							<PanelSurface>
+								<BaseButton
+									size="sm"
+									ariaHaspopup="dialog"
+									bind:buttonEl={quickNoteTrigger}
+									onclick={startQuickNote}
+								>
+									Add quick note
+								</BaseButton>
+								<GridContentEditDialog
+									title="Add quick note"
+									bind:open={addingQuickNote}
+									data={{ body: { fieldName: 'Note', value: '', multiline: true } }}
+									handleEditSave={({ body }) =>
+										typeof body.value === 'string' &&
+										!!body.value.trim() &&
+										(quickNoteAction?.commit({ body: body.value, kind: 'quick' }).ok ?? false)}
+									onClosed={() => quickNoteTrigger?.focus()}
+								/>
+								<GridContentCard
+									detailTitle="Scratchpad notes"
+									handleFieldSavePatch={handleFieldPatchSave}
+									handleEditSavePatches={handleGridPatchesSave}
+									{annotationEditorConfig}
+									displayArrayMode="stack"
+									displayMaxCols={1}
+									data={scratchpadNotesData}
+								/>
+							</PanelSurface>
 							<ResponsiveGrid cols={1} colsMd={3} classes="gap-3">
 								<PanelSurface>
 									<GridContentCard
@@ -578,35 +611,6 @@
 									/>
 								</PanelSurface>
 							</ResponsiveGrid>
-							<PanelSurface>
-								<BaseButton
-									size="sm"
-									ariaHaspopup="dialog"
-									bind:buttonEl={quickNoteTrigger}
-									onclick={startQuickNote}
-								>
-									Add quick note
-								</BaseButton>
-								<GridContentEditDialog
-									title="Add quick note"
-									bind:open={addingQuickNote}
-									data={{ body: { fieldName: 'Note', value: '', multiline: true } }}
-									handleEditSave={({ body }) =>
-										typeof body.value === 'string' &&
-										!!body.value.trim() &&
-										(quickNoteAction?.commit({ body: body.value, kind: 'quick' }).ok ?? false)}
-									onClosed={() => quickNoteTrigger?.focus()}
-								/>
-								<GridContentCard
-									detailTitle="Scratchpad notes"
-									handleFieldSavePatch={handleFieldPatchSave}
-									handleEditSavePatches={handleGridPatchesSave}
-									{annotationEditorConfig}
-									displayArrayMode="stack"
-									displayMaxCols={1}
-									data={scratchpadNotesData}
-								/>
-							</PanelSurface>
 						</ResponsiveGrid>
 					</NavigablePanel>
 				</NavigableRegion>
@@ -635,5 +639,28 @@
 		flex: 1;
 		flex-direction: column;
 		gap: 0.75rem;
+	}
+
+	@media (max-width: 767px) {
+		.sheet-page {
+			padding: 0.25rem 0.25rem 0.25rem 0;
+		}
+
+		.sheet-layout {
+			gap: 0.25rem;
+		}
+
+		.sheet-content {
+			gap: 0.5rem;
+		}
+
+		.sheet-content :global(section.theme-grid-layer) {
+			padding: 0.375rem 0.25rem;
+		}
+
+		.sheet-content :global(.theme-grid-layer .theme-grid-layer) {
+			margin: 0.25rem 0;
+			padding: 0.375rem;
+		}
 	}
 </style>

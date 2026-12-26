@@ -32,6 +32,8 @@
 	<CharacterRouteNotice requestedId={requestedCharacterId} character={selected} />
 {:else}
 	{#key char.meta.id}
-		<DiceSurface><CharacterSheet {owner} {navigation} /></DiceSurface>
+		<DiceSurface>
+			<CharacterSheet {owner} {navigation} />
+		</DiceSurface>
 	{/key}
 {/if}

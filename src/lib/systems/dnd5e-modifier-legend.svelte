@@ -49,6 +49,7 @@
 		</dd>
 	</dl>
 	<p class="theme-text-muted mt-1 text-center text-xs">
-		Missing scores count as 10 (+0). Missing bonuses count as +0.
+		Missing scores count as 10 (+0). Missing bonuses count as +0. Tap any ability, save or skill
+		name to inspect its breakdown and edit.
 	</p>
 </div>

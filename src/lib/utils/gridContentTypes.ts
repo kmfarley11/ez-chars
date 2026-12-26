@@ -14,6 +14,8 @@ export type GridContentAnnotation = Annotation;
 export type GridEditAffordance = 'persistent' | 'hover' | 'menu';
 export type GridAnnotationAffordance = 'persistent' | 'badge' | 'hover';
 export type GridInteractionTier = 'runtime' | 'read-first';
+/** A shorter Detail label requires an audited touch-target exception for the host fields. */
+export type CompactMobileRows = boolean | 'pair' | { detailLabelMinHeight: 35 | 37.5 };
 export type GridFieldPatchOperation = 'replace' | 'add';
 
 export type GridFieldBinding = {
