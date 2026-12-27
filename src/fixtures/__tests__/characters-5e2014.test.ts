@@ -253,6 +253,13 @@ describe('curated one-shot player roster', () => {
 					character.systemData.combat.hitPoints.max
 				);
 				expect(character.systemData.combat.armorClass).toBeGreaterThanOrEqual(10);
+				expect(character.systemData.combat.hitDice).toEqual({
+					total: `${level}d8`,
+					remaining: `${level}d8`
+				});
+				expect(character.systemData.currency.gp?.amount).toBeGreaterThan(0);
+				expect(character.systemData.currency.sp?.amount).toBeGreaterThan(0);
+				expect(character.systemData.inventory).toHaveLength(2);
 				expect(character.systemData.runtimeActions).toHaveLength(1);
 				expect(character.systemData.runtimeActions[0]?.source).toBeDefined();
 				expect(

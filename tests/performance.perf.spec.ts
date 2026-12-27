@@ -1,22 +1,27 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { expectNoBrowserErrors, installBrowserErrorGuard } from './browserTestGuards';
 import { e2eCharacter, e2eStoredCharacters } from './fixtures/characters';
+import { saturatedStoredCharacters5e2014 } from '../src/fixtures/saturatedCharacter.5e2014';
 
 const storageKey = 'ez-chars.characters.v1';
 
-test.beforeEach(async ({ page }) => {
+async function seedSheet(
+	page: Page,
+	value: typeof saturatedStoredCharacters5e2014 | typeof e2eStoredCharacters
+) {
 	installBrowserErrorGuard(page);
 	await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), {
 		key: storageKey,
-		value: e2eStoredCharacters
+		value
 	});
-});
+}
 
 test.afterEach(({ page }) => {
 	expectNoBrowserErrors(page);
 });
 
 test('records a scroll-frame baseline for the character sheet', async ({ page }, testInfo) => {
+	await seedSheet(page, e2eStoredCharacters);
 	await page.goto('/');
 	await page
 		.locator('tbody tr')
@@ -26,6 +31,22 @@ test('records a scroll-frame baseline for the character sheet', async ({ page },
 		.click();
 	await expect(page.getByRole('button', { name: 'Edit Current HP' })).toBeVisible();
 
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
+	await measureScroll(page, testInfo, 'scroll-frame-baseline');
+});
+
+for (const mode of ['Play', 'Full sheet']) {
+	test('saturated 2014 scroll cadence in ' + mode, async ({ page }, testInfo) => {
+		await seedSheet(page, saturatedStoredCharacters5e2014);
+		await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-saturated');
+		const button = page.getByRole('button', { name: mode, exact: true });
+		if (mode === 'Full sheet') await button.click();
+		await expect(button).toHaveAttribute('aria-pressed', 'true');
+		await measureScroll(page, testInfo, 'saturated-' + mode);
+	});
+}
+
+async function measureScroll(page: Page, testInfo: TestInfo, type: string) {
 	const frameStats = await page.evaluate(async () => {
 		const scrollTarget = document.scrollingElement;
 		if (!scrollTarget) throw new Error('Expected a document scrolling element.');
@@ -70,7 +91,7 @@ test('records a scroll-frame baseline for the character sheet', async ({ page },
 	});
 
 	testInfo.annotations.push({
-		type: 'scroll-frame-baseline',
+		type,
 		description: JSON.stringify(frameStats)
 	});
 	expect(frameStats.frameCount).toBeGreaterThanOrEqual(60);
@@ -82,4 +103,4 @@ test('records a scroll-frame baseline for the character sheet', async ({ page },
 		expect(frameStats.averageFps).toBeGreaterThanOrEqual(55);
 		expect(frameStats.droppedFrameRate).toBeLessThanOrEqual(0.05);
 	}
-});
+}

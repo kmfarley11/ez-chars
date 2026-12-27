@@ -21,14 +21,16 @@
 
 	interface Props {
 		readFirstSlots?: boolean;
-		configuredSlotsOnly?: boolean;
-		spellbookDerivedFilters?: boolean;
+		play?: boolean;
 		character: CharacterDocument5e2014;
 		summaryData: GridContentData;
 		slotData: GridContentData;
 		spellRows: ReadonlyArray<Dnd5e2014DenseCollectionRow>;
 		annotationEditorConfig?: GridAnnotationEditorConfig;
 		query?: string;
+		levels?: string[];
+		preparedOnly?: boolean;
+		showAllSlotLevels?: boolean;
 		// eslint-disable-next-line no-unused-vars
 		onFieldSavePatch?: (patch: JSONPatchDocument) => void;
 		// eslint-disable-next-line no-unused-vars
@@ -40,20 +42,22 @@
 
 	let {
 		readFirstSlots = false,
-		configuredSlotsOnly = false,
-		spellbookDerivedFilters = false,
+		play = false,
 		character,
 		summaryData,
 		slotData,
 		spellRows,
 		annotationEditorConfig = undefined,
 		query = $bindable(''),
+		levels = $bindable([]),
+		preparedOnly = $bindable(false),
+		showAllSlotLevels = $bindable(false),
 		onFieldSavePatch = undefined,
 		onSavePatches = undefined,
 		onIntents,
 		onSavePins = undefined
 	}: Props = $props();
-	const proofSummary = $derived(
+	const summaryFields = $derived(
 		smallEdit?.enabled && isGridNestedFields(summaryData.spellcastingSummary?.value)
 			? Object.fromEntries(
 					Object.entries(summaryData.spellcastingSummary.value).map(([key, field]) => [
@@ -76,11 +80,10 @@
 					])
 				)
 			: {};
-	let showAllSlotLevels = $state(false);
 	const slotSummary = $derived(selectConfiguredSpellSlotKeys(character, slotData));
 	const visibleSlotEntries = $derived.by(() => {
 		const entries = Object.entries(slotData);
-		if (!configuredSlotsOnly || showAllSlotLevels) return entries;
+		if (!play || showAllSlotLevels) return entries;
 		const allowed = new Set(slotSummary.configuredKeys);
 		return entries.filter(([key]) => allowed.has(key));
 	});
@@ -96,14 +99,14 @@
 				{annotationEditorConfig}
 				displayAlign="center"
 				inlineFieldControls={!smallEdit?.enabled}
-				data={proofSummary}
+				data={summaryFields}
 			/>
 		</PanelSurface>
 	</section>
 	<section aria-label="Spell slots">
 		<PanelSurface>
 			{#if smallEdit?.enabled && readFirstSlots}
-				{#if configuredSlotsOnly && visibleSlotEntries.length === 0}
+				{#if play && visibleSlotEntries.length === 0}
 					<p class="theme-text-muted mb-2 text-sm">
 						No spell slots configured (all {slotSummary.totalLevels} levels are unset).
 					</p>
@@ -128,7 +131,7 @@
 						{/each}
 					</ResponsiveGrid>
 				{/if}
-				{#if configuredSlotsOnly && slotSummary.hiddenKeys.length > 0}
+				{#if play && slotSummary.hiddenKeys.length > 0}
 					<div class="mt-2 flex flex-wrap items-center justify-between gap-2">
 						<BaseButton
 							size="sm"
@@ -160,8 +163,10 @@
 				rows={spellRows}
 				{character}
 				collection={{ kind: 'spell' }}
-				{spellbookDerivedFilters}
+				spellbookDerivedFilters={play}
 				bind:query
+				bind:levels
+				bind:preparedOnly
 				{annotationEditorConfig}
 				emptyText="No spells yet."
 				{onIntents}

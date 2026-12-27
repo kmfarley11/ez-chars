@@ -24,6 +24,9 @@
 		spellcastingRuntimeData: GridContentData;
 		resourcePills: ReadonlyArray<CompactResourcePill>;
 		hasSpellcasting: boolean;
+		showSkills: boolean;
+		showSaves: boolean;
+		proficientOnly: boolean;
 		annotationEditorConfig?: GridAnnotationEditorConfig;
 		// eslint-disable-next-line no-unused-vars
 		onNavigateToSection: (fragmentId: string, trigger: HTMLButtonElement) => void;
@@ -38,14 +41,14 @@
 		spellcastingRuntimeData,
 		resourcePills,
 		hasSpellcasting,
+		showSkills = $bindable(),
+		showSaves = $bindable(),
+		proficientOnly = $bindable(),
 		annotationEditorConfig = undefined,
 		onNavigateToSection
 	}: Props = $props();
 
 	const smallEdit = getSmallEditAccess();
-	let showSkills = $state(false);
-	let showSaves = $state(false);
-	let proficientOnly = $state(false);
 	let filterButton = $state<HTMLButtonElement>();
 	const bonus = $derived(proficiencyBonusData.proficiencyBonus.value);
 
@@ -66,7 +69,9 @@
 
 	const resolveSelectedPointer = (data: GridContentData, fieldKey: string): string => {
 		const field = data[fieldKey];
-		const leaf = field ? collectLeafInputs(field, [field.fieldName ?? fieldKey])[0] : undefined;
+		const leaves = field ? collectLeafInputs(field, [field.fieldName ?? fieldKey]) : [];
+		// Check tiles display the roll total. Its proficiency and expertise are supporting fields.
+		const leaf = leaves.find(({ path }) => path.at(-1) === 'bonus') ?? leaves[0];
 		const path = leaf?.field.binding?.valuePatchPath ?? leaf?.bindPath;
 		return path ? toGridJsonPointer(path) : fieldKey;
 	};

@@ -12,90 +12,75 @@ export type {
 	SheetLandmarkValidationIssue as Dnd5e2014SheetLandmarkValidationIssue
 } from '$lib/navigation/sheet-landmarks';
 
-export const dnd5e2014SheetLandmarks: ReadonlyArray<SheetLandmark> = [
-	{
-		fragmentId: 'sheet-overview-heading',
-		label: 'Overview',
-		kind: 'region',
-		order: 0
-	},
-	{
-		fragmentId: 'sheet-meta-heading',
-		label: 'Meta / Top-level Info',
-		kind: 'section',
-		order: 0,
-		parentId: 'sheet-overview-heading',
-		icon: 'identity'
-	},
-	{
-		fragmentId: 'sheet-runtime-heading',
-		label: 'Runtime',
-		kind: 'region',
-		order: 1
-	},
+type Section = Pick<SheetLandmark, 'fragmentId' | 'label' | 'icon'>;
+
+const overview: Section[] = [
+	{ fragmentId: 'sheet-meta-heading', label: 'Meta / Top-level Info', icon: 'identity' }
+];
+const runtime: Section[] = [
 	{
 		fragmentId: 'sheet-quick-reference-heading',
 		label: 'Quick Reference',
-		kind: 'section',
-		order: 0,
-		parentId: 'sheet-runtime-heading',
 		icon: 'quick-reference'
 	},
-	{
-		fragmentId: 'sheet-actions-heading',
-		label: 'Actions / Runtime Summary',
-		kind: 'section',
-		order: 1,
-		parentId: 'sheet-runtime-heading',
-		icon: 'actions'
-	},
+	{ fragmentId: 'sheet-actions-heading', label: 'Actions / Runtime Summary', icon: 'actions' }
+];
+const characterStats: Section[] = [
 	{
 		fragmentId: 'sheet-abilities-proficiencies-heading',
 		label: 'Abilities & Proficiencies',
-		kind: 'section',
-		order: 2,
-		parentId: 'sheet-runtime-heading',
 		icon: 'abilities'
 	},
-	{
-		fragmentId: 'sheet-features-traits-heading',
-		label: 'Features & Traits',
-		kind: 'section',
-		order: 3,
-		parentId: 'sheet-runtime-heading',
-		icon: 'features'
-	},
-	{
-		fragmentId: 'sheet-spells-heading',
-		label: 'Spells',
-		kind: 'section',
-		order: 4,
-		parentId: 'sheet-runtime-heading',
-		icon: 'spells'
-	},
-	{
-		fragmentId: 'sheet-organizational-heading',
-		label: 'Organizational',
-		kind: 'region',
-		order: 2
-	},
-	{
-		fragmentId: 'sheet-inventory-heading',
-		label: 'Inventory / Equipment',
-		kind: 'section',
-		order: 0,
-		parentId: 'sheet-organizational-heading',
-		icon: 'inventory'
-	},
+	{ fragmentId: 'sheet-features-traits-heading', label: 'Features & Traits', icon: 'features' },
+	{ fragmentId: 'sheet-spells-heading', label: 'Spells', icon: 'spells' }
+];
+const equipmentAndNotes: Section[] = [
+	{ fragmentId: 'sheet-inventory-heading', label: 'Inventory / Equipment', icon: 'inventory' },
 	{
 		fragmentId: 'sheet-background-notes-heading',
 		label: 'Background, Roleplay, & Notes',
-		kind: 'section',
-		order: 1,
-		parentId: 'sheet-organizational-heading',
 		icon: 'notes'
 	}
 ];
+
+function region(
+	fragmentId: string,
+	label: string,
+	order: number,
+	sections: Section[]
+): SheetLandmark[] {
+	return [
+		{ fragmentId, label, kind: 'region', order },
+		...sections.map((section, index): SheetLandmark => ({
+			...section,
+			kind: 'section',
+			order: index,
+			parentId: fragmentId
+		}))
+	];
+}
+
+// The boundary moves, but existing links to any region or section stay valid.
+function createLandmarks(play: boolean): readonly SheetLandmark[] {
+	return [
+		...region('sheet-overview-heading', 'Overview', 0, overview),
+		...region(
+			'sheet-runtime-heading',
+			'Runtime',
+			1,
+			play ? runtime : [...runtime, ...characterStats]
+		),
+		...region(
+			'sheet-organizational-heading',
+			play ? 'Character details' : 'Organizational',
+			2,
+			play ? [...characterStats, ...equipmentAndNotes] : equipmentAndNotes
+		)
+	];
+}
+
+export const dnd5e2014SheetLandmarks = createLandmarks(false);
+export const dnd5e2014PlayLandmarks = createLandmarks(true);
 
 export const getDnd5e2014SheetLandmarkRegions = (landmarks = dnd5e2014SheetLandmarks) =>
 	getSheetLandmarkRegions(landmarks);

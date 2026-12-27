@@ -31,11 +31,15 @@ for (const item of [
 	test(`${item.label}: absent state, direct toggle, keyboard and reload`, async ({ page }) => {
 		const url = `/ez-chars/charsheets/${item.route}?id=${item.id}`;
 		await page.goto(url);
+		if (item.route === '5e')
+			await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await expect(page.getByRole('button', { name: 'Edit Current HP', exact: true })).toBeVisible();
 		const checkbox = page.getByRole('checkbox', { name: item.label, exact: true });
 		await expect(checkbox).toHaveCount(1);
 		await expect(checkbox).toHaveAccessibleDescription('Not recorded');
 		await page.reload();
+		if (item.route === '5e')
+			await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await expect(checkbox).toHaveAccessibleDescription('Not recorded');
 		await expect(checkbox).not.toBeChecked();
 		await checkbox.check();
@@ -45,16 +49,22 @@ for (const item of [
 		await expect(checkbox).not.toBeChecked();
 		await expect(checkbox).toBeFocused();
 		await page.reload();
+		if (item.route === '5e')
+			await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await expect(checkbox).not.toBeChecked();
 		await expect(checkbox).toHaveAccessibleDescription('');
 		await checkbox.check();
 		await page.reload();
+		if (item.route === '5e')
+			await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await expect(checkbox).toBeChecked();
 	});
 
 	test(`${item.label}: notes preserve the flag through reload`, async ({ page }) => {
 		const url = `/ez-chars/charsheets/${item.route}?id=${item.id}`;
 		await page.goto(url);
+		if (item.route === '5e')
+			await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		const checkbox = page.getByRole('checkbox', { name: item.label, exact: true });
 		await checkbox.check();
 		await page.getByRole('button', { name: `Add notes for ${item.label}`, exact: true }).click();
@@ -72,6 +82,8 @@ for (const item of [
 			.click();
 		await expect(checkbox).toBeChecked();
 		await page.reload();
+		if (item.route === '5e')
+			await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await expect(checkbox).toBeChecked();
 		await page
 			.getByRole('button', { name: `View notes for ${item.label}, 1 note`, exact: true })
@@ -79,6 +91,8 @@ for (const item of [
 		await expect(dialog).toContainText('Keep this flag note');
 		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 		await page.goto(url);
+		if (item.route === '5e')
+			await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await expect(page.getByRole('button', { name: 'Edit Current HP', exact: true })).toBeVisible();
 		await expect(checkbox).toBeChecked();
 	});

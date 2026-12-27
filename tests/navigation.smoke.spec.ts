@@ -1,8 +1,23 @@
 import { test, expect } from '@playwright/test';
 
+test('the playtest warning stays visible while details start collapsed', async ({ page }) => {
+	await page.setViewportSize({ width: 360, height: 800 });
+	await page.goto('/ez-chars/');
+	const banner = page.getByRole('alert', { name: 'Pre-Release Playtest' });
+	const warning = banner.getByText('Local data may be lost.');
+	const details = banner.getByText(/Known preview issue: Firefox on macOS/);
+	await expect(warning).toBeVisible();
+	await expect(details).toBeHidden();
+	await warning.click();
+	await expect(details).toBeVisible();
+	await expect(banner.getByText(/Data preservation between exports/)).toBeVisible();
+	await banner.locator('summary').press('Enter');
+	await expect(details).toBeHidden();
+	await expect(warning).toBeVisible();
+});
+
 test('serves adopted SRDs locally without exposing local-only sources', async ({ page }) => {
 	await page.goto('/ez-chars/');
-	await expect(page.getByText('Known preview issue: Firefox on macOS')).toBeVisible();
 
 	const srdLink = page.getByRole('link', { name: 'View SRD 5.1' });
 	await expect(srdLink).toHaveAttribute('href', '/ez-chars/docs/ext/5e2014/SRD_CC_v5.1.pdf');
@@ -52,7 +67,7 @@ for (const [system, route, section] of [
 			(route) => route.fulfill({ contentType: 'text/html', body: '<h1>Source notices</h1>' })
 		);
 		await page.goto('/ez-chars/charsheets/' + route);
-		await page.getByRole('button', { name: 'Rules', exact: true }).click();
+		await page.getByRole('button', { name: /^Rules( reference)?$/ }).click();
 		const reference = page.getByRole('complementary', { name: 'Rules reference' });
 		const notices = reference.getByRole('link', {
 			name: 'Source notices (opens in a new tab)',
@@ -83,7 +98,7 @@ for (const [system, route, section] of [
 		await expect(page).toHaveURL(originalUrl);
 		await expect(reference).toBeVisible();
 		await reference.getByRole('button', { name: 'Close rules reference', exact: true }).click();
-		await expect(page.getByRole('button', { name: 'Rules', exact: true })).toBeFocused();
+		await expect(page.getByRole('button', { name: /^Rules( reference)?$/ })).toBeFocused();
 	});
 }
 

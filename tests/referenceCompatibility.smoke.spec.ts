@@ -14,6 +14,7 @@ test('reads and searches the SRD without ReadableStream async iteration', async 
 		});
 	}, e2eStoredCharacters);
 	await page.goto('/ez-chars/charsheets/5e?id=e2e-character');
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await page.getByRole('button', { name: 'Rules', exact: true }).click();
 	const reference = page.getByRole('complementary', { name: 'Rules reference' });
 	await expect(reference.getByLabel('Selectable text for page 1')).toContainText(

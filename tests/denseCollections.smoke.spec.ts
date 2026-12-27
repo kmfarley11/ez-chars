@@ -28,6 +28,7 @@ async function openSaturatedSheet(page: Page) {
 	await page.goto('/');
 	await page.getByRole('button', { name: 'Open Saturated Playtest Adventurer' }).click();
 	await expect(page).toHaveURL(new RegExp(`/charsheets/5e\\?id=${characterId}`));
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await expect(page.getByText('Current HP', { exact: true }).first()).toBeVisible();
 }
 
@@ -175,6 +176,7 @@ test('Other Gear supports bounded search, focused editing, notes, and priority',
 	await expect(search).toHaveValue('');
 
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	const reloadedRegion = page.getByRole('region', { name: 'Other inventory' });
 	await reloadedRegion.getByRole('searchbox', { name: 'Search Other Gear' }).fill('rope');
 	await expect(
@@ -340,6 +342,7 @@ test('Weapons, Armor & Shields, and Spells share scoped discovery and focused id
 	await expect(spellResults.getByText('Pinned spells', { exact: true })).toBeVisible();
 
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	const reloadedSpells = page.getByRole('region', { name: 'Spells collection' });
 	await expect(
 		reloadedSpells.locator('[data-row-key="spell:saturated-spell-5"]').getByTitle('Pinned').first()
@@ -429,6 +432,7 @@ test('Runtime Actions and supporting collections honor their distinct density li
 	}
 
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await expect(page.getByText('Current HP', { exact: true }).first()).toBeVisible();
 	for (const collection of [
 		{ name: 'Features', target: /Class feature 10/ },
@@ -456,6 +460,7 @@ test('supporting collection row-level Pin exposes visible keyboard focus', async
 	const features = page.getByRole('region', { name: 'Features', exact: true });
 	const featureSearch = features.getByRole('searchbox', { name: 'Search Features' });
 	await featureSearch.fill('class feature 10');
+	await featureSearch.press('End');
 	await expect(features.getByRole('button', { name: 'Manage Pins' })).toHaveCount(0);
 	const featureRow = features.getByRole('listitem').filter({ hasText: 'Class feature 10' });
 	const pin = featureRow.getByRole('button', { name: 'Pin Class feature 10' });
@@ -501,6 +506,7 @@ test('saturated priority state survives application JSON export and replacement 
 	await download.saveAs(backupPath);
 
 	await page.getByRole('button', { name: 'Open Saturated Playtest Adventurer' }).click();
+	await page.getByRole('button', { name: 'Abilities →' }).click();
 	const changedLanguages = page.getByRole('region', { name: 'Prof. Languages', exact: true });
 	await actions.getByRole('button', { name: 'Unpin Shield reaction', exact: true }).click();
 	await changedLanguages
@@ -526,6 +532,7 @@ test('saturated priority state survives application JSON export and replacement 
 	await importDialog.getByRole('button', { name: 'Done' }).click();
 
 	await page.getByRole('button', { name: 'Open Saturated Playtest Adventurer' }).click();
+	await page.getByRole('button', { name: 'Abilities →' }).click();
 	await expect(
 		actions.getByRole('button', { name: 'Unpin Shield reaction', exact: true })
 	).toBeVisible();

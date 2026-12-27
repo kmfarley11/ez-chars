@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
 	dnd5e2014SheetLandmarks,
+	dnd5e2014PlayLandmarks,
 	getDnd5e2014SheetLandmarkChildren,
 	getDnd5e2014SheetLandmarkRegions,
 	resolveDnd5e2014SheetLandmarkPath,
@@ -34,6 +35,62 @@ describe('2014 sheet landmarks', () => {
 			dnd5e2014SheetLandmarks.filter(({ kind }) => kind === 'section').every(({ icon }) => icon)
 		).toBe(true);
 	});
+
+	it.each([
+		{
+			view: 'Play',
+			landmarks: dnd5e2014PlayLandmarks,
+			third: 'Character details',
+			runtimeCount: 2
+		},
+		{
+			view: 'Full sheet',
+			landmarks: dnd5e2014SheetLandmarks,
+			third: 'Organizational',
+			runtimeCount: 5
+		}
+	])(
+		'keeps all destinations in visible order and resolves direct links in $view',
+		({ landmarks, third, runtimeCount }) => {
+			const sections = [
+				'meta',
+				'quick-reference',
+				'actions',
+				'abilities-proficiencies',
+				'features-traits',
+				'spells',
+				'inventory',
+				'background-notes'
+			].map((key) => 'sheet-' + key + '-heading');
+			const regions = getDnd5e2014SheetLandmarkRegions(landmarks);
+			expect(validateDnd5e2014SheetLandmarks(landmarks)).toEqual([]);
+			expect(regions.map((r) => r.label)).toEqual(['Overview', 'Runtime', third]);
+			const ids = [
+				'sheet-overview-heading',
+				'sheet-runtime-heading',
+				'sheet-organizational-heading'
+			];
+			const children = [
+				sections.slice(0, 1),
+				sections.slice(1, 1 + runtimeCount),
+				sections.slice(1 + runtimeCount)
+			];
+			expect(landmarks.map((l) => l.fragmentId)).toEqual(
+				ids.flatMap((id, index) => [id, ...children[index]])
+			);
+			for (const [index, id] of ids.entries()) {
+				expect(getDnd5e2014SheetLandmarkChildren(id, landmarks).map((l) => l.fragmentId)).toEqual(
+					children[index]
+				);
+				expect(resolveDnd5e2014SheetLandmarkPath(id, landmarks)).toEqual([regions[index]]);
+				for (const child of children[index]) {
+					expect(
+						resolveDnd5e2014SheetLandmarkPath(child, landmarks)?.map((l) => l.fragmentId)
+					).toEqual([id, child]);
+				}
+			}
+		}
+	);
 
 	it('resolves hidden destinations from descriptors without mounted elements', () => {
 		expect(

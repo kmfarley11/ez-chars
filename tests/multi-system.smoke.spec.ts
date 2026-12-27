@@ -105,6 +105,7 @@ test('mixed backup restores the active total, inactive override, adjustment and 
 		['5e2024', modern.meta.id, 'Intelligence Save']
 	]) {
 		await page.goto(`/ez-chars/charsheets/${route}?id=${id}`);
+		if (route === '5e') await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		const row = (name: string) => page.getByRole('group', { name, exact: true });
 		await expect(row('Intelligence')).toContainText('+4');
 		await expect(row('Arcana')).toContainText('+0 mod');
@@ -140,6 +141,7 @@ for (const [route, id] of [
 			await button('Save ' + label).click();
 		};
 		await page.goto(`/ez-chars/charsheets/${route}?id=${id}`);
+		if (route === '5e') await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		const strength = page.getByRole('group', { name: 'Strength', exact: true });
 		const score = strength.getByRole('button', { name: 'View Score details', exact: true });
 		const skill = button('View Athletics details');
@@ -159,6 +161,7 @@ for (const [route, id] of [
 		await button('Use calculation').click();
 		await button('Close').click();
 		await page.reload();
+		if (route === '5e') await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await skill.click();
 		await expect(dialog).toContainText('Manual +8');
 		await expect(dialog).toContainText('Calculated +5');
@@ -170,6 +173,7 @@ for (const [route, id] of [
 		await expect(dialog).toContainText('Provisional +0');
 		await button('Close').click();
 		await page.reload();
+		if (route === '5e') await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await expect(warning).toBeVisible();
 		await expect(page.getByRole('group', { name: 'Athletics', exact: true })).toContainText(
 			'+0 mod'
@@ -197,6 +201,7 @@ for (const [route, id] of [
 		const url = `/ez-chars/charsheets/${route}?id=${id}`;
 		const dialog = page.getByRole('dialog').filter({ visible: true });
 		await page.goto(url);
+		if (route === '5e') await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		const entry = page.getByRole('button', { name: 'View Stealth details', exact: true });
 		await entry.scrollIntoViewIfNeeded();
 		await entry.focus();
@@ -225,6 +230,7 @@ for (const [route, id] of [
 		await expect(entry).toBeFocused();
 		expect(Math.abs((await page.evaluate(() => window.scrollY)) - sheetY)).toBeLessThanOrEqual(2);
 		await page.reload();
+		if (route === '5e') await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await expect(page.getByRole('note', { name: 'Field editing proof' })).toHaveCount(0);
 		if (!isMobile) {
 			const summary = page
@@ -794,6 +800,7 @@ for (const example of [
 		page
 	}) => {
 		await page.goto(`/ez-chars/charsheets/${example.route}?id=${example.id}`);
+		if (example.route === '5e') await page.getByRole('button', { name: 'Edit identity →' }).click();
 		const entry = page
 			.getByRole('button', { name: 'View Background details', exact: true })
 			.first();
@@ -812,6 +819,7 @@ for (const example of [
 		await expect(badges).toHaveCount(initialCount + 1);
 		await expect(page.getByRole('button', { name: /^View notes.*for Background$/ })).toHaveCount(0);
 		await page.reload();
+		if (example.route === '5e') await page.getByRole('button', { name: 'Edit identity →' }).click();
 		await expect(entry).toBeVisible();
 		await expect(badges).toHaveCount(initialCount + 1);
 		await entry.click();
@@ -901,6 +909,7 @@ for (const edition of ['2024', '2014']) {
 			.click();
 		await expect(page.getByRole('main', { name: `${edition} character sheet` })).toBeVisible();
 		await expect(page).toHaveURL(edition === '2024' ? /\/5e2024\?id=/ : /\/5e\?id=/);
+		if (edition === '2014') await page.getByRole('button', { name: 'Abilities →' }).click();
 		await expect(page.getByText('+0 mod', { exact: true })).toHaveCount(24);
 		await expect(page.getByRole('img', { name: /Proficiency bonus missing/ })).toBeVisible();
 		if (!isMobile) {
@@ -946,6 +955,7 @@ test('2024 fields save independently and survive reload without changing a 2014 
 	await page.getByRole('button', { name: 'Edit Current HP', exact: true }).click();
 	await expect(page.getByRole('spinbutton', { name: 'Current HP', exact: true })).toHaveValue('19');
 	await page.goto(`/ez-chars/charsheets/5e?id=${e2eCharacter.meta.id}`);
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await page.getByRole('button', { name: 'Edit Current HP', exact: true }).click();
 	await expect(page.getByRole('spinbutton', { name: 'Current HP', exact: true })).toHaveValue(
 		String(e2eCharacter.systemData.combat.hitPoints.current)
@@ -1110,6 +1120,7 @@ for (const edition of ['2014', '2024'] as const) {
 		}, character);
 		const route = edition === '2014' ? '5e' : '5e2024';
 		await page.goto(`/ez-chars/charsheets/${route}?id=${character.meta.id}`);
+		if (edition === '2014') await page.getByRole('button', { name: 'Edit identity →' }).click();
 		await page.getByRole('button', { name: 'View Name details', exact: true }).click();
 		const dialog = page.getByRole('dialog').filter({ visible: true });
 		await dialog
@@ -1133,7 +1144,7 @@ for (const edition of ['2014', '2024'] as const) {
 		await expect(dialog.getByText('Intentional alternate source:', { exact: true })).toBeVisible();
 		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 		// An explicit alternate reference never replaces this sheet's automatic default.
-		await page.getByRole('button', { name: 'Rules', exact: true }).click();
+		await page.getByRole('button', { name: /^Rules( reference)?$/ }).click();
 		await expect(
 			page.getByRole('dialog', { name: 'Rules reference', exact: true }).getByRole('heading', {
 				name: `System Reference Document ${edition === '2024' ? '5.2.1' : '5.1'}`,

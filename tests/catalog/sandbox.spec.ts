@@ -89,6 +89,8 @@ for (const example of [
 		page
 	}) => {
 		await page.goto(`/iframe.html?id=${example.id}&viewMode=story`);
+		if (example.id.includes('2014'))
+			await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await expect(page.getByRole('heading', { name: example.heading, exact: true })).toHaveCSS(
 			'color',
 			'rgb(15, 23, 42)'
@@ -110,6 +112,8 @@ for (const example of [
 		await page.getByRole('button', { name: 'Edit Current HP', exact: true }).click();
 		await expect(input).toHaveValue('17');
 		await page.getByRole('button', { name: 'Reset example', exact: true }).click();
+		if (example.id.includes('2014'))
+			await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await page.getByRole('button', { name: 'Edit Current HP', exact: true }).click();
 		await expect(input).toHaveValue(initial);
 	});
@@ -124,6 +128,8 @@ for (const example of [
 			value: sentinel
 		});
 		await page.goto(`/iframe.html?id=${example.id}&viewMode=story`);
+		if (example.id.includes('2014'))
+			await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await page.getByRole('button', { name: 'View Stealth details', exact: true }).click();
 		const skill = page.getByRole('dialog', { name: 'Stealth', exact: true });
 		await expect(skill.getByRole('region', { name: 'Roll modifier' })).toBeVisible();
@@ -139,6 +145,8 @@ for (const example of [
 		await expect(reader).toBeVisible();
 		await page.getByRole('checkbox', { name: 'Reject character saves' }).check();
 		await page.getByRole('button', { name: 'Reset example', exact: true }).click();
+		if (example.id.includes('2014'))
+			await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await expect(reader).toBeHidden();
 		await expect(page.getByRole('checkbox', { name: 'Reject character saves' })).not.toBeChecked();
 		// Reopening proves the replacement instance still owns working reader controls.

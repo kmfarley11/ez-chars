@@ -1216,6 +1216,7 @@ export const npcBryltin5e2014: CharacterDocument5e2014 = {
 		saves: {},
 		skills: {},
 		combat: {
+			hitDice: { total: '3d8', remaining: '3d8' },
 			armorClass: 16,
 			hitPoints: { max: 26, current: 26 }
 		},
@@ -1223,7 +1224,7 @@ export const npcBryltin5e2014: CharacterDocument5e2014 = {
 		classes: [{ name: 'Warrior', level: 3 }],
 		features: [],
 		proficiencies: { languages: [], tools: [] },
-		currency: {},
+		currency: { gp: { amount: 4 }, sp: { amount: 8 } },
 		roleplay: {},
 		inventory: [
 			{
@@ -1232,6 +1233,12 @@ export const npcBryltin5e2014: CharacterDocument5e2014 = {
 				name: 'Warhammer',
 				equipped: true,
 				notes: '+5 to hit; 1d8+3 bludgeoning (1d10+3 two-handed).'
+			},
+			{
+				id: 'bryltin-item-seal',
+				category: 'other',
+				name: 'Brass cargo seal',
+				notes: 'Stamped with the number of the hold he guards.'
 			}
 		],
 		runtimeActions: [
@@ -1270,6 +1277,7 @@ export const npcZindra5e2014: CharacterDocument5e2014 = {
 		saves: {},
 		skills: {},
 		combat: {
+			hitDice: { total: '3d8', remaining: '3d8' },
 			armorClass: 14,
 			hitPoints: { max: 21, current: 21 }
 		},
@@ -1277,7 +1285,7 @@ export const npcZindra5e2014: CharacterDocument5e2014 = {
 		classes: [{ name: 'Expert', level: 3 }],
 		features: [],
 		proficiencies: { languages: [], tools: [] },
-		currency: {},
+		currency: { gp: { amount: 6 }, sp: { amount: 3 } },
 		roleplay: {},
 		inventory: [
 			{
@@ -1286,6 +1294,12 @@ export const npcZindra5e2014: CharacterDocument5e2014 = {
 				name: "Locksmith's picks",
 				equipped: true,
 				notes: '+5 check to inspect tampered locks, read a smith’s mark, or pick a latch.'
+			},
+			{
+				id: 'zindra-item-wax',
+				category: 'other',
+				name: 'Soft wax',
+				notes: 'For taking an impression of a key or a maker’s mark.'
 			}
 		],
 		runtimeActions: [
@@ -1324,6 +1338,7 @@ export const npcBram5e2014: CharacterDocument5e2014 = {
 		saves: {},
 		skills: {},
 		combat: {
+			hitDice: { total: '1d8', remaining: '1d8' },
 			armorClass: 15,
 			hitPoints: { max: 11, current: 11 }
 		},
@@ -1331,7 +1346,7 @@ export const npcBram5e2014: CharacterDocument5e2014 = {
 		classes: [{ name: 'Caravan Guard', level: 1 }],
 		features: [],
 		proficiencies: { languages: [], tools: [] },
-		currency: {},
+		currency: { gp: { amount: 1 }, sp: { amount: 5 } },
 		roleplay: {},
 		inventory: [
 			{
@@ -1340,6 +1355,12 @@ export const npcBram5e2014: CharacterDocument5e2014 = {
 				name: 'Spear',
 				equipped: true,
 				notes: '+4 to hit; 1d6+2 piercing (5 ft or thrown 20/60 ft).'
+			},
+			{
+				id: 'bram-item-manifest',
+				category: 'other',
+				name: 'Waxed delivery manifest',
+				notes: 'The destination is crossed out. The ink is still wet.'
 			}
 		],
 		runtimeActions: [

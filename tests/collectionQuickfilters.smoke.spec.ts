@@ -85,6 +85,7 @@ test('phone previews and focused browse use identical spell restrictions and sur
 }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await openSheet(page);
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	const spells = page.getByRole('region', { name: 'Spells', exact: true });
 	await expect(
 		spells
@@ -183,6 +184,10 @@ test('unpinning out of phone previews restores a stable collection action', asyn
 		0
 	);
 	await expect(actions.getByRole('button', { name: 'Add action', exact: true })).toBeFocused();
+	await page
+		.getByRole('main')
+		.getByRole('button', { name: 'Character details', exact: true })
+		.click();
 	const spells = page.getByRole('region', { name: 'Spells', exact: true });
 	await spells.getByRole('button', { name: /^Unpin Practice spell 5,/ }).click();
 	await expect(spells.getByRole('button', { name: /^Open Practice spell 5,/ })).toHaveCount(0);

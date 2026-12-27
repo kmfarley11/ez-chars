@@ -16,6 +16,8 @@ Stories and wrappers live beside their component; contract tests live in nearby 
 
 The 2014 Bryltin/Zindra/Saturated and 2024 Representative/Sparse/Saturated Pages mount their edition's **same** `character-sheet.svelte` as the app route, with isolated cloned data, local navigation and reset. They are authoritative composition examples, not persistence or browser-history demonstrations. Their visible Canvas introduction explains rejected-write coverage and host limits. System section/error stories retain smaller useful boundaries. Generic organisms instead use small schema-light data to demonstrate reusable behavior, not a parallel 5e renderer.
 
+The 2014 Page stories open in Play. Use **Bryltin** and **Zindra** for the current sparse NPCs, **Theren** for grouped classes and Conditions, and **Saturated** for dense data. Use **Edit identity →** to reach classes, **Gear & coins →** for equipment, or **Full sheet** for the expanded editor. Reset returns to Play. The comparison host has been retired. Check real Home entry, history, local return, saved drafts across view switches and backup behavior in [the Play route suite](../tests/play2014.smoke.spec.ts).
+
 ## Ownership and Dependencies
 
 ### Find the interaction pattern

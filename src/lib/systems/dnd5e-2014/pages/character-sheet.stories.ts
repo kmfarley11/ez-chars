@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import CharacterSheetStory from './character-sheet-story.svelte';
 import { saturatedCharacter5e2014 } from '../../../../fixtures/saturatedCharacter.5e2014';
+import { historicalTheren as theren } from '../../../../fixtures/historical-examples';
 import {
-	historicalBryltin as bryltin,
-	historicalTheren as theren,
-	historicalZindra as zindra
-} from '../../../../fixtures/historical-examples';
+	npcBryltin5e2014 as bryltin,
+	npcZindra5e2014 as zindra
+} from '../../../../fixtures/characters-5e2014';
 
 const meta = {
 	title: 'Systems/D&D 2014/Character Sheet',
@@ -43,18 +43,6 @@ export const Theren: Story = {
 			description: {
 				story:
 					'Open Wizard by tapping Evocation, add a note to its level and close Detail. Try the note count, keyboard entry and focus return. Compare with inline editing in Conditions.'
-			}
-		}
-	}
-};
-
-export const CompactComparison: Story = {
-	args: { compactComparison: true },
-	parameters: {
-		docs: {
-			description: {
-				story:
-					'Isolated BL-072 Task 1.5.1 comparison between the approved 2014 full sheet and the compact play-first proof across Doran, Tamsin, and Bryltin, with independent toggles for F14 reversible section focus, F17 configured spell slots, and F18 spellbook-derived spell filters.'
 			}
 		}
 	}

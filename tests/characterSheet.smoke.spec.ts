@@ -77,6 +77,7 @@ async function openSeededCharacter(page: Page) {
 		.filter({ visible: true })
 		.click();
 	await expect(page).toHaveURL(/\/charsheets\/5e\?id=e2e-character/);
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await expect(page.getByText('Current HP', { exact: true }).first()).toBeVisible();
 }
 
@@ -229,6 +230,7 @@ test('starts an empty Spells section expanded and adds a previously absent spell
 		.toEqual({ ability: 'int', slots: { '3': { used: 0, max: 2 } } });
 
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await expect(page.getByRole('button', { name: 'Collapse Spells' })).toHaveAttribute(
 		'aria-expanded',
 		'true'
@@ -311,6 +313,7 @@ test('links an inventory suggestion through resync and source deletion fallback'
 		.filter({ visible: true })
 		.click();
 	await expect(page).toHaveURL(/\/charsheets\/5e\?id=e2e-runtime-action-link/);
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 
 	await page.getByRole('button', { name: 'Add action' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Add action' });
@@ -361,6 +364,7 @@ test('links an inventory suggestion through resync and source deletion fallback'
 	await expect(actionDetail).toBeFocused();
 
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await expect(runtimeActionList.getByText('Original item notes.')).toBeVisible();
 	const weaponsRegion = page.getByRole('region', { name: 'Weapons inventory' });
 	await runtimeActionList.getByRole('button', { name: 'Source actions for Longsword' }).click();
@@ -476,6 +480,7 @@ test('creates and navigates spell, feature, trait, and custom runtime actions', 
 		.filter({ visible: true })
 		.click();
 	await expect(page).toHaveURL(/\/charsheets\/5e\?id=e2e-runtime-action-link/);
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 
 	const addLinkedAction = async (
 		category: 'Spells' | 'Features' | 'Traits',
@@ -564,6 +569,7 @@ test('dialog interaction behavior: cancellation, filtered selection retention, a
 		.filter({ visible: true })
 		.click();
 	await expect(page).toHaveURL(/\/charsheets\/5e\?id=e2e-runtime-action-link/);
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 
 	const triggerButton = page.getByRole('button', { name: 'Add action' });
 	await triggerButton.click();

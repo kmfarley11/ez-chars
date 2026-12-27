@@ -1,12 +1,12 @@
 # BL-072 rehearsal record
 
-**[Gate 1.5.2 approved](#current-handoff) · BL-104 proposal next · resume BL-072 at 1.6**
+**[Gate 1.5.2 approved](#current-handoff) · BL-104 approved · resume BL-072 at 1.6**
 
 [Open the app](https://kmfarley11.github.io/ez-chars/) · [Compact review (1.5.2)](#compact-review) · [Ergonomics review](#ergonomics-review) · [Four prompts](#first-sitting) · [How feedback works](#feedback-and-triage)
 
 ### On your phone
 
-**Check the build first.** Compare the release in Offline & Install with the deployment handoff. On Tamsin’s phone sheet, look for three unfiltered actions with full descriptions and a highlighted compass and Rules tab. No roster reset is needed.
+**Check the build first.** Compare the release in Offline & Install with the deployment handoff. On Tamsin’s phone sheet, look for three unfiltered actions with full descriptions and a highlighted compass and Rules tab. No roster reset is needed. Once [BL-104](../bl-104-adopt-2014-play/verify.md#integrated-review) ships, look for **Play** beside **Full sheet**, the book in the left navigation rail and the collapsed warning. Test the current roster in a fresh profile. Existing saves retain their own equipment and coins.
 
 1. Open the app **online** in the browser or Home Screen app you want to test. In **More options (⋯) → Offline & Install**, compare **Release** at the bottom with the number in the handoff. If older, save drafts, close other ez-chars tabs and choose **Check for updates**. When ready, choose **Update & reload** and check the number again.
 2. Use a disposable browser profile with the current examples. An update preserves existing characters. If your roster is older or contains edits you care about, use a fresh browser profile for this test. **No reset or Replace All needed.** A private tab is fine for a short online check if you keep it open through reload. Its data may disappear when closed.
@@ -103,7 +103,7 @@ The applying agent records results for this revision separately from [the previo
 
 ### Compact review
 
-**1.5.2 · Comparison approved December 26.** Run `npm run storybook` and open [Compact Comparison](http://localhost:6006/?path=/story/systems-d-d-2014-character-sheet--compact-comparison) under **Systems → D&D 2014 → Character Sheet**. Use the viewport toolbar for `360 × 800` and `1280 × 800`. The production sheet still uses the full layout.
+**1.5.2 · Comparison approved December 26.** The original comparison story has been retired. Use [BL-104 integrated review](../bl-104-adopt-2014-play/verify.md#integrated-review) for current entry points. The steps below document the original proof.
 
 The comparison host mounts one shared `CharacterSheet` over in-memory copies of **Doran Crag (Martial)**, **Tamsin Fen (Caster)**, and **Bryltin Brewhammer (NPC)** with a **Compact proof / Full sheet (baseline)** switcher, independent checkboxes (**Play-first layout & tuck empty**, **F14: Focus on outline jump**, **F17: Configured slots**, **F18: Spellbook filters**), a live **Trips to full sheet** counter, and **Reset**. In compact mode, find Rules beside the compass in the outline rail. The full sheet keeps its right-edge tab.
 
@@ -268,7 +268,7 @@ The owner reviewed the 2014 proof and agreed to one more pass. The precise local
 - **How to review:** Run `npm run dev`, open the printed origin at `/ez-chars/` in a disposable profile at `360 × 800` (plus tablet/desktop spot checks), and follow [Ergonomics review](#ergonomics-review). Compare against the [before/after revision measurements](#december-26-revision-measurements-tasks-136139).
 - **Still pending** — Physical iPhone Safari F06, real keyboard F11, label tap comfort, screen-reader checks and headed Firefox profiling.
 
-**Resume point.** After the BL-104 proposal, resume BL-072 by name at 1.6 with refused-write tests. The next approval is [Gate 2.3](#mixed-system-compatibility-proof). If Play lands before rehearsal, repeat mobile and offline checks on the combined build, including drafts, source jumps and slot return.
+**Resume point.** The previous interim release was `1798335107676` from `d36cf4e`. The published inventory matched the local build, and 25 static Chromium offline checks passed. [BL-104](../bl-104-adopt-2014-play/verify.md#integrated-review) passed Gate 3.2 on December 27 and the owner authorized deployment. Resume BL-072 by name at 1.6 with refused-write tests. The next approval here is [Gate 2.3](#mixed-system-compatibility-proof). Repeat mobile and offline checks on the combined build, including drafts, source jumps and slot return.
 
 **When changing agents or branches**, pass the base and tested revision, any uncommitted paths, task and finding IDs, entry point, checks with results and gaps, and next owner decision. Review the actual diff against the current deltas. Append the next dated result here. Keep one writer per shared file and leave gates open until the owner decides.
 
@@ -350,11 +350,11 @@ For the current roster use Tamsin’s HP instead of historical Theren’s. Repea
 
 ## Storybook sandboxes
 
-Use `npm run storybook` at port 6006. Under **Systems**, use **D&D 2014 / Character Sheet / Compact Comparison** (Gate 1.5.2 proof), **D&D 2014 / Character Sheet / Saturated**, **D&D 2024 / Character Sheet / Sparse** and **Shadowdark / Character Sheet / Saturated**. Reuse the viewport toolbar.
+Use `npm run storybook` at port 6006. Under **Systems**, use **D&D 2014 / Character Sheet / Bryltin**, **D&D 2014 / Character Sheet / Saturated**, **D&D 2024 / Character Sheet / Sparse** and **Shadowdark / Character Sheet / Saturated**. Reuse the viewport toolbar.
 
 ### Story interactions
 
-- **2014 Compact Comparison** — Follow [Compact review](#compact-review) across Doran, Tamsin and Bryltin at `360 × 800` and `1280 × 800`.
+- **2014 Bryltin** — Check the sparse NPC’s Hit Dice, Warhammer, Gear & coins and quick note. Use [the current app script](../bl-104-adopt-2014-play/verify.md#short-phone-pass) for Tamsin and the Home handoff.
 - **2014 Saturated** — Check note creation, Cancel, Escape, selection and return focus without increasing the density of neighboring controls.
 - **2024 Sparse** — Inspect provisional values, add a quick note and confirm no unrelated fact appears.
 - **Shadowdark Saturated** — Filter gear, rename a match out of the list, then repeat in Browse and resize while Detail is open. Expect a visible row or list heading to receive focus.

@@ -30,6 +30,7 @@ async function openSeededCharacter(page: Page) {
 	await page.goto('/');
 	await page.getByRole('button', { name: `Open ${e2eCharacter.systemData.identity.name}` }).click();
 	await expect(page).toHaveURL(/\/charsheets\/5e\?id=e2e-character/);
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await expect(page.getByRole('button', { name: 'Edit Current HP' })).toBeVisible();
 }
 
@@ -69,6 +70,7 @@ test('representative phone controls expose non-overlapping 44 CSS-pixel targets'
 	await expect(page).toHaveURL(/\/charsheets\/5e\?id=e2e-character/);
 	await expect(page.getByRole('button', { name: 'Edit Current HP' })).toBeVisible();
 	const spellsToggle = page.getByRole('button', { name: 'Collapse Spells' });
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await collectTargetFailures([{ name: 'Spells section', locator: spellsToggle }], failures);
 
 	const runtimeActions = page.getByRole('list', { name: 'Runtime actions' });

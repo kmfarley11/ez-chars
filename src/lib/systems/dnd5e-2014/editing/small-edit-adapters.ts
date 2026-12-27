@@ -308,10 +308,12 @@ const contextForEntry = (model: SmallEditModel | undefined, selectedKey?: string
 		/^\/systemData\/(?:skills|saves|abilities)\/[^/]+\/|^\/systemData\/spellcasting\/slots\/[^/]+\//
 	)?.[0];
 	if (group) {
-		const title = /^\/systemData\/(skills|saves)\//.test(group)
-			? selected.label.split(':')[0]
-			: model.title;
-		return { ...model, title, fields: model.fields.filter((field) => field.key.startsWith(group)) };
+		const fields = model.fields.filter((field) => field.key.startsWith(group));
+		// The roll total has a generic label. Name the dialog after the check regardless of entry.
+		const title =
+			fields.find((field) => field.key === group + 'proficient')?.label.split(':')[0] ??
+			model.title;
+		return { ...model, title, fields };
 	}
 	if (
 		selectedKey.startsWith('/' + roleplayFieldPathPrefix + '/') ||

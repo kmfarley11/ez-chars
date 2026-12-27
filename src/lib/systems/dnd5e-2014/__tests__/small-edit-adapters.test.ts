@@ -129,6 +129,8 @@ describe('small-edit proof domain adapters', () => {
 		const open = (key: string) => create5eSmallGridModel(owner, dex, 'DEX', undefined, key)!;
 		const selected = '/systemData/skills/Stealth/proficient';
 		const skill = open(selected);
+		expect(open('/systemData/skills/Stealth/bonus').title).toBe('Stealth');
+		expect(open('/systemData/saves/dex/bonus').title).toBe('DEX Save');
 		expect(skill.fields.map((f) => f.label)).toEqual([
 			'Stealth: Proficiency',
 			'Stealth: Expertise',

@@ -66,6 +66,7 @@ test.beforeEach(async ({ page, saturated }) => {
 			localStorage.setItem('ez-chars.characters.v1', JSON.stringify(value));
 	}, stored);
 	await page.goto(`/ez-chars/charsheets/5e?id=${stored.characters[0].meta.id}`);
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await expect(page.getByRole('button', { name: 'Edit Current HP', exact: true })).toBeVisible();
 });
 test.afterEach(({ page }) => expectNoBrowserErrors(page));
@@ -114,6 +115,7 @@ test('2014 coverage fields save independently and survive reload', async ({ page
 	await dialog.getByRole('button', { name: 'Save Athletics: Expertise', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await page.getByRole('button', { name: 'View Athletics details', exact: true }).click();
 	await expect(dialog.getByRole('region', { name: 'Roll modifier', exact: true })).toContainText(
 		'7'
@@ -150,6 +152,7 @@ test('selective centered currency keeps its read and edit alignment without chan
 	await page.getByRole('button', { name: 'Confirm GP', exact: true }).click();
 	await expect(page.getByRole('button', { name: 'Edit GP', exact: true })).toBeFocused();
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await page.getByRole('button', { name: 'Edit GP', exact: true }).click();
 	await expect(goldInput).toHaveValue('23');
 	await page.getByRole('button', { name: 'Cancel editing GP', exact: true }).click();
@@ -234,6 +237,7 @@ test('pending class removal cannot retarget a shifted class after Save and conti
 	);
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await page
 		.getByRole('button', { name: /^Open Wizard\b/ })
 		.filter({ visible: true })
@@ -277,6 +281,7 @@ test('spell level is editable without losing notes or the pinned record', async 
 	await expect(dialog).toContainText('Remember this detail');
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await expect(page.getByRole('button', { name: /^Unpin Proof Spell/ })).toBeVisible();
 	await page.getByRole('button', { name: /^Open Proof Spell/ }).click();
 	await expect(dialog.getByRole('region', { name: 'Level', exact: true })).toContainText('3');
@@ -305,6 +310,7 @@ test('read-first slots target Used and Max independently', async ({ page }, test
 	await dialog.getByRole('button', { name: 'Save note', exact: true }).click();
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await expect(level).toContainText('1');
 	await expect(level.getByText('1 note', { exact: true })).toBeVisible();
 	await level.getByRole('button', { name: 'View Used details', exact: true }).click();
@@ -417,6 +423,7 @@ test('a quick note needs only its text and saves once after cancelling a draft',
 	await save.click();
 	await expect(add).toBeFocused();
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await page.getByRole('button', { name: 'View Misc. Notes & Scratchpad details' }).click();
 	const scratchpad = page.getByRole('dialog').filter({ visible: true });
 	await expect(scratchpad).toContainText('Look under the bridge.');
@@ -448,6 +455,7 @@ test('scratchpad lifecycle and roleplay notes use independent edits without nest
 	await expect(dialog).toContainText('Look under the bridge.');
 	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await page
 		.getByRole('button', { name: 'View Misc. Notes & Scratchpad details', exact: true })
 		.click();
@@ -611,6 +619,7 @@ test('targeted skill entry and independent saves protect dirty Close, Back and E
 		page.getByRole('button', { name: 'View Athletics details', exact: true })
 	).toBeFocused();
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await page.getByRole('button', { name: 'View Athletics details', exact: true }).click();
 	await expect(dialog.getByRole('region', { name: 'Roll modifier', exact: true })).toContainText(
 		'15'

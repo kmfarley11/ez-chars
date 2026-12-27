@@ -71,6 +71,7 @@ test('F05 & F07: supporting badges stay unclipped at normal and 150% text, and t
 			{ key: storageKey, useStress: target.useStress, chars: stressData.characters }
 		);
 		await page.goto(`/ez-chars/charsheets/5e?id=${target.id}`);
+		await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await expect(page.getByRole('region', { name: 'Features', exact: true })).toBeVisible();
 
 		for (const rootPx of [16, 24]) {
@@ -97,6 +98,7 @@ test('F05 & F07: supporting badges stay unclipped at normal and 150% text, and t
 
 	// F07: touch-accessible modifier explanation via Legend cue and Arcana Detail
 	await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-wizard');
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await page.getByRole('button', { name: 'Legend' }).click();
 	await expect(page.getByText('Tap any ability, save or skill name')).toBeVisible();
 	await page.getByRole('button', { name: 'View Arcana details', exact: true }).click();
@@ -260,6 +262,7 @@ test('F09: duplicate source names, source removal and custom actions resolve acc
 
 	await page.setViewportSize({ width: 360, height: 800 });
 	await page.goto(`/ez-chars/charsheets/5e?id=${duplicateFixture.meta.id}`);
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 
 	const actions = page.getByRole('region', { name: 'Runtime actions', exact: true });
 	const spellCard = actions
@@ -298,6 +301,7 @@ test('F11: Other Gear Browse keeps search pinned and reveals full result button 
 }) => {
 	await page.setViewportSize({ width: 360, height: 800 });
 	await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-wizard');
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 
 	const otherGear = page.getByRole('region', { name: 'Other inventory', exact: true });
 	const browseBtn = otherGear.getByRole('button', {
@@ -424,6 +428,7 @@ test('F16: 2014 field labels align in columns and keep their spacing when stacke
 	hasTouch
 }) => {
 	await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-wizard');
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	const overview = page.getByRole('region', { name: 'Overview' });
 	const labelTop = (button: Locator) =>
 		button.evaluate((element) => {
@@ -488,6 +493,7 @@ test('F10, F15-F16, F26, F27 & F28: ordinary 2014 route uses 3-row dense preview
 
 	// Ordinary 2014 route on Tamsin (no experimental URL parameter)
 	await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-wizard');
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	const actions = page.getByRole('region', { name: 'Runtime actions', exact: true });
 	const preview = actions.getByRole('list', { name: 'Runtime actions preview' });
 	await expect(preview.locator('li[data-row-key]')).toHaveCount(3);
@@ -579,6 +585,7 @@ test('F10, F15-F16, F26, F27 & F28: ordinary 2014 route uses 3-row dense preview
 
 	// Maren on ordinary route: 3-card preview, pinned overflow (>3 pins), Browse, unpinned Lesser Restoration
 	await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-cleric');
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await expect(preview.locator('li[data-row-key]')).toHaveCount(3);
 	await actions.getByRole('button', { name: 'Browse all 16 items', exact: true }).click();
 	const browse = page.getByRole('dialog', { name: 'Runtime actions', exact: true });
@@ -623,10 +630,12 @@ test('F10, F15-F16, F26, F27 & F28: ordinary 2014 route uses 3-row dense preview
 	await quickNoteDialog.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByText('Look under the bridge.', { exact: true })).toBeVisible();
 	await page.reload();
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await expect(page.getByText('Look under the bridge.', { exact: true })).toBeVisible();
 
 	// Doran (4 actions <= 5) remains inline with no Browse button
 	await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-barbarian');
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await expect(actions.locator('li[data-row-key]').filter({ visible: true })).toHaveCount(4);
 	await expect(actions.getByRole('button', { name: /Browse/ })).toHaveCount(0);
 });
@@ -676,6 +685,7 @@ test('F10, F27 & F28: 5 vs 6 threshold, filtered 4/1/0 matches, and empty-notes 
 
 	// 5 total records: all 5 inline, no Browse button in Actions, Spells, or Other Gear
 	await page.goto('/ez-chars/charsheets/5e?id=char-boundary-5');
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	const actions = page.getByRole('region', { name: 'Runtime actions', exact: true });
 	await expect(actions.locator('li[data-row-key]').filter({ visible: true })).toHaveCount(5);
 	await expect(actions.getByRole('button', { name: /Browse/ })).toHaveCount(0);
@@ -704,6 +714,7 @@ test('F10, F27 & F28: 5 vs 6 threshold, filtered 4/1/0 matches, and empty-notes 
 
 	// 6 total records: 3 preview + counted Browse; filtered 4, 1, 0 matches & Clear
 	await page.goto('/ez-chars/charsheets/5e?id=char-boundary-6');
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	const preview = actions.getByRole('list', { name: 'Runtime actions preview' });
 	await expect(preview.locator('li[data-row-key]')).toHaveCount(3);
 	await expect(

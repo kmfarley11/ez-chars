@@ -10,15 +10,6 @@ import {
 } from '$lib/systems/dnd5e-2014/sheet-constants';
 import { checkStatus, read2014Modifier } from '$lib/systems/dnd5e-2014/modifier-readings';
 
-export interface CompactSheetProofConfig {
-	compactLayout?: boolean;
-	reversibleSectionFocus?: boolean;
-	configuredSpellSlots?: boolean;
-	spellbookDerivedFilters?: boolean;
-	onReturnToFullSheet?: () => void;
-	registerRevealDraft?: (reveal: () => Promise<void>) => void;
-}
-
 export interface CompactDefenseTile {
 	label: string;
 	value: string;
@@ -181,7 +172,7 @@ export interface ConfiguredSpellSlotsSummary {
 }
 
 /**
- * F17: Select spell slot levels that are explicitly configured, spent, explicitly recorded
+ * Select spell slot levels that are explicitly configured, spent, explicitly recorded
  * as zero, or carry field notes. Unconfigured levels remain reachable via the full-list toggle.
  */
 export const selectConfiguredSpellSlotKeys = (
@@ -215,7 +206,7 @@ export const selectConfiguredSpellSlotKeys = (
 };
 
 /**
- * F18: Derive spell level quickfilter chips from the character's actual spellbook rather than
+ * Derive spell level quickfilter chips from the character's actual spellbook rather than
  * slot maxima, always keeping cantrips, learned spells without slots, and active selections.
  */
 export const getSpellbookLevelFilterOptions = (
@@ -232,12 +223,11 @@ export const getSpellbookLevelFilterOptions = (
 export interface CompactEmptySectionsSummary {
 	hasSpellcastingContent: boolean;
 	hasFeaturesOrTraits: boolean;
-	hasLanguagesOrTools: boolean;
 	emptySectionLabels: string[];
 }
 
 /**
- * Identify genuinely empty secondary sections for the compact-sheet proof so sparse NPCs and
+ * Identify genuinely empty secondary sections in Play so sparse NPCs and
  * non-casters can tuck empty placeholders reversibly without hiding authored values or notes.
  */
 export const summarizeCompactEmptySections = (
@@ -257,10 +247,6 @@ export const summarizeCompactEmptySections = (
 		character.systemData.features.length > 0 ||
 		(character.systemData.race?.traits?.length ?? 0) > 0;
 
-	const hasLanguagesOrTools =
-		(character.systemData.proficiencies?.languages?.length ?? 0) > 0 ||
-		(character.systemData.proficiencies?.tools?.length ?? 0) > 0;
-
 	const emptySectionLabels: string[] = [];
 	if (!hasFeaturesOrTraits) emptySectionLabels.push('Features & Traits');
 	if (!hasSpellcastingContent) emptySectionLabels.push('Spells & Slots');
@@ -268,7 +254,6 @@ export const summarizeCompactEmptySections = (
 	return {
 		hasSpellcastingContent,
 		hasFeaturesOrTraits,
-		hasLanguagesOrTools,
 		emptySectionLabels
 	};
 };

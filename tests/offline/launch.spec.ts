@@ -217,6 +217,7 @@ test('Home alone enables a cold offline launch, a saved note and full-book Find'
 	await cold.setViewportSize({ width: 390, height: 844 });
 	await cold.goto(site.home);
 	await cold.getByRole('button', { name: 'Open Tamsin Fen (Player)', exact: true }).click();
+	await cold.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await cold.getByRole('button', { name: 'Add notes for Current HP' }).click();
 	const notes = cold.getByRole('dialog').filter({ visible: true });
 	await notes.getByRole('button', { name: 'Add note for Current HP', exact: true }).click();
@@ -226,13 +227,14 @@ test('Home alone enables a cold offline launch, a saved note and full-book Find'
 	await notes.getByRole('button', { name: 'Close', exact: true }).click();
 	await cold.reload();
 	async function verifySavedNote() {
+		await cold.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await cold.getByRole('button', { name: /^View notes.*for Current HP/ }).click();
 		await expect(notes.getByText('Deck 7')).toBeVisible();
 		await notes.getByRole('button', { name: 'Close', exact: true }).click();
 	}
 	await verifySavedNote();
 
-	await cold.getByRole('button', { name: 'Rules', exact: true }).click();
+	await cold.getByRole('button', { name: /^Rules( reference)?$/ }).click();
 	const readerDialog = cold.getByRole('dialog', { name: 'Rules reference' });
 	await expect(readerDialog.getByLabel('Selectable text for page 1')).toContainText(
 		'System Reference'
@@ -281,6 +283,7 @@ for (const modern of [false, true]) {
 				exact: true
 			})
 			.click();
+		if (!modern) await sheet.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await sheet
 			.getByRole('button', {
 				name: modern ? 'View Species details' : 'Add notes for Current HP',
@@ -335,7 +338,7 @@ for (const modern of [false, true]) {
 				exact: true
 			})
 			.click();
-		await page.getByRole('button', { name: 'Rules', exact: true }).click();
+		await page.getByRole('button', { name: /^Rules( reference)?$/ }).click();
 		const reader = page.getByRole('dialog', { name: 'Rules reference' });
 		await expect(reader).toBeVisible();
 		const start = performance.now();
@@ -422,6 +425,7 @@ if (process.env.OFFLINE_UPGRADE === '1') {
 
 		const draft = await context.newPage();
 		await draft.goto(site.home + 'charsheets/5e?id=char-5e-2014-wizard');
+		await draft.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await draft.getByRole('button', { name: 'Add notes for Current HP' }).click();
 		const notes = draft.getByRole('dialog').filter({ visible: true });
 		await notes.getByRole('button', { name: 'Add note for Current HP', exact: true }).click();
@@ -488,6 +492,7 @@ if (process.env.OFFLINE_UPGRADE === '1') {
 		}
 		async function draft() {
 			const sheet = await open(sheetUrl);
+			await sheet.getByRole('button', { name: 'Full sheet', exact: true }).click();
 			await sheet.getByRole('button', { name: 'Add notes for Current HP' }).click();
 			const dialog = sheet.getByRole('dialog').filter({ visible: true });
 			await dialog.getByRole('button', { name: 'Add note for Current HP', exact: true }).click();
@@ -524,6 +529,7 @@ if (process.env.OFFLINE_UPGRADE === '1') {
 		await expect(old.getByText('All ready offline')).toBeVisible();
 		await fallback.close();
 		const sheet = await open(sheetUrl);
+		await sheet.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await sheet.getByRole('button', { name: /^View notes.*for Current HP/ }).click();
 		const notes = sheet.getByRole('dialog').filter({ visible: true });
 		await expect(notes.getByText('Across releases')).toBeVisible();
@@ -551,10 +557,11 @@ if (process.env.OFFLINE_UPGRADE === '1') {
 		expect(b).not.toBe(a);
 		await next.close();
 		const check = await open(sheetUrl);
-		await check.getByRole('button', { name: 'Rules', exact: true }).click();
+		await check.getByRole('button', { name: /^Rules( reference)?$/ }).click();
 		const book = check.getByRole('dialog', { name: 'Rules reference' });
 		await searchBook(book);
 		await book.getByRole('button', { name: 'Close rules reference' }).click();
+		await check.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await check.getByRole('button', { name: /^View notes.*for Current HP/ }).click();
 		await expect(check.getByText('Saved while waiting')).toBeVisible();
 		site.network.candidate = false;
@@ -567,6 +574,7 @@ if (process.env.OFFLINE_UPGRADE === '1') {
 		await expect(rolled.getByText(a)).toBeVisible();
 		await expect(rolled.getByText('All ready offline')).toBeVisible();
 		await restored.goto(sheetUrl);
+		await restored.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await restored.getByRole('button', { name: /^View notes.*for Current HP/ }).click();
 		await expect(restored.getByText('Saved while waiting')).toBeVisible();
 		const pdfs = site.requests.filter((file) => file.endsWith('.pdf'));
@@ -631,7 +639,7 @@ for (const width of [390, 1100]) {
 		await expect(status.getByText('All ready offline')).toBeVisible();
 		await expect(status.getByText(/Ready on your next launch/)).toHaveCount(0);
 		await status.getByRole('button', { name: 'Close', exact: true }).click();
-		await page.getByRole('button', { name: 'Rules', exact: true }).click();
+		await page.getByRole('button', { name: /^Rules( reference)?$/ }).click();
 		await expect(page.getByLabel('Selectable text for page 1', { exact: true })).not.toBeEmpty();
 	});
 }
@@ -736,7 +744,7 @@ test('offline creation, edits, mixed JSON restore and external source limits', a
 	const tab = await context.newPage();
 	await tab.setViewportSize({ width: 390, height: 844 });
 	const hp = tab.getByRole('spinbutton', { name: 'Current HP', exact: true });
-	const edit = tab.getByRole('button', { name: 'Edit Current HP', exact: true });
+	const edit = tab.getByRole('button', { name: /^Edit Current HP\b/ });
 	async function change(value: string) {
 		await edit.click();
 		await hp.fill(value);
@@ -749,10 +757,22 @@ test('offline creation, edits, mixed JSON restore and external source limits', a
 		await tab
 			.getByRole('button', { name: 'Create New ' + edition + ' Character', exact: true })
 			.click();
+		if (edition === '2014 5e') {
+			await expect(tab.getByRole('button', { name: 'Play', exact: true })).toHaveAttribute(
+				'aria-pressed',
+				'true'
+			);
+			await tab.getByRole('button', { name: 'Full sheet', exact: true }).click();
+		}
 		const value = String(11 + sheets.length);
 		await change(value);
 		sheets.push(tab.url());
 		await tab.reload();
+		if (edition === '2014 5e')
+			await expect(tab.getByRole('button', { name: 'Play', exact: true })).toHaveAttribute(
+				'aria-pressed',
+				'true'
+			);
 		await edit.click();
 		await expect(hp).toHaveValue(value);
 		await hp.press('Escape');
@@ -783,7 +803,7 @@ test('offline creation, edits, mixed JSON restore and external source limits', a
 		await hp.press('Escape');
 	}
 	await tab.goto(site.home + 'charsheets/shadowdark?id=char-shadowdark-crawler');
-	await tab.getByRole('button', { name: 'Rules', exact: true }).click();
+	await tab.getByRole('button', { name: /^Rules( reference)?$/ }).click();
 	await expect(tab.getByText('Publisher link unavailable offline.', { exact: true })).toBeVisible();
 	await expect(tab.getByRole('link', { name: /^Source notices/ })).toHaveAttribute(
 		'href',

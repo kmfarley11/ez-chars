@@ -24,6 +24,7 @@ const openCharacter = async (page: Page) => {
 	await page.goto('/');
 	await page.getByRole('button', { name: `Open ${e2eCharacter.systemData.identity.name}` }).click();
 	await expect(page).toHaveURL(/\/charsheets\/5e\?id=e2e-character/);
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 };
 
 test('opens a contextual SRD locator at the exact page and supports Close and browser Back', async ({

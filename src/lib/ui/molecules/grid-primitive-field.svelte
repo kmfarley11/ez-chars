@@ -251,6 +251,8 @@
 	const toggleBoolean = async (event: Event) => {
 		activateTile();
 		const target = event.currentTarget as HTMLInputElement;
+		// WebKit can toggle a tapped checkbox without moving focus off a sibling draft.
+		if (runtimeTiles) target.focus({ preventScroll: true });
 		error = undefined;
 		try {
 			if (!effectiveJsonPatchPath || !onSavePatch)

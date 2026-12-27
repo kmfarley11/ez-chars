@@ -15,6 +15,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 		? '&reference=dnd5e-2014.srd-5-1.equipment'
 		: '';
 	await page.goto(`/ez-chars/charsheets/5e?id=e2e-character${reference}`);
+	if (!reference) await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 });
 test.afterEach(({ page }) => expectNoBrowserErrors(page));
 

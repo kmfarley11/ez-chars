@@ -1,14 +1,14 @@
 import { onMount } from 'svelte';
 import {
 	createSheetLandmarkCoordinator,
+	type LandmarkSource,
 	setSheetLandmarkCoordinator
 } from './sheet-landmark-navigation';
-import { resolveSheetLandmarkPath, type SheetLandmark } from './sheet-landmarks';
 import type { SheetNavigationHost } from './sheet-navigation-host';
 
 // Called during component initialization; history ownership stays with the host.
 export const setupSheetNavigation = (
-	landmarks: ReadonlyArray<SheetLandmark>,
+	landmarks: LandmarkSource,
 	host: () => SheetNavigationHost,
 	onNavigate?: (fragmentId: string) => void
 ) => {
@@ -27,8 +27,7 @@ export const setupSheetNavigation = (
 		const fragment = host().readFragment();
 		if (!initial && fragment === currentFragment) return;
 		currentFragment = fragment;
-		if (resolveSheetLandmarkPath(fragment, landmarks))
-			void coordinator.navigate(fragment, { recordHistory: false });
+		if (fragment) void coordinator.navigate(fragment, { recordHistory: false });
 	};
 	onMount(() => {
 		restore(true);

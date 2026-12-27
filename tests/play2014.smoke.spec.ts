@@ -1,84 +1,99 @@
+import { readFile } from 'node:fs/promises';
+import { npcBryltin5e2014 } from '../src/fixtures/characters-5e2014';
 import { expect, test } from '@playwright/test';
 
-const compactStoryUrl =
-	'/iframe.html?id=systems-d-d-2014-character-sheet--compact-comparison&viewMode=story';
-
-test.describe('BL-072 Task 1.5.1 compact comparison catalog host', () => {
-	test('F14 outline jump stays focused, keeps Notes scratchpad visible, and re-tucks empty sections', async ({
+const wizard = '/ez-chars/charsheets/5e?id=char-5e-2014-wizard';
+const npc = '/ez-chars/charsheets/5e?id=char-bryltin';
+test.describe('2014 Play', () => {
+	test('fresh Play opens only Runtime and restores moved headings through history', async ({
 		page
 	}) => {
-		await page.setViewportSize({ width: 360, height: 800 });
-		await page.goto(compactStoryUrl);
-
-		// No permanent section-picker chip bar duplicates the navigation rail.
-		await expect(page.getByRole('region', { name: 'Focused section banner' })).toHaveCount(0);
-
-		// Save a clue in promoted Quick Notes.
-		const quickNotes = page.getByRole('region', { name: 'Compact quick notes', exact: true });
-		await quickNotes.getByRole('button', { name: 'Add quick note', exact: true }).click();
-		const noteDialog = page.getByRole('dialog', { name: 'Add quick note', exact: true });
-		await noteDialog
-			.getByRole('textbox', { name: 'Note', exact: true })
-			.fill('Look under the bridge.');
-		await noteDialog.getByRole('button', { name: 'Save', exact: true }).click();
-		await expect(quickNotes.getByText('Look under the bridge.')).toBeVisible();
-
-		// Jump to Notes via the existing compass outline with F14 enabled.
-		await page.getByRole('button', { name: 'Show labeled sheet outline', exact: true }).click();
-		await page
-			.getByRole('dialog', { name: 'Sheet outline', exact: true })
-			.getByRole('button', { name: 'Background, Roleplay, & Notes', exact: true })
-			.click();
-
-		// Ancestor expansion must not undo F14 section focus.
-		const focusBanner = page.getByRole('region', { name: 'Focused section banner', exact: true });
-		await expect(focusBanner).toContainText('Focused on Background, Roleplay, & Notes');
-		await expect(page.locator('#sheet-runtime-heading')).toHaveAttribute('aria-expanded', 'false');
-		await expect(page.locator('#sheet-background-notes-heading')).toHaveAttribute(
-			'aria-expanded',
+		await page.goto(wizard);
+		const main = page.getByRole('main');
+		await expect(main.getByRole('button', { name: 'Play', exact: true })).toHaveAttribute(
+			'aria-pressed',
 			'true'
 		);
-
-		// Promoted scratchpad and saved notes remain visible when focusing Notes.
-		await expect(page.getByRole('button', { name: 'Add quick note', exact: true })).toBeVisible();
-		await expect(page.getByText('Look under the bridge.')).toBeVisible();
-
-		// Clear focus and switch to sparse NPC Bryltin (no spells, empty sections tucked).
-		await focusBanner.getByRole('button', { name: 'Show all sections', exact: true }).click();
-		await expect(focusBanner).toHaveCount(0);
-		await page.getByRole('button', { name: 'Bryltin Brewhammer (NPC)', exact: true }).click();
-		await expect(page.getByRole('heading', { name: 'Bryltin Brewhammer' })).toBeVisible();
-
-		const emptyToggle = page.getByRole('button', { name: 'Show empty sections', exact: true });
-		await expect(emptyToggle).toHaveAttribute('aria-pressed', 'false');
-		await expect(page.locator('#sheet-spells-heading')).toBeHidden();
-
-		// Focus tucked Spells via outline jump -> visible while focused.
-		await page.getByRole('button', { name: 'Show labeled sheet outline', exact: true }).click();
+		for (const label of ['Overview', 'Runtime', 'Character details']) {
+			await expect(main.getByRole('button', { name: label, exact: true })).toHaveAttribute(
+				'aria-expanded',
+				String(label === 'Runtime')
+			);
+		}
+		await main.getByRole('button', { name: 'Edit identity →' }).click();
+		await expect(main.getByRole('button', { name: /Collapse Meta/ })).toBeFocused();
+		await expect(page).toHaveURL(wizard);
+		await page.goto(wizard + '#sheet-spells-heading');
+		await page.reload();
+		const spells = main.getByRole('button', { name: 'Collapse Spells' });
+		await expect(spells).toBeFocused();
 		await page
-			.getByRole('dialog', { name: 'Sheet outline', exact: true })
-			.getByRole('button', { name: 'Spells', exact: true })
+			.getByRole('navigation', { name: 'Character sheet navigation' })
+			.getByRole('button', { name: 'Features & Traits', exact: true })
 			.click();
-		await expect(page.getByRole('region', { name: 'Focused section banner' })).toContainText(
-			'Focused on Spells & Slots'
-		);
-		await expect(page.locator('#sheet-spells-heading')).toBeVisible();
-
-		// Exiting focus restores tucked empty sections without mutating showEmptySections.
-		await page.getByRole('button', { name: 'Show all sections', exact: true }).click();
-		await expect(page.locator('#sheet-spells-heading')).toBeHidden();
-		await expect(emptyToggle).toHaveAttribute('aria-pressed', 'false');
+		await expect(main.getByRole('button', { name: 'Collapse Features & Traits' })).toBeFocused();
+		await page.goBack();
+		await expect(spells).toBeFocused();
+		await page.goForward();
+		await expect(main.getByRole('button', { name: 'Collapse Features & Traits' })).toBeFocused();
+	});
+	test('Play and Full sheet expose the same destinations under the correct parents', async ({
+		page
+	}) => {
+		await page.goto(wizard);
+		const main = page.getByRole('main');
+		const navigation = page.getByRole('navigation', { name: 'Character sheet navigation' });
+		const modes = page.getByRole('group', { name: 'Sheet layout mode' });
+		const stats = ['Abilities & Proficiencies', 'Features & Traits', 'Spells'];
+		const runtime = ['Quick Reference', 'Actions / Runtime Summary'];
+		const other = ['Inventory / Equipment', 'Background, Roleplay, & Notes'];
+		for (const width of [360, 1280]) {
+			await page.setViewportSize({ width, height: 800 });
+			for (const play of [true, false]) {
+				await modes
+					.getByRole('button', { name: play ? 'Play' : 'Full sheet', exact: true })
+					.click();
+				const third = play ? 'Character details' : 'Organizational';
+				const outline =
+					width === 360 ? page.getByRole('dialog', { name: 'Sheet outline' }) : navigation;
+				if (width === 360)
+					await navigation.getByRole('button', { name: 'Show labeled sheet outline' }).click();
+				for (const [label, children] of [
+					['Runtime', play ? runtime : [...runtime, ...stats]],
+					[third, play ? [...stats, ...other] : other]
+				] as const) {
+					await expect(
+						outline.getByRole('list', { name: label + ' sections' }).getByRole('button')
+					).toHaveText(children);
+				}
+				await outline.getByRole('button', { name: 'Spells', exact: true }).click();
+				const parent = main.getByRole('region', { name: play ? third : 'Runtime', exact: true });
+				await expect(parent.getByRole('button', { name: /^Collapse Spells$/ })).toBeFocused();
+				await expect(parent.getByRole('region', { name: 'Spellcasting section' })).toBeVisible();
+				await expect(
+					main
+						.getByRole('region', { name: 'Runtime', exact: true })
+						.getByRole('button', { name: /^(Expand|Collapse) Abilities & Proficiencies$/ })
+				).toHaveCount(play ? 0 : 1);
+				if (play) {
+					await main.getByRole('button', { name: 'Abilities →' }).click();
+					await expect(
+						parent.getByRole('button', { name: /Back to Quick Reference/ })
+					).toBeVisible();
+					await navigation.getByRole('button', { name: 'Spells', exact: true }).click();
+					await expect(main.getByRole('button', { name: /Back to Quick Reference/ })).toHaveCount(
+						0
+					);
+				}
+			}
+		}
 	});
 
-	test('F14-disabled navigation re-tucks empty sections on leaving and expands Runtime for Quick Notes jump', async ({
+	test('Navigation re-tucks empty sections on leaving and expands Runtime for Quick Notes jump', async ({
 		page
 	}) => {
 		await page.setViewportSize({ width: 360, height: 800 });
-		await page.goto(compactStoryUrl);
-		await page.getByRole('checkbox', { name: 'F14: Focus on outline jump' }).uncheck();
-
-		// On Bryltin, navigating to Spells reveals it temporarily, and navigating away re-tucks it.
-		await page.getByRole('button', { name: 'Bryltin Brewhammer (NPC)', exact: true }).click();
+		await page.goto(npc);
 		const emptySummary = page.getByRole('region', { name: 'Empty sections toggle', exact: true });
 		await expect(emptySummary).toContainText('Spells & Slots');
 
@@ -113,129 +128,142 @@ test.describe('BL-072 Task 1.5.1 compact comparison catalog host', () => {
 		await expect(quickNotes).toBeFocused();
 	});
 
-	test('Source section jump moves keyboard focus cleanly across focused and collapsed sections', async ({
-		page
-	}) => {
+	test('Source section jumps reveal collapsed spell and weapon destinations', async ({ page }) => {
 		await page.setViewportSize({ width: 360, height: 800 });
-		await page.goto(compactStoryUrl);
-
-		// Focus Actions via outline rail so Spells & Inventory are collapsed.
-		await page.getByRole('button', { name: 'Show labeled sheet outline', exact: true }).click();
-		await page
-			.getByRole('dialog', { name: 'Sheet outline', exact: true })
-			.getByRole('button', { name: 'Actions / Runtime Summary', exact: true })
-			.click();
-		await expect(page.getByRole('region', { name: 'Focused section banner' })).toContainText(
-			'Focused on Actions'
-		);
-
-		// Source -> Go to Spells switches focus and lands keyboard focus on target.
-		await page.getByRole('button', { name: 'Source actions for Fire Bolt', exact: true }).click();
-		await page.getByRole('button', { name: 'Go to Spells section', exact: true }).click();
-		await expect(page.getByRole('region', { name: 'Focused section banner' })).toContainText(
-			'Focused on Spells & Slots'
-		);
-		const spellSection = page.getByRole('region', { name: 'Spellcasting section', exact: true });
-		await expect(spellSection).toBeVisible();
-		await expect(spellSection).toBeFocused();
-
-		// Also verify jumping from a weapon action to collapsed Organizational -> Weapons with F14 off.
-		await page.getByRole('button', { name: 'Show all sections', exact: true }).click();
-		await page.getByRole('checkbox', { name: 'F14: Focus on outline jump' }).uncheck();
-		await page.getByRole('button', { name: 'Doran Crag (Martial)', exact: true }).click();
-		await expect(page.locator('#sheet-organizational-heading')).toHaveAttribute(
-			'aria-expanded',
-			'false'
-		);
-		await page.getByRole('button', { name: 'Source actions for Greataxe', exact: true }).click();
-		await page.getByRole('button', { name: 'Go to Weapons section', exact: true }).click();
-		const weaponsSection = page.getByRole('region', { name: 'Weapons inventory', exact: true });
-		await expect(weaponsSection).toBeVisible();
-		await expect(weaponsSection).toBeFocused();
+		await page.goto(wizard);
+		await page.getByRole('button', { name: 'Source actions for Fire Bolt' }).click();
+		await page.getByRole('button', { name: 'Go to Spells section' }).click();
+		await expect(page.getByRole('region', { name: 'Spellcasting section' })).toBeFocused();
+		await page.goto('/ez-chars/charsheets/5e?id=char-5e-2014-barbarian');
+		await page.getByRole('button', { name: 'Source actions for Greataxe' }).click();
+		await page.getByRole('button', { name: 'Go to Weapons section' }).click();
+		await expect(page.getByRole('region', { name: 'Weapons inventory' })).toBeFocused();
+	});
+	test('a rejected value and a separate live draft survive both views', async ({ page }) => {
+		await page.setViewportSize({ width: 360, height: 800 });
+		await page.goto(wizard);
+		const live = page.getByRole('region', { name: 'Live state', exact: true });
+		await live.getByRole('button', { name: /^Edit Hit dice / }).click();
+		const dice = live.getByRole('textbox', { name: 'Hit Dice Remaining' });
+		await dice.fill('1d6');
+		await live.getByRole('checkbox', { name: 'Inspiration' }).check();
+		await live.getByRole('button', { name: /^Edit Death save ✓/ }).click();
+		const saves = live.getByRole('spinbutton', { name: 'Death Saves OK' });
+		await saves.fill('4');
+		await live.getByRole('button', { name: 'Confirm Death Saves OK' }).click();
+		const error = live.getByRole('alert');
+		await expect(error).toBeVisible();
+		const message = await error.innerText();
+		for (const name of ['Full sheet', 'Play']) {
+			await page.getByRole('button', { name, exact: true }).click();
+			await expect(saves).toHaveValue('4');
+			await expect(error).toHaveText(message);
+			await expect(dice).toHaveValue('1d6');
+			await expect(live.getByRole('checkbox', { name: 'Inspiration' })).toBeChecked();
+		}
+		await saves.click();
+		await saves.fill('2');
+		await live.getByRole('button', { name: 'Confirm Death Saves OK' }).click();
+		await expect(error).toBeHidden();
+		await dice.press('Escape');
+		await expect(live.getByRole('button', { name: /Edit Hit dice 3d6/ })).toBeVisible();
+		await expect(live.getByRole('button', { name: /Edit Death save ✓ 2/ })).toBeVisible();
 	});
 
-	test('Drafts survive Compact-to-Full return and hidden or visible drafts warn before switch or reset', async ({
+	test('spell filters follow the moved section and never count as a draft', async ({ page }) => {
+		await page.setViewportSize({ width: 360, height: 800 });
+		await page.goto(wizard);
+		await page.getByRole('button', { name: /^1st slots:/ }).click();
+		const search = page.getByRole('searchbox', { name: 'Search Spells', exact: true });
+		const filters = page.getByRole('group', { name: /Quick filters: Spell level/ });
+		const level = filters.getByRole('button', { name: '1', exact: true });
+		const prepared = filters.getByRole('button', { name: 'Prepared only' });
+		await level.click();
+		await prepared.click();
+		await search.fill('missile');
+		for (const name of ['Full sheet', 'Play']) {
+			await page.getByRole('button', { name, exact: true }).click();
+			await expect(search).toHaveValue('missile');
+			await expect(level).toHaveAttribute('aria-pressed', 'true');
+			await expect(prepared).toHaveAttribute('aria-pressed', 'true');
+			await expect(page.getByRole('button', { name: /Back to Quick Reference/ })).toHaveCount(0);
+		}
+		await page.goto(npc);
+		await expect(page.getByRole('heading', { name: 'Bryltin Brewhammer' })).toBeVisible();
+		await page.getByRole('button', { name: 'Show empty sections' }).click();
+		await expect(page.getByRole('button', { name: /Show all 9 slot levels/ })).toBeVisible();
+		await page.goto(wizard);
+		await page.getByRole('button', { name: /^1st slots:/ }).click();
+		await expect(search).toHaveValue('');
+		await expect(level).toHaveAttribute('aria-pressed', 'false');
+		await expect(prepared).toHaveAttribute('aria-pressed', 'false');
+	});
+
+	test('a GM can inspect a sparse NPC and change views without changing the backup', async ({
+		page
+	}, testInfo) => {
+		await page.setViewportSize({ width: 360, height: 800 });
+		await page.goto(npc);
+		await expect(page.getByRole('button', { name: 'Edit Hit dice 3d8' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Open Warhammer', exact: true })).toBeVisible();
+		await page.getByRole('button', { name: 'Gear & coins →' }).click();
+		await page.getByRole('button', { name: 'Edit GP', exact: true }).click();
+		await expect(page.getByRole('spinbutton', { name: 'GP', exact: true })).toHaveValue('4');
+		await page.getByRole('button', { name: 'Cancel editing GP', exact: true }).click();
+		await expect(page.getByRole('region', { name: 'Other inventory' })).toContainText(
+			'Brass cargo seal'
+		);
+		await page.getByRole('button', { name: /Back to Quick Reference/ }).click();
+
+		await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
+		await page.goto('/ez-chars/');
+		await page.getByRole('button', { name: 'Export Characters' }).click();
+		const pending = page.waitForEvent('download');
+		await page.getByRole('dialog').getByRole('button', { name: 'Export', exact: true }).click();
+		const path = testInfo.outputPath('npc-backup.json');
+		await (await pending).saveAs(path);
+		const backup = JSON.parse(await readFile(path, 'utf8'));
+		expect(
+			backup.characters.find(
+				(entry: { meta: { id: string } }) => entry.meta.id === npcBryltin5e2014.meta.id
+			)
+		).toEqual(npcBryltin5e2014);
+	});
+
+	test('Abilities protects its focused draft and returns to the moved section', async ({
 		page
 	}) => {
-		await page.setViewportSize({ width: 360, height: 800 });
-		await page.goto(compactStoryUrl);
-
-		// Save a quick note and start an unsaved Condition draft.
-		await page.getByRole('button', { name: 'Add quick note', exact: true }).click();
-		const noteDialog = page.getByRole('dialog', { name: 'Add quick note', exact: true });
-		await noteDialog
-			.getByRole('textbox', { name: 'Note', exact: true })
-			.fill('Look under the bridge.');
-		await noteDialog.getByRole('button', { name: 'Save', exact: true }).click();
-
-		await page.getByRole('button', { name: 'Add condition', exact: true }).click();
-		const conditionInput = page.getByRole('textbox', { name: 'Condition name', exact: true });
-		await conditionInput.fill('Unsaved bridge');
-
-		// Focus Actions so Quick Reference (and the Condition draft) becomes hidden.
-		await page.getByRole('button', { name: 'Show labeled sheet outline', exact: true }).click();
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await page.goto(wizard);
+		await page.getByRole('button', { name: 'Abilities →' }).click();
+		const details = page.getByRole('region', { name: 'Character details', exact: true });
+		const athletics = details.getByRole('button', { name: 'View Athletics details', exact: true });
+		await athletics.click();
+		const dialog = page.getByRole('dialog', { name: 'Athletics', exact: true });
+		await dialog.getByRole('button', { name: 'Edit Roll modifier' }).click();
+		const modifier = dialog.getByRole('spinbutton', { name: 'Roll modifier' });
+		await modifier.fill('15');
+		await page.keyboard.press('Escape');
+		await dialog.getByRole('button', { name: 'Keep editing' }).click();
+		await expect(modifier).toHaveValue('15');
+		await dialog.getByRole('button', { name: 'Save Roll modifier' }).click();
+		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+		await expect(athletics).toBeFocused();
+		await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await page
-			.getByRole('dialog', { name: 'Sheet outline', exact: true })
-			.getByRole('button', { name: 'Actions / Runtime Summary', exact: true })
+			.getByRole('region', { name: 'Runtime', exact: true })
+			.getByRole('button', { name: 'View Athletics details' })
 			.click();
-		await expect(conditionInput).toBeHidden();
-
-		// Switching character while the Condition draft is hidden MUST warn and protect it.
-		await page.getByRole('button', { name: 'Doran Crag (Martial)', exact: true }).click();
-		const warning = page.getByRole('alert');
-		await expect(warning).toContainText('Unsaved edit on Tamsin Fen');
-		await expect(page.getByRole('heading', { name: 'Tamsin Fen' })).toBeVisible();
-
-		// Keep editing reveals the hidden draft and focuses it cleanly.
-		await warning.getByRole('button', { name: 'Keep editing', exact: true }).click();
-		await expect(warning).toHaveCount(0);
-		await expect(conditionInput).toBeVisible();
-		await expect(conditionInput).toHaveValue('Unsaved bridge');
-		await expect(conditionInput).toBeFocused();
-
-		// Returning to the full sheet preserves both the saved clue and the unsaved draft.
-		await page.getByRole('button', { name: 'Return to full sheet', exact: true }).click();
-		await expect(
-			page.getByRole('status').filter({ hasText: 'Trips to full sheet: 1' })
-		).toBeVisible();
-		await expect(page.getByRole('textbox', { name: 'Condition name', exact: true })).toHaveValue(
-			'Unsaved bridge'
+		await expect(dialog.getByRole('region', { name: 'Roll modifier', exact: true })).toContainText(
+			'15'
 		);
-		await expect(page.getByText('Look under the bridge.')).toBeVisible();
-
-		// Cancel condition edit, start a Current HP draft, hide it behind Spells focus, then click Reset.
-		await page.getByRole('button', { name: 'Cancel condition edit', exact: true }).click();
-		await page.getByRole('button', { name: 'Compact proof', exact: true }).click();
-		await page.getByRole('button', { name: /^Edit Current HP / }).click();
-		const hpInput = page.getByRole('spinbutton', { name: 'Current HP', exact: true });
-		await hpInput.fill('15');
-		await page.getByRole('button', { name: 'Show labeled sheet outline', exact: true }).click();
-		await page
-			.getByRole('dialog', { name: 'Sheet outline', exact: true })
-			.getByRole('button', { name: 'Spells', exact: true })
-			.click();
-		await expect(hpInput).toBeHidden();
-
-		await page.getByRole('button', { name: 'Reset', exact: true }).click();
-		await expect(page.getByRole('alert')).toContainText(
-			'Resetting will discard this unsaved draft'
-		);
-		await page.getByRole('button', { name: 'Keep editing', exact: true }).click();
-		await expect(hpInput).toBeVisible();
-		await expect(hpInput).toHaveValue('15');
-		await expect(hpInput).toBeFocused();
-
-		// Confirming discard switches cleanly to Doran Crag.
-		await page.getByRole('button', { name: 'Doran Crag (Martial)', exact: true }).click();
-		await page.getByRole('button', { name: 'Discard draft & switch', exact: true }).click();
-		await expect(page.getByRole('heading', { name: 'Doran Crag' })).toBeVisible();
 	});
 
 	test('Tier 1 fields stay prominent, stat tiles open targeted Detail/Edit, and alphabetical skills work cleanly', async ({
 		page
 	}) => {
 		await page.setViewportSize({ width: 360, height: 800 });
-		await page.goto(compactStoryUrl);
+		await page.goto(wizard);
 
 		// All existing Tier 1 fields (including Hit Dice Remaining) stay immediately visible in Quick Reference.
 		const liveState = page.getByRole('region', { name: 'Live state', exact: true });
@@ -309,7 +337,7 @@ test.describe('BL-072 Task 1.5.1 compact comparison catalog host', () => {
 
 		test('the expanded outline labels Rules and hands focus back to the book', async ({ page }) => {
 			await page.setViewportSize({ width: 360, height: 800 });
-			await page.goto(compactStoryUrl);
+			await page.goto(wizard);
 			const nav = page.getByRole('navigation', { name: 'Character sheet navigation' });
 			const outline = page.getByRole('dialog', { name: 'Sheet outline' });
 			const book = nav.getByRole('button', { name: 'Rules', exact: true });
@@ -335,16 +363,18 @@ test.describe('BL-072 Task 1.5.1 compact comparison catalog host', () => {
 		test('Controls stay centered and follow Inspiration when Hit Dice has a draft', async ({
 			page
 		}) => {
+			await page.goto(wizard);
 			for (const width of [360, 320, 1280]) {
 				await page.setViewportSize({ width, height: 800 });
-				await page.goto(compactStoryUrl);
+
 				const live = page.getByRole('region', { name: 'Live state' });
 				await live.getByRole('button', { name: /^Edit Hit dice/ }).click();
 				const dice = live.getByRole('textbox', { name: 'Hit Dice Remaining' });
 				await dice.fill('1d6');
 				const inspiration = live.getByRole('checkbox', { name: 'Inspiration' });
+				const before = await inspiration.isChecked();
 				await inspiration.tap();
-				await expect(inspiration).toBeChecked();
+				await expect(inspiration).toBeChecked({ checked: !before });
 				await expect(inspiration).toBeFocused();
 				await expect(
 					live.getByRole('group', { name: 'Actions for Hit Dice Remaining' })
@@ -357,7 +387,7 @@ test.describe('BL-072 Task 1.5.1 compact comparison catalog host', () => {
 				await expect(dice).toHaveValue('1d6');
 				await dice.click();
 				await live.getByRole('button', { name: 'Cancel editing Hit Dice Remaining' }).click();
-				await expect(inspiration).toBeChecked();
+				await expect(inspiration).toBeChecked({ checked: !before });
 				for (const name of [
 					/^Edit Current HP /,
 					/^Edit Temp HP /,
@@ -382,7 +412,7 @@ test.describe('BL-072 Task 1.5.1 compact comparison catalog host', () => {
 		page
 	}) => {
 		await page.setViewportSize({ width: 360, height: 800 });
-		await page.goto(compactStoryUrl);
+		await page.goto(wizard);
 		const live = page.getByRole('region', { name: 'Live state' });
 		const edit = live.getByRole('button', { name: /^Edit Current HP / });
 		await expect(edit).toBeVisible();
@@ -501,7 +531,7 @@ test.describe('BL-072 Task 1.5.1 compact comparison catalog host', () => {
 		page
 	}) => {
 		await page.setViewportSize({ width: 360, height: 800 });
-		await page.goto(compactStoryUrl);
+		await page.goto(wizard);
 		const jump = page.getByRole('button', { name: 'Gear & coins →' });
 		await jump.click();
 		await page.getByRole('button', { name: 'Edit GP', exact: true }).click();
@@ -528,7 +558,7 @@ test.describe('BL-072 Task 1.5.1 compact comparison catalog host', () => {
 		page
 	}) => {
 		await page.setViewportSize({ width: 360, height: 800 });
-		await page.goto(compactStoryUrl);
+		await page.goto(wizard);
 		const checks = page.getByRole('region', { name: 'Compact checks, skills and resources' });
 		await checks.getByRole('button', { name: 'Skills (18)', exact: true }).click();
 		const skills = checks.getByRole('button', { name: /\((STR|DEX|CON|INT|WIS|CHA)\)/ });
@@ -554,10 +584,14 @@ test.describe('BL-072 Task 1.5.1 compact comparison catalog host', () => {
 		}
 		const filter = checks.getByRole('button', { name: /Proficient only/ });
 		await filter.click();
+		await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
+		await page.getByRole('button', { name: 'Play', exact: true }).click();
+		await expect(filter).toHaveAttribute('aria-pressed', 'true');
 		const arcana = checks.getByRole('button', { name: /Arcana.*Proficient/ });
 		await expect(arcana).not.toContainText('(P)');
 		await arcana.click();
 		const dialog = page.getByRole('dialog', { name: 'Arcana' });
+		await expect(dialog.getByRole('heading', { name: 'Roll modifier', exact: true })).toBeFocused();
 		await dialog.getByRole('button', { name: 'Edit Arcana: Proficiency' }).click();
 		await dialog.getByRole('combobox', { name: 'Arcana: Proficiency' }).selectOption('false');
 		await dialog.getByRole('button', { name: 'Save Arcana: Proficiency' }).click();
@@ -568,13 +602,15 @@ test.describe('BL-072 Task 1.5.1 compact comparison catalog host', () => {
 		await expect(checks.getByRole('button', { name: /Arcana/ })).toBeVisible();
 	});
 
-	test('F17/F18 filters work independently and compact layout cuts phone height and scroll-to-actions substantially', async ({
+	test('Play shows configured slots and applicable filters while Full sheet offers all levels', async ({
 		page
-	}, testInfo) => {
+	}) => {
 		await page.setViewportSize({ width: 360, height: 800 });
-		await page.goto(compactStoryUrl);
+		await page.goto(wizard);
 
-		// Verify F17 configured slots & all-9 reveal on Tamsin.
+		const details = page.getByRole('main').getByRole('button', { name: /^Character details/ });
+		await details.click();
+		// Verify configured slots & all-9 reveal on Tamsin.
 		const slotsToggle = page.getByRole('button', {
 			name: 'Show all 9 slot levels (7 hidden)',
 			exact: true
@@ -589,7 +625,7 @@ test.describe('BL-072 Task 1.5.1 compact comparison catalog host', () => {
 			.getByRole('button', { name: 'Show configured slot levels only', exact: true })
 			.click();
 
-		// Verify F18 spellbook-derived filters (Cantrip, 1, 2 + Prepared only, no 3..9).
+		// Verify spellbook-derived filters (Cantrip, 1, 2 + Prepared only, no 3..9).
 		const spellFilterGroup = page.getByRole('group', {
 			name: 'Quick filters: Spell level & preparedness',
 			exact: true
@@ -604,51 +640,10 @@ test.describe('BL-072 Task 1.5.1 compact comparison catalog host', () => {
 			spellFilterGroup.getByRole('button', { name: 'Prepared only', exact: true })
 		).toBeVisible();
 
-		// Measure Compact proof vs Full sheet across Tamsin, Doran, and Bryltin at 360x800.
-		const measureSheet = async () =>
-			page.evaluate(() => {
-				const main = document.querySelector('main');
-				const actions = document.getElementById('sheet-actions-heading');
-				const hp = document.querySelector('button[aria-label^="Edit Current HP"]');
-				const quickNotes =
-					document.getElementById('compact-quick-notes') ??
-					document.getElementById('sheet-background-notes-heading');
-				if (!main || !actions || !quickNotes || !hp) {
-					throw new Error('Missing main, actions, HP, or notes landmark');
-				}
-				const mainRect = main.getBoundingClientRect();
-				return {
-					totalHeight: Math.round(mainRect.height),
-					hpTop: Math.round(hp.getBoundingClientRect().top - mainRect.top),
-					actionsTop: Math.round(actions.getBoundingClientRect().top - mainRect.top),
-					notesTop: Math.round(quickNotes.getBoundingClientRect().top - mainRect.top),
-					overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
-				};
-			});
+		await details.click();
 
-		for (const label of [
-			'Tamsin Fen (Caster)',
-			'Doran Crag (Martial)',
-			'Bryltin Brewhammer (NPC)'
-		]) {
-			await page.getByRole('button', { name: label, exact: true }).click();
-			await page.getByRole('button', { name: 'Compact proof', exact: true }).click();
-			const compact = await measureSheet();
-			await page.getByRole('button', { name: 'Full sheet (baseline)', exact: true }).click();
-			const full = await measureSheet();
-			testInfo.annotations.push({
-				type: 'phone-metrics',
-				description: `${label}: compact=${JSON.stringify(compact)} full=${JSON.stringify(full)}`
-			});
-
-			expect(compact.overflow, `${label} compact overflow`).toBeLessThanOrEqual(0);
-			expect(full.overflow, `${label} full overflow`).toBeLessThanOrEqual(0);
-			expect(compact.totalHeight, `${label} total height reduction`).toBeLessThan(
-				full.totalHeight * 0.55
-			);
-			expect(compact.actionsTop, `${label} actions distance reduction`).toBeLessThan(
-				full.actionsTop * 0.72
-			);
-		}
+		await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
+		await expect(page.getByRole('region', { name: '9th spell slots', exact: true })).toBeVisible();
+		await expect(spellFilterGroup.getByRole('button', { name: '9', exact: true })).toBeVisible();
 	});
 });

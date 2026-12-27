@@ -47,16 +47,16 @@ test('recovery protects repeated demo edits and offers exact download and cancel
 		.filter({ visible: true })
 		.click();
 	for (const hp of ['8', '9']) {
-		await page.getByRole('button', { name: 'Edit Current HP', exact: true }).click();
+		await page.getByRole('button', { name: /^Edit Current HP / }).click();
 		await page.getByRole('spinbutton', { name: 'Current HP', exact: true }).fill(hp);
 		await page.getByRole('button', { name: 'Confirm Current HP', exact: true }).click();
-		await expect(page.getByText('Current HP', { exact: true }).locator('..')).toContainText(hp);
+		await expect(page.getByRole('button', { name: /^Edit Current HP / })).toContainText(hp);
 		expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBe(original);
 	}
 	await page.reload();
 	await expect(notice).toBeVisible();
 	expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBe(original);
-	await expect(page.getByText('Current HP', { exact: true }).locator('..')).toContainText('20');
+	await expect(page.getByRole('button', { name: /^Edit Current HP / })).toContainText('20');
 
 	const pendingDownload = page.waitForEvent('download');
 	await notice.getByRole('button', { name: 'Download original data' }).click();
@@ -83,11 +83,11 @@ test('explicit reset on a sheet restores durable editing and status focus', asyn
 	await expect(
 		page.getByRole('status').filter({ hasText: 'Character storage reset.' })
 	).toBeFocused();
-	await page.getByRole('button', { name: 'Edit Current HP', exact: true }).click();
+	await page.getByRole('button', { name: /^Edit Current HP / }).click();
 	await page.getByRole('spinbutton', { name: 'Current HP', exact: true }).fill('10');
 	await page.getByRole('button', { name: 'Confirm Current HP', exact: true }).click();
 	await page.reload();
-	await expect(page.getByText('Current HP', { exact: true }).locator('..')).toContainText('10');
+	await expect(page.getByRole('button', { name: /^Edit Current HP / })).toContainText('10');
 	await expect(notice).toHaveCount(0);
 });
 

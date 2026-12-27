@@ -206,6 +206,7 @@ test.describe('phone', () => {
 		await dice(page).tap();
 		await live.getByRole('button', { name: 'Undo' }).tap();
 		await expect(live.getByRole('button', { name: /Edit condition .*Prone/ })).toBeVisible();
+		await page.getByRole('button', { name: 'Edit identity →' }).tap();
 		const wizard = page
 			.getByRole('region', { name: 'Classes', exact: true })
 			.getByRole('button', { name: /^Open Wizard/ });

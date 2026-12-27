@@ -9,6 +9,7 @@ test('2014 grouped class buttons open the right record from badges, padding and 
 	page
 }) => {
 	await page.goto('/iframe.html?id=systems-d-d-2014-character-sheet--theren&viewMode=story');
+	await page.getByRole('button', { name: 'Edit identity →' }).click();
 	const classes = page.getByRole('region', { name: 'Classes', exact: true });
 	const wizard = classes.getByRole('button', { name: /^Open Wizard\b/ });
 	const fighter = classes.getByRole('button', { name: /^Open Fighter\b/ });

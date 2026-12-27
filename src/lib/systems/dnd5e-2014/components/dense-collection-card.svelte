@@ -56,6 +56,8 @@
 		annotationEditorConfig?: GridAnnotationEditorConfig;
 		emptyText?: string;
 		query?: string;
+		levels?: string[];
+		preparedOnly?: boolean;
 		onIntents: IntentsCallback;
 		onSavePins?: CollectionPrioritySave;
 		showManagePins?: boolean;
@@ -70,6 +72,8 @@
 		annotationEditorConfig,
 		emptyText = 'No items yet.',
 		query = $bindable(''),
+		levels = $bindable([]),
+		preparedOnly = $bindable(false),
 		onIntents,
 		onSavePins = undefined,
 		showManagePins = false,
@@ -77,8 +81,6 @@
 	}: Props = $props();
 
 	let selectedKey = $state<string | undefined>(undefined);
-	let levels = $state<string[]>([]);
-	let preparation = $state<string[]>([]);
 	let retrievalOwner = $state<string>();
 	// Mutable session input survives record edits; only a different character resets it.
 	$effect(() => {
@@ -86,7 +88,7 @@
 			if (retrievalOwner !== undefined) {
 				query = '';
 				levels = [];
-				preparation = [];
+				preparedOnly = false;
 			}
 			retrievalOwner = character.meta.id;
 		}
@@ -97,7 +99,7 @@
 		retrieveSpells(rows, character.systemData.spellcasting?.spells ?? [], {
 			query,
 			levels,
-			preparedOnly: preparation.includes('prepared')
+			preparedOnly
 		})
 	);
 	const activeSpellLevelOptions = $derived(
@@ -108,7 +110,7 @@
 	const clearAll = () => {
 		query = '';
 		levels = [];
-		preparation = [];
+		preparedOnly = false;
 	};
 	let isDetailOpen = $state(false);
 	let isAddOpen = $state(false);
@@ -275,8 +277,8 @@
 			<ChipButton
 				label="Prepared only"
 				slim
-				selected={preparation.includes('prepared')}
-				onclick={() => (preparation = preparation.includes('prepared') ? [] : ['prepared'])}
+				selected={preparedOnly}
+				onclick={() => (preparedOnly = !preparedOnly)}
 			/>
 		{/snippet}
 	</CollectionQuickfilters>

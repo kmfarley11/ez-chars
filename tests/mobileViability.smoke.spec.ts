@@ -35,6 +35,7 @@ async function openSeededCharacterFromHome(page: Page) {
 	await expect(openButton).toBeVisible();
 	await openButton.click();
 	await expect(page).toHaveURL(/\/charsheets\/5e\?id=e2e-character/);
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 	await expect(page.getByText('Current HP', { exact: true }).first()).toBeVisible();
 }
 
@@ -46,6 +47,7 @@ async function openSaturatedCharacter(page: Page) {
 	await expect(openButton).toBeVisible();
 	await openButton.click();
 	await expect(page).toHaveURL(/\/charsheets\/5e\?id=char-5e-2014-saturated/);
+	await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 }
 
 test.describe('Responsive character list', () => {

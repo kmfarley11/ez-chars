@@ -102,6 +102,7 @@ describe('compact-sheet proof F17/F18 helpers', () => {
 			{ key: '4', label: '4' }
 		]);
 		expect(getSpellbookLevelFilterOptions([])).toEqual([]);
+		expect(getSpellbookLevelFilterOptions([], ['2'])).toEqual([{ key: '2', label: '2' }]);
 	});
 
 	it('summarizes empty secondary sections for sparse NPCs without hiding authored sections', () => {
@@ -111,7 +112,6 @@ describe('compact-sheet proof F17/F18 helpers', () => {
 		).toEqual({
 			hasSpellcastingContent: false,
 			hasFeaturesOrTraits: false,
-			hasLanguagesOrTools: false,
 			emptySectionLabels: ['Features & Traits', 'Spells & Slots']
 		});
 
@@ -121,7 +121,6 @@ describe('compact-sheet proof F17/F18 helpers', () => {
 		).toEqual({
 			hasSpellcastingContent: false,
 			hasFeaturesOrTraits: true,
-			hasLanguagesOrTools: true,
 			emptySectionLabels: ['Spells & Slots']
 		});
 
@@ -131,7 +130,6 @@ describe('compact-sheet proof F17/F18 helpers', () => {
 		).toEqual({
 			hasSpellcastingContent: true,
 			hasFeaturesOrTraits: true,
-			hasLanguagesOrTools: true,
 			emptySectionLabels: []
 		});
 	});

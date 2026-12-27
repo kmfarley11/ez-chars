@@ -143,7 +143,7 @@ for (const viewport of [
 			.filter({ visible: true })
 			.click();
 		await expect(page).toHaveURL(/\/charsheets\/5e\?id=char-5e-2014-wizard$/);
-		await expect(page.getByRole('button', { name: 'Edit Current HP', exact: true })).toBeVisible();
+		await expect(page.getByRole('button', { name: /^Edit Current HP / })).toBeVisible();
 
 		const overflow = await page.evaluate(
 			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -166,6 +166,7 @@ for (const viewport of [
 		await expect(actionsPanel).toContainText('Misty Step');
 		await actionsPanel.getByRole('button', { name: 'Reset timing', exact: true }).click();
 
+		await page.getByRole('button', { name: 'Spells & Slots →' }).click();
 		const spellsRegion = page.getByRole('region', { name: 'Spells collection', exact: true });
 		await expect(spellsRegion).toContainText('16 of 16 items');
 		await spellsRegion.getByRole('button', { name: 'Prepared only', exact: true }).click();
@@ -173,15 +174,14 @@ for (const viewport of [
 		await expect(spellsRegion).not.toContainText('Comprehend Languages');
 		await expect(spellsRegion).not.toContainText('Knock');
 
-		await page.getByRole('button', { name: 'Edit Current HP', exact: true }).click();
+		await page.getByRole('button', { name: /^Edit Current HP / }).click();
 		await page.getByRole('spinbutton', { name: 'Current HP', exact: true }).fill('18');
 		await page.getByRole('button', { name: 'Confirm Current HP', exact: true }).click();
-		await expect(page.getByText('Current HP', { exact: true }).locator('..')).toContainText('18');
-		await expect(
-			page.getByRole('button', { name: 'View Maximum HP details', exact: true }).locator('..')
-		).toContainText('20');
+		await expect(page.getByRole('button', { name: /^Edit Current HP / })).toContainText('18');
+		await expect(page.getByRole('button', { name: /^Max HP/ })).toContainText('20');
 
 		const openOtherGearSearch = async () => {
+			await page.getByRole('button', { name: 'Gear & coins →' }).click();
 			const otherGear = page.getByRole('region', { name: 'Other inventory', exact: true });
 			const browse = otherGear.getByRole('button', {
 				name: 'Browse and search all 14 items',
@@ -218,6 +218,7 @@ for (const viewport of [
 		await keyDialog.getByRole('button', { name: 'Save Detail', exact: true }).click();
 		await keyDialog.getByRole('button', { name: 'Close', exact: true }).click();
 		await gearSession.close();
+		await page.getByRole('button', { name: /^Notes \(/ }).click();
 
 		await page
 			.getByRole('button', { name: 'View Misc. Notes & Scratchpad details', exact: true })
@@ -234,13 +235,14 @@ for (const viewport of [
 		await notesDialog.getByRole('button', { name: 'Close', exact: true }).click();
 
 		await page.reload();
-		await expect(page.getByText('Current HP', { exact: true }).locator('..')).toContainText('18');
+		await expect(page.getByRole('button', { name: /^Edit Current HP / })).toContainText('18');
 		const reloadedGear = await openOtherGearSearch();
 		await reloadedGear.container
 			.getByRole('searchbox', { name: 'Search Other Gear', exact: true })
 			.fill('brass key');
 		await expect(reloadedGear.container).toContainText("used on the ferryman's locked case.");
 		await reloadedGear.close();
+		await page.getByRole('button', { name: /^Notes \(/ }).click();
 		await page
 			.getByRole('button', { name: 'View Misc. Notes & Scratchpad details', exact: true })
 			.click();
@@ -286,7 +288,7 @@ test('GM desktop switches among sparse Bryltin, Zindra, Bram, and Nell without c
 	);
 	await page.getByRole('button', { name: 'Open Bryltin Brewhammer (NPC)', exact: true }).click();
 	await expect(page).toHaveURL(/\/charsheets\/5e\?id=char-bryltin$/);
-	await page.getByRole('button', { name: 'Edit Current HP', exact: true }).click();
+	await page.getByRole('button', { name: /^Edit Current HP / }).click();
 	await page.getByRole('spinbutton', { name: 'Current HP', exact: true }).fill('24');
 	await page.getByRole('button', { name: 'Confirm Current HP', exact: true }).click();
 
@@ -304,13 +306,14 @@ test('GM desktop switches among sparse Bryltin, Zindra, Bram, and Nell without c
 	await page.goto('/ez-chars/');
 	await page.getByRole('button', { name: 'Open Bram (NPC)', exact: true }).click();
 	await expect(page).toHaveURL(/\/charsheets\/5e\?id=char-002$/);
+	await page.getByRole('button', { name: /^Notes \(/ }).click();
 	await expect(page.getByRole('main', { name: '2014 character sheet' })).toContainText(
 		'Delivery manifest'
 	);
 
 	await page.goto('/ez-chars/');
 	await page.getByRole('button', { name: 'Open Bryltin Brewhammer (NPC)', exact: true }).click();
-	await expect(page.getByText('Current HP', { exact: true }).locator('..')).toContainText('24');
+	await expect(page.getByRole('button', { name: /^Edit Current HP / })).toContainText('24');
 
 	await page.goto('/ez-chars/');
 	await page.getByRole('button', { name: 'Open Nell Reed (NPC)', exact: true }).click();
@@ -349,6 +352,7 @@ test('returning profile preserves level 8 edits across upgrade and cancel, then 
 		.getByRole('button', { name: 'Open Bryltin Brewhammer', exact: true })
 		.filter({ visible: true })
 		.click();
+	await page.getByRole('button', { name: /^Notes \(/ }).click();
 	await expect(page.getByRole('main', { name: '2014 character sheet' })).toContainText(
 		'Pack extra lamp oil'
 	);
@@ -426,6 +430,7 @@ test('separate three-system stress rehearsal backup opens all three stress sheet
 			.click();
 		await expect(page).toHaveURL(urlPattern);
 		if (name === 'Saturated Playtest Adventurer') {
+			await page.getByRole('button', { name: 'Gear & coins →' }).click();
 			await expect(
 				page.getByRole('region', { name: 'Other inventory', exact: true })
 			).toContainText(expectedText);

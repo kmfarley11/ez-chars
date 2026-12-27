@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { tick } from 'svelte';
 	import { dnd5e2014ResourceCatalog } from '$lib/resources/dnd5e2014ResourceCatalog';
 	import { resolveAssetUrl } from '$lib/resources/asset-url';
 	import { create5eAnnotationReferenceProvider } from '../annotation-reference';
@@ -70,19 +70,14 @@
 	import SheetHeading from '$lib/ui/molecules/sheet-heading.svelte';
 
 	import {
-		dnd5e2014SheetLandmarks,
-		type Dnd5e2014SheetLandmark
-	} from '$lib/systems/dnd5e-2014/sheet-landmarks';
-	import {
 		projectCompactAbilityBadges,
 		projectCompactDefenses,
 		projectCompactResourcePills,
 		projectCompactSkillsList,
 		projectCompactSpellcastingSummary,
-		summarizeCompactEmptySections,
-		type CompactSheetProofConfig
+		summarizeCompactEmptySections
 	} from '$lib/systems/dnd5e-2014/compact-spell-helpers';
-	import { CompactProofController } from '$lib/systems/dnd5e-2014/compact-proof-controller.svelte';
+	import { SheetView } from '../sheet-view.svelte';
 	import CompactPlaySummary from '$lib/systems/dnd5e-2014/components/compact-play-summary.svelte';
 	import CompactDefensesStrip from '$lib/systems/dnd5e-2014/components/compact-defenses-strip.svelte';
 	import CompactModifiersAndSkills from '$lib/systems/dnd5e-2014/components/compact-modifiers-and-skills.svelte';
@@ -90,19 +85,16 @@
 	interface Props {
 		owner: SheetEditOwner;
 		navigation: SheetNavigationHost;
-		compactProof?: CompactSheetProofConfig;
 	}
 
-	const { owner, navigation, compactProof = undefined }: Props = $props();
+	const { owner, navigation }: Props = $props();
 	const char = $derived(owner.read());
 	const openSheetReference = (locatorId: string, returnFocusId: string) =>
 		navigation.openReference(locatorId, returnFocusId);
 
-	const landmarkById = new Map(
-		dnd5e2014SheetLandmarks.map((landmark) => [landmark.fragmentId, landmark])
-	);
-	const landmark = (fragmentId: string): Dnd5e2014SheetLandmark => {
-		const result = landmarkById.get(fragmentId);
+	const view = new SheetView();
+	const landmark = (fragmentId: string) => {
+		const result = view.find(fragmentId);
 		if (!result) throw new Error(`Missing 2014 sheet landmark: ${fragmentId}`);
 		return result;
 	};
@@ -114,45 +106,35 @@
 		hitDiceRemaining: 'Hit dice',
 		inspiration: 'Inspiration'
 	};
-	const compact = new CompactProofController(() => compactProof);
-
-	onMount(() => {
-		compactProof?.registerRevealDraft?.(async () => {
-			compact.expandAllForFullSheet();
-			await tick();
-		});
-	});
 
 	let quickRefJump = $state.raw<{
 		destination: string;
 		trigger: HTMLButtonElement;
-		previousFocus?: string;
 	}>();
 	const navCoordinator = setupSheetNavigation(
-		dnd5e2014SheetLandmarks,
+		() => view.landmarks,
 		() => navigation,
 		(fragmentId) => {
-			if (fragmentId !== quickRefJump?.destination) quickRefJump = undefined;
-			compact.handleOutlineNavigate(fragmentId);
+			quickRefJump = undefined;
+			view.reveal(fragmentId);
 		}
 	);
 	const jumpFromQuickRef = (destination: string, trigger: HTMLButtonElement) => {
-		quickRefJump = { destination, trigger, previousFocus: compact.activeFocusedSectionId };
 		void navCoordinator.navigate(destination, { recordHistory: false });
+		quickRefJump = { destination, trigger };
 	};
 	const returnToQuickRef = async () => {
-		const { trigger, previousFocus } = quickRefJump ?? {};
+		const { trigger } = quickRefJump ?? {};
 		quickRefJump = undefined;
 		if (!trigger?.isConnected) {
 			await navCoordinator.navigate('sheet-quick-reference-heading', { recordHistory: false });
 			return;
 		}
-		if (compact.activeFocusedSectionId) compact.focusedSectionId = previousFocus;
 		if (
-			compact.isPanelCollapsed('sheet-quick-reference-heading') ||
-			compact.isRegionCollapsed('sheet-runtime-heading')
+			view.isCollapsed('sheet-quick-reference-heading') ||
+			view.isCollapsed('sheet-runtime-heading')
 		) {
-			compact.revealTargetSection('sheet-runtime-heading', 'sheet-quick-reference-heading');
+			view.reveal('sheet-quick-reference-heading');
 		}
 		await tick();
 		trigger.scrollIntoView({ block: 'center' });
@@ -165,7 +147,11 @@
 		armorShields: '',
 		other: ''
 	});
+	// Spells moves between regions. Keep retrieval state with the character session.
 	let spellCollectionQuery = $state('');
+	let spellLevels = $state<string[]>([]);
+	let preparedOnly = $state(false);
+	let showAllSlotLevels = $state(false);
 	let supportingCollectionQueries = $state<Record<SupportingCollectionKind, string>>({
 		features: '',
 		traits: '',
@@ -270,18 +256,21 @@
 			: [])
 	]);
 	const hideEmptyFeatures = $derived(
-		compact.isEmptySectionHidden(
-			'sheet-features-traits-heading',
-			compactSummary.hasFeaturesOrTraits
-		)
+		view.isEmptySectionHidden('sheet-features-traits-heading', compactSummary.hasFeaturesOrTraits)
 	);
 	const hideEmptySpells = $derived(
-		compact.isEmptySectionHidden('sheet-spells-heading', compactSummary.hasSpellcastingContent)
+		view.isEmptySectionHidden(
+			'sheet-spells-heading',
+			compactSummary.hasSpellcastingContent ||
+				spellLevels.length > 0 ||
+				preparedOnly ||
+				!!spellCollectionQuery
+		)
 	);
 	const currentlyHiddenEmptyLabels = $derived([
 		...(hideEmptyFeatures ? ['Features & Traits'] : []),
 		...(hideEmptySpells ? ['Spells & Slots'] : []),
-		...(compact.isEmptySectionHidden('sheet-inventory-heading', compactEmptyInventoryCount === 0)
+		...(view.isEmptySectionHidden('sheet-inventory-heading', compactEmptyInventoryCount === 0)
 			? [
 					`${compactEmptyInventoryCount} empty gear ${compactEmptyInventoryCount === 1 ? 'group' : 'groups'}`
 				]
@@ -291,8 +280,9 @@
 	let quickNotesSectionEl = $state<HTMLElement>();
 
 	const jumpToQuickNotes = async () => {
+		quickRefJump = undefined;
 		showQuickNotes = true;
-		compact.revealTargetSection('sheet-runtime-heading', 'sheet-quick-reference-heading');
+		view.reveal('sheet-quick-reference-heading');
 		await tick();
 		quickNotesSectionEl?.scrollIntoView({ block: 'center' });
 		quickNotesSectionEl?.focus({ preventScroll: true });
@@ -357,10 +347,8 @@
 				: destination.kind === 'spell'
 					? 'sheet-spells-heading'
 					: 'sheet-features-traits-heading';
-		const targetRegionId =
-			destination.kind === 'inventory' ? 'sheet-organizational-heading' : 'sheet-runtime-heading';
-
-		compact.revealTargetSection(targetRegionId, targetPanelId, destination.kind === 'inventory');
+		quickRefJump = undefined;
+		view.reveal(targetPanelId);
 
 		if (destination.kind === 'inventory') {
 			inventoryCollectionQueries[destination.group] = '';
@@ -427,13 +415,141 @@
 </script>
 
 {#snippet backToQuickRef(destination: string)}
-	{#if compact.isCompactLayout && quickRefJump?.destination === destination}
+	{#if view.isPlay && quickRefJump?.destination === destination}
 		<BaseButton size="sm" onclick={returnToQuickRef}>← Back to Quick Reference</BaseButton>
 	{/if}
 {/snippet}
 
+{#snippet characterStats()}
+	<NavigablePanel
+		landmark={landmark('sheet-abilities-proficiencies-heading')}
+		bind:isCollapsed={
+			() => view.isCollapsed('sheet-abilities-proficiencies-heading'),
+			(next) => view.setCollapsed('sheet-abilities-proficiencies-heading', next)
+		}
+		preserveContentWhenCollapsed
+	>
+		{@render backToQuickRef('sheet-abilities-proficiencies-heading')}
+		<AbilitiesAndProficiencies
+			character={char}
+			proficiencyBonusData={proficiencyBonusRuntimeData}
+			abilityColumns={abilityRuntimeColumns}
+			languageRows={supportingCollectionRows.languages}
+			toolRows={supportingCollectionRows.tools}
+			{annotationEditorConfig}
+			bind:languageQuery={supportingCollectionQueries.languages}
+			bind:toolQuery={supportingCollectionQueries.tools}
+			onFieldSavePatch={handleFieldPatchSave}
+			onSavePatches={handleGridPatchesSave}
+			onIntents={handleSheetIntents}
+			onSaveLanguagePins={(draft) => handlePrioritySave('languages', draft)}
+			onSaveToolPins={(draft) => handlePrioritySave('tools', draft)}
+		/>
+	</NavigablePanel>
+	<div hidden={hideEmptyFeatures}>
+		<NavigablePanel
+			landmark={landmark('sheet-features-traits-heading')}
+			bind:isCollapsed={
+				() => view.isCollapsed('sheet-features-traits-heading'),
+				(next) => view.setCollapsed('sheet-features-traits-heading', next)
+			}
+			preserveContentWhenCollapsed
+		>
+			<ResponsiveGrid cols={1} colsMd={2} classes="gap-3">
+				<section
+					{@attach registerFeaturesCard}
+					tabindex="-1"
+					aria-label="Features"
+					class="grid rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
+				>
+					<PanelSurface>
+						<SupportingCollectionCard
+							title="Features"
+							kind="features"
+							rows={supportingCollectionRows.features}
+							character={char}
+							{annotationEditorConfig}
+							onIntents={handleSheetIntents}
+							bind:query={supportingCollectionQueries.features}
+							onSavePins={(draft) => handlePrioritySave('features', draft)}
+						/>
+					</PanelSurface>
+				</section>
+				<section
+					{@attach registerTraitsCard}
+					tabindex="-1"
+					aria-label="Traits"
+					class="grid rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
+				>
+					<PanelSurface>
+						<SupportingCollectionCard
+							title="Traits"
+							kind="traits"
+							rows={supportingCollectionRows.traits}
+							character={char}
+							{annotationEditorConfig}
+							onIntents={handleSheetIntents}
+							bind:query={supportingCollectionQueries.traits}
+							onSavePins={(draft) => handlePrioritySave('traits', draft)}
+						/>
+					</PanelSurface>
+				</section>
+			</ResponsiveGrid>
+		</NavigablePanel>
+	</div>
+	<div hidden={hideEmptySpells}>
+		<NavigablePanel
+			landmark={landmark('sheet-spells-heading')}
+			bind:isCollapsed={
+				() => view.isCollapsed('sheet-spells-heading'),
+				(next) => view.setCollapsed('sheet-spells-heading', next)
+			}
+			preserveContentWhenCollapsed
+		>
+			{#snippet headerActions()}
+				<BaseButton
+					id={spellReferencesTriggerId}
+					size="sm"
+					iconOnly={true}
+					ariaLabel="References: spells"
+					title="Open spell references"
+					onclick={() =>
+						openSheetReference(DND5E_2014_SPELLCASTING_LOCATOR_ID, spellReferencesTriggerId)}
+				>
+					<IconBookOpen classes="h-4 w-4" />
+				</BaseButton>
+			{/snippet}
+			{@render backToQuickRef('sheet-spells-heading')}
+			<section
+				{@attach registerSpellCollection}
+				tabindex="-1"
+				aria-label="Spellcasting section"
+				class="rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
+			>
+				<Spellcasting
+					readFirstSlots
+					play={view.isPlay}
+					character={char}
+					summaryData={spellcastingRuntimeData}
+					slotData={spellSlotRuntimeData}
+					spellRows={spellDenseRows}
+					{annotationEditorConfig}
+					bind:query={spellCollectionQuery}
+					bind:levels={spellLevels}
+					bind:preparedOnly
+					bind:showAllSlotLevels
+					onFieldSavePatch={handleFieldPatchSave}
+					onSavePatches={handleGridPatchesSave}
+					onIntents={handleSheetIntents}
+					onSavePins={(draft) => handlePrioritySave('spells', draft)}
+				/>
+			</section>
+		</NavigablePanel>
+	</div>
+{/snippet}
+
 {#snippet scratchpadPanel()}
-	{@const inQuickRef = !compact.showScratchpadInNotesSection}
+	{@const inQuickRef = view.isPlay}
 	<PanelSurface>
 		{#if inQuickRef}<h3 class="mb-1.5 text-sm font-semibold">Notes & Inventory</h3>{/if}
 		<div
@@ -507,13 +623,13 @@
 			catalog={dnd5e2014ResourceCatalog}
 			systemId="dnd5e-2014"
 		/>
-		{#if !compact.isCompactLayout}
+		{#if !view.isPlay}
 			<SheetRulesShortcut id={rulesTriggerId} onOpen={openRules} />
 		{/if}
 		<div class="sheet-layout">
-			<SheetNavigation landmarks={dnd5e2014SheetLandmarks} homeHref={navigation.homeHref}>
+			<SheetNavigation landmarks={view.landmarks} homeHref={navigation.homeHref}>
 				{#snippet shortcut(labeled, dismissOutline)}
-					{#if compact.isCompactLayout}
+					{#if view.isPlay}
 						<SheetRulesShortcut
 							embedded
 							{labeled}
@@ -535,40 +651,37 @@
 					handleEditSave={({ body }) => {
 						if (typeof body.value !== 'string' || !body.value.trim()) return false;
 						const saved = quickNoteAction?.commit({ body: body.value, kind: 'quick' }).ok ?? false;
-						if (saved && compact.isCompactLayout) showQuickNotes = true;
+						if (saved && view.isPlay) showQuickNotes = true;
 						return saved;
 					}}
 					onClosed={() => quickNoteTrigger?.focus()}
 				/>
 				<CompactPlaySummary
-					isCompactLayout={compact.isCompactLayout}
+					isPlay={view.isPlay}
 					identityLine={compactIdentityLine}
-					activeFocusedLabel={compact.activeFocusedLabel}
-					hasReturnToFullSheet={!!compactProof?.onReturnToFullSheet}
-					onEditIdentity={() => {
-						void navCoordinator.navigate('sheet-meta-heading', { recordHistory: false });
+					onEditIdentity={() =>
+						void navCoordinator.navigate('sheet-meta-heading', { recordHistory: false })}
+					onSelectView={(play) => {
+						if (view.isPlay === play) return;
+						quickRefJump = undefined;
+						view.isPlay = play;
 					}}
-					onReturnToFullSheet={() => {
-						compact.expandAllForFullSheet();
-						compactProof?.onReturnToFullSheet?.();
-					}}
-					onShowAllSections={() => compact.clearSectionFocus()}
 				/>
 				<NavigableRegion
 					landmark={landmark('sheet-overview-heading')}
 					bind:isCollapsed={
-						() => compact.isRegionCollapsed('sheet-overview-heading'),
-						(next) => compact.setRegionCollapsed('sheet-overview-heading', next)
+						() => view.isCollapsed('sheet-overview-heading'),
+						(next) => view.setCollapsed('sheet-overview-heading', next)
 					}
-					preserveContentWhenCollapsed={compact.preserveDrafts}
+					preserveContentWhenCollapsed
 				>
 					<NavigablePanel
 						landmark={landmark('sheet-meta-heading')}
 						bind:isCollapsed={
-							() => compact.isPanelCollapsed('sheet-meta-heading'),
-							(next) => compact.setPanelCollapsed('sheet-meta-heading', next)
+							() => view.isCollapsed('sheet-meta-heading'),
+							(next) => view.setCollapsed('sheet-meta-heading', next)
 						}
-						preserveContentWhenCollapsed={compact.preserveDrafts}
+						preserveContentWhenCollapsed
 					>
 						{#snippet headerActions()}
 							<BaseButton
@@ -626,24 +739,24 @@
 				<NavigableRegion
 					landmark={landmark('sheet-runtime-heading')}
 					bind:isCollapsed={
-						() => compact.isRegionCollapsed('sheet-runtime-heading'),
-						(next) => compact.setRegionCollapsed('sheet-runtime-heading', next)
+						() => view.isCollapsed('sheet-runtime-heading'),
+						(next) => view.setCollapsed('sheet-runtime-heading', next)
 					}
-					preserveContentWhenCollapsed={compact.preserveDrafts}
+					preserveContentWhenCollapsed
 				>
 					<NavigablePanel
 						landmark={landmark('sheet-quick-reference-heading')}
 						bind:isCollapsed={
-							() => compact.isPanelCollapsed('sheet-quick-reference-heading'),
-							(next) => compact.setPanelCollapsed('sheet-quick-reference-heading', next)
+							() => view.isCollapsed('sheet-quick-reference-heading'),
+							(next) => view.setCollapsed('sheet-quick-reference-heading', next)
 						}
-						preserveContentWhenCollapsed={compact.preserveDrafts}
+						preserveContentWhenCollapsed
 					>
 						<QuickReference
 							liveData={quickRefLiveData}
 							referenceData={quickRefReferenceData}
 							compactMobileRows={{ detailLabelMinHeight: 35 }}
-							liveTileLabels={compact.isCompactLayout ? liveTileLabels : undefined}
+							liveTileLabels={view.isPlay ? liveTileLabels : undefined}
 							{annotationEditorConfig}
 							onFieldSavePatch={handleFieldPatchSave}
 							onSavePatches={handleGridPatchesSave}
@@ -652,7 +765,7 @@
 								<GriddedCollection model={edits.conditions} />
 							{/snippet}
 							{#snippet compactContent(referenceFields)}
-								{#if !compact.showScratchpadInNotesSection}
+								{#if view.isPlay}
 									<section
 										id="compact-quick-notes"
 										bind:this={quickNotesSectionEl}
@@ -667,12 +780,15 @@
 									defenses={compactDefenses}
 									referenceData={quickRefReferenceData}
 									{annotationEditorConfig}
-									bind:showFullReferenceStats={compact.showFullReferenceStats}
+									bind:showFullReferenceStats={view.showFullReferenceStats}
 								>
 									{@render referenceFields()}
 								</CompactDefensesStrip>
 								<CompactModifiersAndSkills
 									abilityBadges={compactAbilityBadges}
+									bind:showSkills={view.showSkills}
+									bind:showSaves={view.showSaves}
+									bind:proficientOnly={view.proficientOnly}
 									proficiencyBonusData={proficiencyBonusRuntimeData}
 									abilityColumns={abilityRuntimeColumns}
 									skills={compactSkills}
@@ -689,10 +805,10 @@
 					<NavigablePanel
 						landmark={landmark('sheet-actions-heading')}
 						bind:isCollapsed={
-							() => compact.isPanelCollapsed('sheet-actions-heading'),
-							(next) => compact.setPanelCollapsed('sheet-actions-heading', next)
+							() => view.isCollapsed('sheet-actions-heading'),
+							(next) => view.setCollapsed('sheet-actions-heading', next)
 						}
-						preserveContentWhenCollapsed={compact.preserveDrafts}
+						preserveContentWhenCollapsed
 					>
 						<ResponsiveGrid cols={1} classes="gap-3">
 							<PanelSurface>
@@ -707,149 +823,25 @@
 							</PanelSurface>
 						</ResponsiveGrid>
 					</NavigablePanel>
-					<NavigablePanel
-						landmark={landmark('sheet-abilities-proficiencies-heading')}
-						bind:isCollapsed={
-							() => compact.isPanelCollapsed('sheet-abilities-proficiencies-heading'),
-							(next) => compact.setPanelCollapsed('sheet-abilities-proficiencies-heading', next)
-						}
-						preserveContentWhenCollapsed={compact.preserveDrafts}
-					>
-						{@render backToQuickRef('sheet-abilities-proficiencies-heading')}
-						<AbilitiesAndProficiencies
-							character={char}
-							proficiencyBonusData={proficiencyBonusRuntimeData}
-							abilityColumns={abilityRuntimeColumns}
-							languageRows={supportingCollectionRows.languages}
-							toolRows={supportingCollectionRows.tools}
-							{annotationEditorConfig}
-							bind:languageQuery={supportingCollectionQueries.languages}
-							bind:toolQuery={supportingCollectionQueries.tools}
-							onFieldSavePatch={handleFieldPatchSave}
-							onSavePatches={handleGridPatchesSave}
-							onIntents={handleSheetIntents}
-							onSaveLanguagePins={(draft) => handlePrioritySave('languages', draft)}
-							onSaveToolPins={(draft) => handlePrioritySave('tools', draft)}
-						/>
-					</NavigablePanel>
-					<div hidden={hideEmptyFeatures}>
-						<NavigablePanel
-							landmark={landmark('sheet-features-traits-heading')}
-							bind:isCollapsed={
-								() => compact.isPanelCollapsed('sheet-features-traits-heading'),
-								(next) => compact.setPanelCollapsed('sheet-features-traits-heading', next)
-							}
-							preserveContentWhenCollapsed={compact.preserveDrafts}
-						>
-							<ResponsiveGrid cols={1} colsMd={2} classes="gap-3">
-								<section
-									{@attach registerFeaturesCard}
-									tabindex="-1"
-									aria-label="Features"
-									class="grid rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
-								>
-									<PanelSurface>
-										<SupportingCollectionCard
-											title="Features"
-											kind="features"
-											rows={supportingCollectionRows.features}
-											character={char}
-											{annotationEditorConfig}
-											onIntents={handleSheetIntents}
-											bind:query={supportingCollectionQueries.features}
-											onSavePins={(draft) => handlePrioritySave('features', draft)}
-										/>
-									</PanelSurface>
-								</section>
-								<section
-									{@attach registerTraitsCard}
-									tabindex="-1"
-									aria-label="Traits"
-									class="grid rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
-								>
-									<PanelSurface>
-										<SupportingCollectionCard
-											title="Traits"
-											kind="traits"
-											rows={supportingCollectionRows.traits}
-											character={char}
-											{annotationEditorConfig}
-											onIntents={handleSheetIntents}
-											bind:query={supportingCollectionQueries.traits}
-											onSavePins={(draft) => handlePrioritySave('traits', draft)}
-										/>
-									</PanelSurface>
-								</section>
-							</ResponsiveGrid>
-						</NavigablePanel>
-					</div>
-					<div hidden={hideEmptySpells}>
-						<NavigablePanel
-							landmark={landmark('sheet-spells-heading')}
-							bind:isCollapsed={
-								() => compact.isPanelCollapsed('sheet-spells-heading'),
-								(next) => compact.setPanelCollapsed('sheet-spells-heading', next)
-							}
-							preserveContentWhenCollapsed={compact.preserveDrafts}
-						>
-							{#snippet headerActions()}
-								<BaseButton
-									id={spellReferencesTriggerId}
-									size="sm"
-									iconOnly={true}
-									ariaLabel="References: spells"
-									title="Open spell references"
-									onclick={() =>
-										openSheetReference(
-											DND5E_2014_SPELLCASTING_LOCATOR_ID,
-											spellReferencesTriggerId
-										)}
-								>
-									<IconBookOpen classes="h-4 w-4" />
-								</BaseButton>
-							{/snippet}
-							{@render backToQuickRef('sheet-spells-heading')}
-							<section
-								{@attach registerSpellCollection}
-								tabindex="-1"
-								aria-label="Spellcasting section"
-								class="rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
-							>
-								<Spellcasting
-									readFirstSlots
-									configuredSlotsOnly={!!compactProof?.configuredSpellSlots}
-									spellbookDerivedFilters={!!compactProof?.spellbookDerivedFilters}
-									character={char}
-									summaryData={spellcastingRuntimeData}
-									slotData={spellSlotRuntimeData}
-									spellRows={spellDenseRows}
-									{annotationEditorConfig}
-									bind:query={spellCollectionQuery}
-									onFieldSavePatch={handleFieldPatchSave}
-									onSavePatches={handleGridPatchesSave}
-									onIntents={handleSheetIntents}
-									onSavePins={(draft) => handlePrioritySave('spells', draft)}
-								/>
-							</section>
-						</NavigablePanel>
-					</div>
+					{#if !view.isPlay}{@render characterStats()}{/if}
 				</NavigableRegion>
 
 				<NavigableRegion
 					landmark={landmark('sheet-organizational-heading')}
 					bind:isCollapsed={
-						() => compact.isRegionCollapsed('sheet-organizational-heading'),
-						(next) => compact.setRegionCollapsed('sheet-organizational-heading', next)
+						() => view.isCollapsed('sheet-organizational-heading'),
+						(next) => view.setCollapsed('sheet-organizational-heading', next)
 					}
-					preserveContentWhenCollapsed={compact.preserveDrafts}
+					preserveContentWhenCollapsed
 				>
+					{#if view.isPlay}{@render characterStats()}{/if}
 					<NavigablePanel
 						landmark={landmark('sheet-inventory-heading')}
 						bind:isCollapsed={
-							() => compact.isPanelCollapsed('sheet-inventory-heading'),
-							(next) => compact.setPanelCollapsed('sheet-inventory-heading', next)
+							() => view.isCollapsed('sheet-inventory-heading'),
+							(next) => view.setCollapsed('sheet-inventory-heading', next)
 						}
-						preserveContentWhenCollapsed={compact.preserveDrafts}
+						preserveContentWhenCollapsed
 					>
 						{#snippet headerActions()}
 							<BaseButton
@@ -878,7 +870,7 @@
 							</PanelSurface>
 							<ResponsiveGrid cols={1} colsMd={3} classes="gap-3">
 								{#each inventoryRuntimeCards as inventoryCard (inventoryCard.key)}
-									{@const hideEmptyGear = compact.isEmptySectionHidden(
+									{@const hideEmptyGear = view.isEmptySectionHidden(
 										'sheet-inventory-heading',
 										inventoryDenseRows[inventoryCard.key].length > 0
 									)}
@@ -912,13 +904,13 @@
 					<NavigablePanel
 						landmark={landmark('sheet-background-notes-heading')}
 						bind:isCollapsed={
-							() => compact.isPanelCollapsed('sheet-background-notes-heading'),
-							(next) => compact.setPanelCollapsed('sheet-background-notes-heading', next)
+							() => view.isCollapsed('sheet-background-notes-heading'),
+							(next) => view.setCollapsed('sheet-background-notes-heading', next)
 						}
-						preserveContentWhenCollapsed={compact.preserveDrafts}
+						preserveContentWhenCollapsed
 					>
 						<ResponsiveGrid cols={1} classes="gap-3">
-							{#if compact.showScratchpadInNotesSection}
+							{#if !view.isPlay}
 								{@render scratchpadPanel()}
 							{:else}
 								<PanelSurface>
@@ -968,14 +960,14 @@
 						</ResponsiveGrid>
 					</NavigablePanel>
 				</NavigableRegion>
-				{#if compact.isCompactLayout && compactAllEmptyLabels.length > 0}
+				{#if view.isPlay && compactAllEmptyLabels.length > 0}
 					<section
 						aria-label="Empty sections toggle"
 						class="theme-grid-layer flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs"
 						style="--grid-layer-depth:1"
 					>
 						<span class="theme-text-muted">
-							{#if compact.showEmptySections}
+							{#if view.showEmptySections}
 								Showing empty sections ({compactAllEmptyLabels.join(', ')}).
 							{:else if currentlyHiddenEmptyLabels.length > 0}
 								Empty sections tucked: {currentlyHiddenEmptyLabels.join(', ')}.
@@ -985,11 +977,11 @@
 						</span>
 						<BaseButton
 							size="sm"
-							shadingVariant={compact.showEmptySections ? 'dark' : 'light'}
-							ariaPressed={compact.showEmptySections}
-							onclick={() => (compact.showEmptySections = !compact.showEmptySections)}
+							shadingVariant={view.showEmptySections ? 'dark' : 'light'}
+							ariaPressed={view.showEmptySections}
+							onclick={() => view.toggleEmptySections()}
 						>
-							{compact.showEmptySections ? 'Hide empty sections' : 'Show empty sections'}
+							{view.showEmptySections ? 'Hide empty sections' : 'Show empty sections'}
 						</BaseButton>
 					</section>
 				{/if}

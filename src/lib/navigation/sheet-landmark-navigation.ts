@@ -20,8 +20,12 @@ export interface SheetLandmarkNavigationOptions {
 	recordHistory?: boolean;
 }
 
+export type LandmarkSource = readonly SheetLandmark[] | (() => readonly SheetLandmark[]);
+const readLandmarks = (source: LandmarkSource) =>
+	typeof source === 'function' ? source() : source;
+
 interface CoordinatorOptions {
-	landmarks: ReadonlyArray<SheetLandmark>;
+	landmarks: LandmarkSource;
 	settle?: () => Promise<void>;
 	scroll?: (heading: SheetLandmarkHeading) => void;
 	focus?: (heading: SheetLandmarkHeading) => void;
@@ -49,7 +53,7 @@ export const createSheetLandmarkCoordinator = ({
 			};
 		},
 		async navigate(fragmentId, { recordHistory = true } = {}) {
-			const path = resolveSheetLandmarkPath(fragmentId, landmarks);
+			const path = resolveSheetLandmarkPath(fragmentId, readLandmarks(landmarks));
 			if (!path) return false;
 			onNavigate?.(fragmentId);
 
