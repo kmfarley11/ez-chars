@@ -221,7 +221,9 @@ test('short action filters survive Add and removal of the last matching record',
 	await expect(actions.getByRole('searchbox')).toHaveValue('only');
 	await actions.getByRole('button', { name: 'Reset timing', exact: true }).click();
 	await expect(actions.getByRole('searchbox')).toHaveValue('only');
-	await actions.getByRole('button', { name: 'Clear search', exact: true }).click();
+	const clearSearch = actions.getByRole('button', { name: 'Clear search', exact: true });
+	await expect(clearSearch).toHaveText('Clear');
+	await clearSearch.click();
 	await expect(actions.getByRole('searchbox')).toHaveCount(0);
 	await expect(
 		actions.getByText('No runtime actions yet.').filter({ visible: true })

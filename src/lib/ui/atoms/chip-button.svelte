@@ -4,12 +4,14 @@
 	// Controlled button presentation: omission of selected means an ordinary action.
 	let {
 		label,
+		ariaLabel,
 		selected,
 		disabled = false,
 		slim = false,
 		onclick
 	}: {
 		label: string;
+		ariaLabel?: string;
 		selected?: boolean;
 		disabled?: boolean;
 		slim?: boolean;
@@ -24,6 +26,7 @@
 
 <BaseButton
 	size="sm"
+	{ariaLabel}
 	{classes}
 	{disabled}
 	{onclick}

@@ -64,6 +64,7 @@ These lightweight queues record priority membership only. Detailed definitions l
 
 #### Desired before the cruise playtest if time permits
 
+- [`BL-104` — Make compact Play the default 2014 sheet](#make-compact-play-the-default-2014-sheet)
 - [`BL-100` — Test short section descriptions on phones](#test-short-section-descriptions-on-phones)
 - [`BL-101` — Resume the last Rules page during play](#resume-the-last-rules-page-during-play)
 
@@ -71,6 +72,7 @@ These lightweight queues record priority membership only. Detailed definitions l
 
 - [`BL-087` — Bring contextual rules references into focused editing](#bring-contextual-rules-references-into-focused-editing)
 - [`BL-092` — Keep dialog dismissal controls in a consistent position](#keep-dialog-dismissal-controls-in-a-consistent-position)
+- [`BL-103` — Edit or remove one scratchpad note](#edit-or-remove-one-scratchpad-note)
 
 #### Other priority improvements
 
@@ -81,6 +83,7 @@ These lightweight queues record priority membership only. Detailed definitions l
 
 ### P2 — Future Feature Work
 
+- [`BL-105` — Search 2014 inventory across categories](#search-2014-inventory-across-categories)
 - [`BL-080` — Connect user-owned rules PDFs locally](#connect-user-owned-rules-pdfs-locally)
 - [`BL-079` — Consolidate inline SVGs into a unified Icon atom](#consolidate-inline-svgs-into-a-unified-icon-atom)
 
@@ -90,16 +93,16 @@ _Goal: First External Playtest_
 
 The queues above record strategic priority membership; this list records the dependency-aware action order and may omit blocked or trigger-deferred items.
 
-1. [BL-072](#harden-the-three-system-external-playtest-matrix) — Resume [the December 26 revision](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#current-handoff) at 1.5. The owner approved the 2014 ergonomics proof at 1.4.
+1. [BL-072](#harden-the-three-system-external-playtest-matrix) — The owner approved [the compact comparison at Gate 1.5.2](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#current-handoff). After the interim deployment, propose [BL-104](#make-compact-play-the-default-2014-sheet) separately. Resume BL-072 at task 1.6 for refused writes.
    - **Next phone pass.** Check the [approved layout](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#ergonomics-review) for adjacent taps, outline and Rules discovery, physical Safari behavior and Other Gear search with the keyboard open.
    - Prioritize any confirmed loss of information, touch access, reference lookup or draft return.
    - Keep BL-072 open through [owner test drives and triage](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#feedback-and-triage). Review priorities together before fixes or a pivot. Track independent changes under their own IDs, record where to resume and retest the affected journeys on the combined build.
-   - **Pre-cruise compact comparison (1.5–1.5.2).** Check Mira, Vale and sparse GM switching first. Use [one isolated 2014 comparison](#compact-sheet-proof) for the next owner decision. Allow explicit deferral to protect time for blockers and offline rehearsal.
+   - **Play proposal.** Review the Runtime grouping and return to the full sheet before adopting Play. Leave room for offline rehearsal and blockers. If Play ships before the first session, repeat the affected journeys on that build.
    - **Readiness work.** Continue refused-write checks, mixed backups and the separate compatibility proof before production adoption. Complete the [owner rehearsal](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#owner-rehearsal), physical devices, offline upgrades and final review on the handoff candidate.
    - **Cruise stretch goals, in order** — [BL-100](#test-short-section-descriptions-on-phones) a phone heading experiment if players hesitate, then [BL-101](#resume-the-last-rules-page-during-play) session-only page resume. Skip any that would delay the final offline rehearsal or feedback path. Repeat affected BL-072 checks on the handoff build.
 2. [BL-081](#prepare-playtest-feedback-collection) — Use rehearsal findings to finalize the survey and verify the feedback path before invitations.
 
-Defer [BL-087](#bring-contextual-rules-references-into-focused-editing) and [BL-092](#keep-dialog-dismissal-controls-in-a-consistent-position) until after the playtest unless rehearsal reveals a blocker. Once participants have played, [BL-096](#reconcile-external-playtest-evidence) owns the findings.
+Defer [BL-087](#bring-contextual-rules-references-into-focused-editing), [BL-092](#keep-dialog-dismissal-controls-in-a-consistent-position) and [BL-103](#edit-or-remove-one-scratchpad-note) until after the playtest unless rehearsal reveals a blocker. Once participants have played, [BL-096](#reconcile-external-playtest-evidence) owns the findings.
 
 The three sheets now share navigation, focused editing, collection controls and reference access. Each system owns its data and vocabulary. Use rehearsal evidence to decide whether to open the scene-aware investigation (`BL-083`). The separate 2014 PDF export proof (`BL-066`) remains P1 and depends on exact-template processing and output rights.
 
@@ -281,10 +284,10 @@ Refinement outputs:
 - **Ambiguities:**
   - Which performance budgets and supported browser versions are appropriate once all three real sheets exist?
   - Is the rapid-scroll black-region artifact specific to Firefox on macOS, reproducible in Firefox elsewhere, or evidence of application paint pressure shared by other browser/platform combinations?
-  - <a id="compact-sheet-proof"></a>**Compact sheet proof** — What should a first-time player or a GM running sparse NPCs see at a glance? The owner has requested a simpler presentation. Use the [phone prompts](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#first-sitting) to decide what stays visible and what can tuck away.
-    - After 1.5, compare Doran’s first turn, a second choice on Tamsin and switching to Bryltin. Keep identity, HP, defenses, Conditions, abilities, modifiers, actions, resources, inventory, coins and quick notes in reach. Preserve one character document, edits, drafts and full-sheet return.
+  - <a id="compact-sheet-proof"></a>**Compact sheet proof** — The owner approved pursuing [2014 Play](#make-compact-play-the-default-2014-sheet) separately on December 26. Keep the current production layout during the handoff.
+    - When retesting, compare Doran’s first turn, a second choice on Tamsin and switching to Bryltin. Keep identity, HP, defenses, Conditions, abilities, modifiers, actions, resources, inventory, coins and quick notes in reach. Preserve one character document, edits, drafts and full-sheet return.
     - **P1 comparisons** — F13 outline discovery and F14 reversible focus are separate from heading hints or changing defaults. F17 tries configured slot levels with a route to every level and editing. F18 offers spell filters based on the spellbook, including cantrips and spells without slots. Keep spent slots, explicit zeroes, notes and unconfigured casters usable.
-    - At the [compact review](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#compact-review), weigh missed facts and returns to the full sheet against time saved. Keep, revise or defer the proof. Shipping a mode or expanding to other systems would need a separate proposal.
+    - The [compact review](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#compact-review) approved Quick Reference and Actions as the two Runtime sections for the proposal. Recheck source links, ability and slot jumps and draft return when the parent groups change.
   - With the `BL-073` outline and `BL-078` quick filters available, where do players still struggle to find something? Record the words they try and whether they know which section to open. Use that evidence to revisit [whole-sheet search](#raw-human-ideation-unsorted) or other navigation aids.
   - Which curated rules landmarks are necessary for each playtest scenario, and which lower-value sections should remain reachable through document outline or Find instead of becoming maintained application metadata?
   - Does the mixed-system proof justify adopting all three final shapes, including the cost of preserving their readers and a compatible rollback?
@@ -462,11 +465,53 @@ ID: `BL-101`
 - **Success** — Offline, visit different pages in the two books, close each and reopen from Rules. Each returns to its own page. Open a specific reference and confirm its destination wins. Verify Close, Back, sheet position and draft preservation. Reload and check the session has reset.
 - **Recommended workflow** — Compact OpenSpec change to revise [reference navigation](../openspec/specs/contextual-reference-navigation/spec.md) and coordinate reader lifecycle and regression checks. No new ADR for transient page recall. Revisit the viewer decision if history or persistence policy changes.
 
+### Edit or remove one scratchpad note
+
+ID: `BL-103`
+
+- **Purpose** — In the BL-072 compact review, the owner found Quick Notes easy to add and read but awkward to correct or remove. Make the selected note easy to act on during play.
+- **Included behavior** — Start from a displayed 2014 scratchpad note, reach that record’s editor or confirmed removal directly, then return to the list with predictable focus. Preserve quick capture, ordering, note identity and unrelated drafts.
+- **Excluded behavior** — Bulk editing, search, reordering, field annotations and changes to stored data.
+- **Ambiguities** — Does tapping a note to open its details suffice, or would a visible action on each row improve discovery without crowding the preview?
+- **Success** — With two similarly titled notes, edit one, cancel a second edit, cancel removal and then confirm it. Check the surviving note and order after reload. Repeat with keyboard and touch.
+- **Recommended workflow** — Compact OpenSpec change to revise [character sheet editing](../openspec/specs/character-sheet-editing/spec.md). Prove a short list on Tamsin before extending the interaction to longer lists. Reuse the existing editor and confirmation pattern. No new ADR expected.
+
+### Make compact Play the default 2014 sheet
+
+ID: `BL-104`
+
+- **Purpose** — Bring the [BL-072 compact comparison](../openspec/changes/bl-072-harden-playtest-readiness/verify.md#compact-review) into ordinary 2014 play. Let players run turns and GMs switch sparse NPCs without searching the full sheet.
+- **Included behavior** — Keep identity in Overview. Limit Runtime to Quick Reference and Actions / Runtime Summary. Group Abilities & Proficiencies, Features & Traits, Spells, Inventory / Equipment and Background, Roleplay, & Notes under Character details. Preserve the full sheet, existing edits, stable destinations, Rules, resources, notes and a clear return to the originating control.
+- **Excluded behavior** — No new character format, creation or leveling workflow, persistent layout preference, automatic rules actions, [combined inventory](#search-2014-inventory-across-categories) or changes to the other systems.
+- **Ambiguities** — Test how newcomers find Character details and return after spending a slot. Compare reversible focus with ordinary jumps separately. Keep intentional zeroes, configured levels and spellbook filters discoverable.
+- **Success** — Run Doran’s turn, choose Tamsin’s second action and switch to Bryltin at phone and desktop widths. Verify keyboard and touch navigation, drafts, save and reload, direct links, offline access and full-sheet return. Remove comparison controls and replace draft detection based on DOM inspection.
+- **Recommended workflow** — Full OpenSpec change for presentation, navigation and editing. Review a regrouped Page before routing production traffic to it. Reuse the existing sheet, document, session and navigation boundaries. No ADR expected unless those boundaries change.
+
+### Search 2014 inventory across categories
+
+ID: `BL-105`
+
+- **Purpose** — Find gear without guessing its category or repeating the same search in three lists.
+- **Included behavior** — One offline inventory search with optional Weapons, Armor & Shields and Other Gear filters. Identify each result’s category. Open the original item and return to the filtered results with focus, position and drafts preserved.
+- **Excluded behavior** — Keep existing category-specific records, editors, pins, action links and coinage. No schema migration, automatic recategorization, new purchase workflow or replacement of the three editors.
+- **Ambiguities** — Compare a single Browse destination from Gear & coins with a combined on-sheet list. Decide how mixed-category results are ordered and whether multiple filters help.
+- **Success** — On a phone, find two similarly named items in different categories, narrow, clear, open and edit one. Confirm the intended item changed after reload and its linked action still resolves. Check no matches, keyboard return and a sparse pack.
+- **Recommended workflow** — Compact OpenSpec change for dense collection retrieval. Prove the combined view on a saturated 2014 sheet first. No ADR expected with existing record ownership.
+
 ## Ideation Sandbox (Raw / Rough Ideas)
 
 This content is a work in progress to dump rough thoughts, brainstorms, and refactor wishes before prioritizing or organizing them.
 
 ### Roughly Prioritized and Vaguely Refined
+
+- Explore guided character creation, management and optional direct modifier rolling after [2014 Play](#make-compact-play-the-default-2014-sheet).
+  - _Context_ — Watch how users populate hidden sections and level up. Preserve access to the full sheet and avoid a second character model.
+  - _Related work_ — [BL-104](#make-compact-play-the-default-2014-sheet) owns the Runtime grouping and proof cleanup. [BL-105](#search-2014-inventory-across-categories) owns unified inventory retrieval.
+  - _Inventory and coin access_ — If adding loot or paying repeatedly interrupts turns, test a direct Add entry or coin balances in Play separately.
+  - _Spell slot access_ — The owner accepted the 2014 Quick Reference slot links and existing Used and Max editors for the playtest. If the trip to Spells & Slots repeatedly slows play, consider a direct spend or restore action in Play. Keep maximums and configuration in the detailed editor, distinguish remaining from used, and reuse the existing slot record and validation.
+  - _Other systems_ — Gather 2024 and Shadowdark table evidence before broadening the presentation or introducing shared modifier controls.
+  - _Constraints_ — Retain one canonical character document and shared calculation and editing contracts.
+  - _Refinement trigger_ — Repeated configuration, leveling or rolling friction in BL-072 or BL-096. Coordinate scene-specific guidance with [BL-083](#investigate-scene-aware-runtime-guidance-and-focus).
 
 - Explore Nimble 5e support after the first playtest, separately from BL-072.
   - _Purpose_ — Let a group run a lightweight game with familiar characters and the rules they actually use. [Author desires](vision/author-desires.md#horizon-c--character-building-and-broader-system-support) places Nimble among later systems.
@@ -637,12 +682,12 @@ If players report unwanted downloads, delays or data costs, consider selecting s
   - _Constraints_: Keep system/catalog guidance distinct from editable user annotations; do not clone catalog locators into character storage or JSON exports; preserve catalog ownership of source identity, version, and locator health; do not introduce re-seeding, synchronization, or deletion semantics unless a later persisted-guidance proposal explicitly justifies them.
   - _Refinement trigger_: Promote only if the `BL-069` owner review or external playtest shows that users miss the Class, Equipment, or Spell References action, cannot predict its destination, or need more guidance than its label and local context provide.
 
-- Explore desktop collection scroll ownership and Misc. Notes as a possible next dense consumer.
+- Explore desktop collection scrolling and longer scratchpads.
   - _Why_: Bounded inline lists control sheet height, but mouse-wheel input over a still-scrollable collection can interrupt top-to-bottom sheet scanning. The saturated fixture also demonstrates that Misc. Notes & Scratchpad can grow beyond the short/simple case even though `BL-064` intentionally limited its first rollout to equipment and spells.
-  - _Current direction_: Keep normal scroll chaining at collection boundaries as the narrow `BL-064` mitigation. Do not adopt collapse-by-default yet: hiding collection contents may trade scroll friction for weaker at-a-glance runtime access. Leave Misc. Notes on its current singular focused structured-card path until a dedicated proof confirms that searchable identity-owned rows improve it.
-  - _Explore_: Compare bounded inline scrolling, an explicit expand state, focused browsing on every viewport, compact/collapsed previews, and wheel delegation where technically reliable. For notes, evaluate title/body search, stable row Detail and note indicators, record-scoped editing/removal, note-kind context, empty behavior, ordering, and whether the complete collection should use the proven dense-list boundary.
+  - _Current direction_: Keep normal scroll chaining at collection boundaries as the narrow `BL-064` mitigation. Do not adopt collapse-by-default yet: hiding collection contents may trade scroll friction for weaker at-a-glance runtime access. [BL-103](#edit-or-remove-one-scratchpad-note) owns direct edits and removal from a short list.
+  - _Explore_: Compare bounded inline scrolling, an explicit expand state, focused browsing on every viewport, compact/collapsed previews, and wheel delegation where technically reliable. For notes, evaluate title/body search, stable row Detail and note indicators, note-kind context, empty behavior, ordering, and whether the complete collection should use the proven dense-list boundary.
   - _Constraints_: Preserve full item reachability, authored order, stable IDs, annotations, keyboard/touch access, source navigation, and sheet landmarks. Avoid scroll-jacking scripts and do not force every non-target collection into the dense pattern.
-  - _Refinement trigger_: Use the ownership seam established by completed `BL-074`, then promote a separate observable-behavior proposal before first external playtest if owner rehearsal still finds desktop scanning disruptive or scratchpad saturation likely.
+  - _Refinement trigger_: Revisit desktop scrolling if rehearsal shows repeated interruptions. Consider a separate searchable list proof using the existing collection controls if players struggle to locate notes in longer scratchpads.
 
 - Explore responsive collection-row quick actions and optional gestures after the focused-detail baseline has real use evidence.
   - _Related bounded work_: BL-088 owns immediate read-first field edit-affordance refinement. It does not promote this broader domain-command, context-menu, or gesture exploration.
@@ -671,11 +716,12 @@ If players report unwanted downloads, delays or data costs, consider selecting s
   - _Constraints_: Never discard player-authored content silently, preserve deterministic data evolution and source-deletion fallback, keep current 5e behavior usable offline, and avoid a generic cross-system override framework until concrete spell/feature cases justify one.
   - _Open questions_: Which fields are source-owned, how normal editing creates or clears an override, whether annotations are always action-owned, how source deletion materializes the effective action, and whether the persisted model stores base values, override operations, or both.
   - _Refinement trigger_: Revisit after inventory, spell, and feature snapshots have broader playtest evidence, or before a schema change that needs per-field source provenance.
-- Explore optional system-native default action assistance.
+- Explore common actions for beginners and optional system-specific action assistance.
   - _Why_: BL-070's 2026-10-16 refinement distinguishes actions created from existing character-owned records from common rules actions a player may otherwise need to transcribe. Neither a manual baseline nor source templating automatically supplies those defaults.
-  - _Current direction_: Offer a small, explicitly accepted starting set only if it saves repeated work; retain manual/custom actions and editable player-owned records. System timing, source/version, and eligibility remain domain-owned, not universal core assumptions.
+  - _First-time player prompt (BL-072)_ — In 2014, ask a new player what they could do when a nearby enemy moves away. Watch whether they find Opportunity Attack without the GM naming it. If they miss it, try a labeled **Common actions** disclosure beside Runtime Actions, with a short offline explanation and a Rules link. Make it discoverable through the Reaction filter even when the character has no authored reactions. Keep common examples separate from the three character-specific previews.
+  - _Current direction_: Start with system-owned guidance. Offer an explicit way to copy a common action into editable character data only if players repeatedly recreate it. Keep timing, source/version and eligibility specific to the system.
   - _Constraints_: No silent population, compulsory rules engine, or normalized compendium. Do not conflate this with BL-070's current source-assistance decision or automatically copy 2014 terminology/mechanics into 2024.
-  - _Refinement trigger_: Owner/playtest users repeatedly recreate the same rules actions or cannot find a commonly needed action despite the approved collection controls; choose a bounded candidate set and proof before prioritization.
+  - _Refinement trigger_: Repeated GM prompting, players overlooking an available option or repeatedly recreating the same action. Test a small 2014 set before prioritizing wider coverage.
 - Explore retrospectively linking an existing custom runtime action to an on-sheet source.
   - _Why_: Quick custom entry is useful when the player knows the action before organizing its source record, but requiring deletion and recreation later would discard action identity and authored detail.
   - _Current direction_: Attaching a source should preserve the existing action snapshot by default. Explicit resync remains the operation that replaces source-owned fields, with its normal overwrite warning.

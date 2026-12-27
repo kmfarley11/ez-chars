@@ -44,7 +44,7 @@ After testing Mira, Vale and sparse GM switching in 1.5, use the accepted 2014 l
 
 Try one discovery cue for the outline separately from reversible section focus. Keep the expanded default. Test configured slot levels with access to all levels and editing, including spent slots, zeros, notes and an unconfigured caster. Derive proposed spell filter choices from the actual spellbook, including cantrips and spells without slots. Preserve search, Prepared and reset behavior. Hold the accepted action preview and spacing steady.
 
-Ask the owner to retain the full sheet, request a revision, defer the experiment or nominate a separate rollout proposal. Record an explicit decision before continuing to 1.6. Deferral protects time for blockers and offline checks. This proof adds no production toggle, saved preference, alternate character model, scene logic or cross-system rollout. Compatibility approval remains separate at 2.3.
+**December 26 decision.** The owner chose a [separate 2014 Play proposal](../../../docs/backlog.md#make-compact-play-the-default-2014-sheet). In that proposal, keep Overview, give Runtime only Quick Reference and Actions / Runtime Summary, and collect the remaining sections under Character details. Update outline parents and rendered groups together so jumps and draft return keep working. BL-072 retains the full production layout. The comparison introduces no saved preference, alternate character model, scene logic or cross-system rollout. Compatibility approval remains separate at 2.3.
 
 ### Rehearse all three systems in short sittings
 

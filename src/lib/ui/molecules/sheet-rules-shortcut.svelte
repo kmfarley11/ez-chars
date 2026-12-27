@@ -1,21 +1,31 @@
 <script lang="ts">
 	import BaseButton from '$lib/ui/atoms/base-button.svelte';
 	import IconBookOpen from '$lib/ui/atoms/icon-book-open.svelte';
-	let { id, onOpen }: { id: string; onOpen: () => void } = $props();
+	let {
+		id,
+		onOpen,
+		embedded = false,
+		labeled = false
+	}: { id: string; embedded?: boolean; labeled?: boolean; onOpen: () => void } = $props();
 </script>
 
-<aside class="sheet-rules-utility" aria-label="Rules shortcut">
+<aside class={{ 'sheet-rules-utility': !embedded }} aria-label="Rules shortcut">
 	<BaseButton
 		{id}
-		size="lg"
+		size={labeled ? 'md' : 'lg'}
 		shadingVariant="dark"
-		iconOnly
-		ariaLabel="Rules"
+		iconOnly={!labeled}
+		ariaLabel={labeled ? undefined : 'Rules'}
 		title="Open rules"
-		classes="sheet-rules-trigger rounded-r-none"
+		classes={labeled
+			? 'w-full justify-start px-2 text-left text-sm'
+			: embedded
+				? ''
+				: 'sheet-rules-trigger rounded-r-none'}
 		onclick={onOpen}
 	>
-		<IconBookOpen classes="h-5 w-5" />
+		<IconBookOpen classes="h-5 w-5 shrink-0" />
+		{#if labeled}Rules reference{/if}
 	</BaseButton>
 </aside>
 

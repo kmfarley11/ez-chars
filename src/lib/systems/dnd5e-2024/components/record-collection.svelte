@@ -156,6 +156,7 @@
 <GridContentList
 	{title}
 	{presentation}
+	wrapDetail={kind === 'runtimeActions'}
 	rows={matches.rows}
 	retrieval={{ total: matches.total, narrowed: matches.narrowed, clear }}
 	controls={(kind === 'runtimeActions' || kind === 'spells') && matches.total > 0

@@ -10,6 +10,8 @@
 		children?: Snippet;
 		headerActions?: Snippet;
 		startsCollapsed?: boolean;
+		isCollapsed?: boolean;
+		preserveContentWhenCollapsed?: boolean;
 		classes?: string;
 	}
 
@@ -18,16 +20,17 @@
 		children = undefined,
 		headerActions = undefined,
 		startsCollapsed = false,
+		isCollapsed = $bindable(untrack(() => startsCollapsed)),
+		preserveContentWhenCollapsed = false,
 		classes = undefined
 	}: Props = $props();
-	let isCollapsed = $state(untrack(() => startsCollapsed));
 	let headingEl = $state<HTMLButtonElement>();
 	const coordinator = getSheetLandmarkCoordinator();
 
 	onMount(() =>
 		coordinator.register(landmark.fragmentId, {
 			expand: () => {
-				isCollapsed = false;
+				if (isCollapsed) isCollapsed = false;
 			},
 			getHeading: () => headingEl
 		})
@@ -45,6 +48,7 @@
 	headingId={landmark.fragmentId}
 	{headingIcon}
 	bind:isCollapsed
+	{preserveContentWhenCollapsed}
 	bind:headingEl
 	{headerActions}
 	{classes}

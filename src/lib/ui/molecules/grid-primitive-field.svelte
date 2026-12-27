@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { hoverHint } from '$lib/ui/atoms/hover-hint';
 	import { tick } from 'svelte';
+	import { on } from 'svelte/events';
 	import WrappingTextInput from '../atoms/wrapping-text-input.svelte';
 	import { getSmallEditAccess, usesDetailLabels } from '$lib/ui/organisms/small-edit-context';
 	const smallEdit = getSmallEditAccess();
@@ -34,13 +35,16 @@
 		GridContentBindPath,
 		GridContentField,
 		GridContentPatch,
-		GridFieldPatchOperation
+		GridFieldPatchOperation,
+		RuntimeTileLabels
 	} from '$lib/utils/gridContentTypes';
 
 	type PrimitiveFieldValue = string | number | boolean;
 
 	interface Props {
 		fieldKey: string;
+		runtimeTiles?: RuntimeTileLabels;
+		activeTileKey?: string;
 		field: GridContentField;
 		// eslint-disable-next-line no-unused-vars
 		onTargetDetail?: (invoker: HTMLElement) => void;
@@ -69,6 +73,8 @@
 
 	let {
 		fieldKey,
+		activeTileKey = $bindable(),
+		runtimeTiles,
 		field,
 		onTargetDetail,
 		jsonPatchPath = undefined,
@@ -178,6 +184,7 @@
 	};
 
 	const cancelEdit = async () => {
+		if (activeTileKey === fieldKey) activeTileKey = undefined;
 		draft = draft?.cancel();
 		draftValue = '';
 		error = undefined;
@@ -211,7 +218,38 @@
 		}
 	};
 
+	// Only direct interaction selects a tile. A sibling save can reattach every open input.
+	const activateTile = () => {
+		if (runtimeTiles) activeTileKey = fieldKey;
+	};
+
+	// This is an inline editor. Dismiss its commands without discarding the draft.
+	const watchTile = (tile: HTMLElement) => {
+		const dismissOutside = (event: Event) => {
+			const target = event.target;
+			if (!(target instanceof Element) || tile.contains(target) || target.closest('dialog')) return;
+			if (activeTileKey === fieldKey) activeTileKey = undefined;
+		};
+		const stopPress = on(document, 'pointerdown', dismissOutside, { capture: true });
+		const stopFocus = on(document, 'focusin', dismissOutside, { capture: true });
+		const stopEscape = on(tile, 'keydown', (event) => {
+			if (event.key !== 'Escape' || event.isComposing || event.target === inputEl) return;
+			event.preventDefault();
+			if (draft) void cancelEdit();
+			else {
+				tile.querySelector('input')?.focus();
+				activeTileKey = undefined;
+			}
+		});
+		return () => {
+			stopPress();
+			stopFocus();
+			stopEscape();
+		};
+	};
+
 	const toggleBoolean = async (event: Event) => {
+		activateTile();
 		const target = event.currentTarget as HTMLInputElement;
 		error = undefined;
 		try {
@@ -259,7 +297,13 @@
 	};
 	const openSmallDetail = (showNotes: boolean, invoker?: HTMLElement, targeted = false): boolean =>
 		smallEdit?.openGrid({
-			data: { [fieldKey]: field },
+			// A note may be saved alongside an unsaved tile value. Keep that value's single editor.
+			data: {
+				[fieldKey]:
+					showNotes && runtimeTiles && draft
+						? { ...field, capabilities: { ...field.capabilities, canEditValue: false } }
+						: field
+			},
 			title: fieldLabel,
 			annotationEditorConfig,
 			showNotes,
@@ -338,7 +382,125 @@
 	};
 </script>
 
-{#if isRuntimeField}
+{#snippet editCommands()}
+	<IconButton variant="confirm" size="sm" ariaLabel={`Confirm ${actionLabel}`} onclick={saveEdit} />
+	<IconButton
+		variant="cancel"
+		size="sm"
+		ariaLabel={`Cancel editing ${actionLabel}`}
+		onclick={cancelEdit}
+	/>
+{/snippet}
+
+{#snippet runtimeNotes()}
+	<FieldAnnotationControl
+		{annotations}
+		{annotationAffordance}
+		{annotationEditorConfig}
+		fieldLabel={actionLabel}
+		compact
+		onOpen={(invoker) => openSmallDetail(true, invoker)}
+		onSaveAnnotations={(next) => onSaveAnnotations?.(next, annotationPatchPath)}
+	/>
+{/snippet}
+
+{#snippet noteMarker()}
+	{#if annotations.length}
+		<span
+			aria-hidden="true"
+			class="ml-1 inline-block size-1.5 rounded-full bg-(--color-brand) align-middle"
+		></span>
+	{/if}
+{/snippet}
+
+{#snippet runtimeCheckbox()}
+	<input
+		type="checkbox"
+		class="theme-input h-5 w-5 shrink-0 rounded border"
+		checked={field.value === true}
+		aria-label={actionLabel}
+		aria-describedby={patchOperation === 'add' || (runtimeTiles && annotations.length)
+			? `${controlId}-presence`
+			: undefined}
+		onfocus={activateTile}
+		onchange={toggleBoolean}
+	/>
+	{#if patchOperation === 'add' || (runtimeTiles && annotations.length)}
+		<span id={`${controlId}-presence`} class="sr-only">
+			{patchOperation === 'add' ? 'Not recorded' : ''}
+			{runtimeTiles && annotations.length ? noteCountLabel : ''}
+		</span>
+	{/if}
+{/snippet}
+
+{#if isRuntimeField && runtimeTiles && (booleanSurface || (surfaceEdit && !field.multiline))}
+	{@const label = runtimeTiles[fieldKey] ?? fieldLabel}
+	{@const active = activeTileKey === fieldKey}
+	<div
+		{@attach active ? watchTile : undefined}
+		class={[
+			'theme-muted-surface relative flex min-h-12 min-w-0 flex-col items-stretch rounded-md border text-center',
+			active && 'z-10 ring-2 ring-(--color-brand)'
+		]}
+	>
+		{#if booleanSurface}
+			<label
+				class="touch-target flex flex-1 cursor-pointer flex-col items-center justify-center gap-1 py-1"
+			>
+				<span class="text-xs font-medium wrap-anywhere">{label}{@render noteMarker()}</span>
+				{@render runtimeCheckbox()}
+			</label>
+		{:else if draft}
+			<label class="flex min-h-12 flex-col justify-center">
+				<span class="theme-text-muted pointer-events-none z-1 text-xs font-medium wrap-anywhere">
+					{label}
+				</span>
+				<input
+					{@attach registerInput}
+					class="theme-input touch-target -mt-4 h-12 w-full min-w-0 rounded-md border-0 px-0 pt-4 text-center text-base font-semibold tabular-nums"
+					type={inputKind}
+					value={draftValue}
+					aria-label={actionLabel}
+					oninput={onInput}
+					onpointerdown={activateTile}
+					onfocus={activateTile}
+					onkeydown={onKeydown}
+				/>
+			</label>
+		{:else}
+			<button
+				type="button"
+				bind:this={editButtonEl}
+				aria-label={`Edit ${label} ${displayValue}`}
+				aria-describedby={annotations.length ? `${controlId}-notes` : undefined}
+				title={`Edit ${actionLabel}`}
+				class="touch-target flex min-h-12 flex-1 cursor-pointer flex-col items-center justify-center rounded-md px-0.5 py-1 wrap-anywhere hover:bg-(--color-surface-hover) focus-visible:outline-2 focus-visible:outline-(--color-brand)"
+				onclick={beginEdit}
+			>
+				<span class="theme-text-muted text-xs font-medium">{label}</span>
+				<span class="text-lg leading-6 font-semibold tabular-nums">
+					{displayValue}{@render noteMarker()}
+				</span>
+			</button>
+			{#if annotations.length}<span id={`${controlId}-notes`} class="sr-only">
+					{noteCountLabel}
+				</span>{/if}
+		{/if}
+		{#if active}
+			<div
+				role="group"
+				aria-label={`Actions for ${actionLabel}`}
+				class="tile-actions absolute top-full mt-1 flex w-max items-center gap-1 rounded-lg border border-(--color-brand) bg-(--color-surface) p-1 shadow-lg"
+			>
+				{#if draft}{@render editCommands()}{/if}
+				{#if shouldRenderAnnotationControl}{@render runtimeNotes()}{/if}
+			</div>
+		{/if}
+		{#if error}
+			<p class="theme-error text-xs wrap-anywhere" role="alert">{error}</p>
+		{/if}
+	</div>
+{:else if isRuntimeField}
 	<div
 		{@attach surfaceEdit && !draft ? activateReading(() => void beginEdit()) : undefined}
 		class:cursor-pointer={surfaceEdit && !draft}
@@ -350,29 +512,11 @@
 	>
 		{#if inputKind === 'boolean'}
 			<label class="touch-target flex min-w-0 cursor-pointer items-center gap-2 py-1">
-				<input
-					type="checkbox"
-					class="theme-input h-5 w-5 shrink-0 rounded border"
-					checked={field.value === true}
-					aria-label={actionLabel}
-					aria-describedby={patchOperation === 'add' ? `${controlId}-presence` : undefined}
-					onchange={toggleBoolean}
-				/>
+				{@render runtimeCheckbox()}
 				<span class="text-sm font-semibold">{fieldLabel}</span>
 			</label>
-			{#if patchOperation === 'add'}<span id={`${controlId}-presence`} class="sr-only">
-					Not recorded
-				</span>{/if}
 			{#if shouldRenderAnnotationControl}
-				<FieldAnnotationControl
-					{annotations}
-					{annotationAffordance}
-					{annotationEditorConfig}
-					fieldLabel={actionLabel}
-					compact={true}
-					onOpen={(invoker) => openSmallDetail(true, invoker)}
-					onSaveAnnotations={(next) => onSaveAnnotations?.(next, annotationPatchPath)}
-				/>
+				{@render runtimeNotes()}
 			{/if}
 		{:else if draft}
 			<label class={['min-w-0', displayAlign === 'center' ? 'text-center' : 'text-left']}>
@@ -406,19 +550,8 @@
 					<span class="theme-text-muted text-xs italic">({field.label})</span>
 				{/if}
 			</label>
-			<div class="runtime-field-actions flex min-w-[3.75rem] items-center justify-end gap-1">
-				<IconButton
-					variant="confirm"
-					size="sm"
-					ariaLabel={`Confirm ${actionLabel}`}
-					onclick={saveEdit}
-				/>
-				<IconButton
-					variant="cancel"
-					size="sm"
-					ariaLabel={`Cancel editing ${actionLabel}`}
-					onclick={cancelEdit}
-				/>
+			<div class="runtime-field-actions flex min-w-15 items-center justify-end gap-1">
+				{@render editCommands()}
 			</div>
 		{:else}
 			<div
@@ -439,7 +572,7 @@
 							? 'runtime-field-value mt-1 flex h-8 items-center text-2xl font-bold tabular-nums'
 							: field.multiline
 								? 'wrapping-text-content mt-1 block'
-								: 'runtime-field-value mt-1 block min-h-8 whitespace-pre-wrap break-words text-base [overflow-wrap:anywhere]',
+								: 'runtime-field-value mt-1 block min-h-8 text-base whitespace-pre-wrap wrap-anywhere',
 						displayAlign === 'center' && 'justify-center'
 					]}
 					role={inputKind === 'text' && field.multiline ? 'region' : undefined}
@@ -452,7 +585,7 @@
 					<span class="theme-text-muted text-xs italic">({field.label})</span>
 				{/if}
 			</div>
-			<div class="runtime-field-actions flex min-w-[3.75rem] items-center justify-end gap-1">
+			<div class="runtime-field-actions flex min-w-15 items-center justify-end gap-1">
 				{#if surfaceEdit}
 					<IconButton
 						bind:buttonEl={editButtonEl}
@@ -463,17 +596,7 @@
 					/>
 				{/if}
 				{#if shouldRenderAnnotationControl}
-					<FieldAnnotationControl
-						{annotations}
-						{annotationAffordance}
-						{annotationEditorConfig}
-						fieldLabel={actionLabel}
-						compact={true}
-						onOpen={(invoker) => openSmallDetail(true, invoker)}
-						onSaveAnnotations={(nextAnnotations) => {
-							onSaveAnnotations?.(nextAnnotations, annotationPatchPath);
-						}}
-					/>
+					{@render runtimeNotes()}
 				{/if}
 			</div>
 		{/if}
@@ -602,6 +725,19 @@
 {/if}
 
 <style>
+	.tile-actions {
+		left: 50%;
+		transform: translateX(-50%);
+	}
+	/* Three adjacent 44px buttons can stay centered on narrow phone tiles. */
+	@container gridcontent (width < 21rem) {
+		.tile-actions {
+			gap: 0;
+			padding: 0;
+			border: 0;
+		}
+	}
+
 	.boolean-surface {
 		position: relative;
 		isolation: isolate;

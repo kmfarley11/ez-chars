@@ -14,10 +14,10 @@
 
 <div class="theme-dialog max-w-xl space-y-4 rounded-md border p-3">
 	<p class="theme-text-muted text-sm">
-		System-neutral control sandbox: select several statuses, type a query, and toggle Favorites
-		only. Reset status preserves the query and favorite restriction; Clear search only clears text.
-		Toggle Favorites only again to remove that restriction. Resize with the viewport toolbar to
-		inspect long-label wrapping and keyboard focus without loading a sheet.
+		Select several statuses, type a query, and toggle Favorites only. Clear removes the search text.
+		Reset status preserves the query and Favorites only. Toggle Favorites only again to remove that
+		restriction. Resize with the viewport toolbar to inspect long-label wrapping and keyboard focus
+		without loading a sheet.
 	</p>
 	<CollectionQuickfilters
 		title="Entries"

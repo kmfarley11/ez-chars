@@ -47,3 +47,15 @@ export const Theren: Story = {
 		}
 	}
 };
+
+export const CompactComparison: Story = {
+	args: { compactComparison: true },
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'Isolated BL-072 Task 1.5.1 comparison between the approved 2014 full sheet and the compact play-first proof across Doran, Tamsin, and Bryltin, with independent toggles for F14 reversible section focus, F17 configured spell slots, and F18 spellbook-derived spell filters.'
+			}
+		}
+	}
+};

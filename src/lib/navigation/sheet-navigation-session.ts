@@ -9,7 +9,8 @@ import type { SheetNavigationHost } from './sheet-navigation-host';
 // Called during component initialization; history ownership stays with the host.
 export const setupSheetNavigation = (
 	landmarks: ReadonlyArray<SheetLandmark>,
-	host: () => SheetNavigationHost
+	host: () => SheetNavigationHost,
+	onNavigate?: (fragmentId: string) => void
 ) => {
 	let currentFragment = '';
 	const coordinator = createSheetLandmarkCoordinator({
@@ -18,7 +19,8 @@ export const setupSheetNavigation = (
 		pushFragment(fragment) {
 			currentFragment = fragment;
 			host().pushFragment(fragment);
-		}
+		},
+		onNavigate
 	});
 	setSheetLandmarkCoordinator(coordinator);
 	const restore = (initial = false) => {

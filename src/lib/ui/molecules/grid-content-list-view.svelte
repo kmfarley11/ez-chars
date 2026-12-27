@@ -78,7 +78,9 @@
 				/>
 			</label>
 			{#if hasQuery}
-				<BaseButton size="sm" onclick={() => (query = '')}>Clear search</BaseButton>
+				<BaseButton size="sm" ariaLabel="Clear search" onclick={() => (query = '')}>
+					Clear
+				</BaseButton>
 			{/if}
 		</div>
 	{/if}

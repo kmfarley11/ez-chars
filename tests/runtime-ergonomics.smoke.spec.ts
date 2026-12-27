@@ -750,3 +750,56 @@ test('F10, F27 & F28: 5 vs 6 threshold, filtered 4/1/0 matches, and empty-notes 
 	await expect(search).toHaveValue('');
 	await expect(preview.locator('li[data-row-key]')).toHaveCount(3);
 });
+
+test('Task 1.5: Mira (2024) and Vale (Shadowdark) show inline attack and damage rolls before Detail', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 360, height: 800 });
+	const isUnclippedInCard = (el: HTMLElement) => {
+		const style = getComputedStyle(el);
+		const rect = el.getBoundingClientRect();
+		const card = el.closest('li')?.getBoundingClientRect();
+		const clippedByOverflow =
+			(style.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1) ||
+			(style.overflowY !== 'visible' && el.scrollHeight > el.clientHeight + 1) ||
+			style.textOverflow === 'ellipsis';
+		const overflowsCard = card ? rect.right > card.right + 1 : false;
+		return !clippedByOverflow && !overflowsCard;
+	};
+
+	// Mira (2024): Fire Bolt and Magic Missile wrap full attack/damage text inline on phone
+	await page.goto('/ez-chars/charsheets/5e2024?id=char-5e-2024-representative');
+	const miraActions = page.getByRole('region', { name: 'Runtime Actions', exact: true });
+	const fireBoltRow = miraActions
+		.locator('li[data-row-key="runtimeActions:mira-action-fire-bolt"]')
+		.filter({ visible: true });
+	const fireBoltDetail = fireBoltRow.getByText(/\+5 spell attack · 1d10 fire/);
+	await expect(fireBoltDetail).toBeVisible();
+	expect(
+		await fireBoltDetail.evaluate(isUnclippedInCard),
+		'Mira Fire Bolt detail should not clip on phone'
+	).toBe(true);
+	expect(
+		await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+		)
+	).toBeLessThanOrEqual(0);
+
+	// Vale (Shadowdark): Longsword strike exposes +4 to hit and 1d8+2 damage inline before Detail
+	await page.goto('/ez-chars/charsheets/shadowdark?id=char-shadowdark-crawler');
+	const valeCaps = page.getByRole('region', { name: 'Capabilities', exact: true });
+	const longswordDetail = valeCaps
+		.locator('li[data-row-key]')
+		.filter({ visible: true })
+		.getByText(/\+4 to hit · 1d8\+2 damage/);
+	await expect(longswordDetail).toBeVisible();
+	expect(
+		await longswordDetail.evaluate(isUnclippedInCard),
+		'Vale Longsword detail should not clip on phone'
+	).toBe(true);
+	expect(
+		await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+		)
+	).toBeLessThanOrEqual(0);
+});

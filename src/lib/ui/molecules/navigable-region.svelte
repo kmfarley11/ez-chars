@@ -7,17 +7,24 @@
 		landmark: SheetLandmark;
 		children?: Snippet;
 		startsCollapsed?: boolean;
+		isCollapsed?: boolean;
+		preserveContentWhenCollapsed?: boolean;
 	}
 
-	let { landmark, children = undefined, startsCollapsed = false }: Props = $props();
-	let isCollapsed = $state(untrack(() => startsCollapsed));
+	let {
+		landmark,
+		children = undefined,
+		startsCollapsed = false,
+		isCollapsed = $bindable(untrack(() => startsCollapsed)),
+		preserveContentWhenCollapsed = false
+	}: Props = $props();
 	let headingEl = $state<HTMLButtonElement>();
 	const coordinator = getSheetLandmarkCoordinator();
 
 	onMount(() =>
 		coordinator.register(landmark.fragmentId, {
 			expand: () => {
-				isCollapsed = false;
+				if (isCollapsed) isCollapsed = false;
 			},
 			getHeading: () => headingEl
 		})
@@ -42,7 +49,11 @@
 		<span>{landmark.label}</span>
 		<span aria-hidden="true">{isCollapsed ? '+' : '−'}</span>
 	</button>
-	{#if !isCollapsed}
+	{#if preserveContentWhenCollapsed}
+		<div class="pt-2" hidden={isCollapsed}>
+			{@render children?.()}
+		</div>
+	{:else if !isCollapsed}
 		<div class="pt-2">
 			{@render children?.()}
 		</div>

@@ -16,9 +16,13 @@
 	import type { CharacterDocument5e2014 } from '../../../../schema/index';
 	import type { SheetEditIntent } from '$lib/systems/dnd5e-2014/editing/sheet-edit-intents';
 	import DenseCollectionCard from '$lib/systems/dnd5e-2014/components/dense-collection-card.svelte';
+	import BaseButton from '$lib/ui/atoms/base-button.svelte';
+	import { selectConfiguredSpellSlotKeys } from '$lib/systems/dnd5e-2014/compact-spell-helpers';
 
 	interface Props {
 		readFirstSlots?: boolean;
+		configuredSlotsOnly?: boolean;
+		spellbookDerivedFilters?: boolean;
 		character: CharacterDocument5e2014;
 		summaryData: GridContentData;
 		slotData: GridContentData;
@@ -36,6 +40,8 @@
 
 	let {
 		readFirstSlots = false,
+		configuredSlotsOnly = false,
+		spellbookDerivedFilters = false,
 		character,
 		summaryData,
 		slotData,
@@ -70,6 +76,14 @@
 					])
 				)
 			: {};
+	let showAllSlotLevels = $state(false);
+	const slotSummary = $derived(selectConfiguredSpellSlotKeys(character, slotData));
+	const visibleSlotEntries = $derived.by(() => {
+		const entries = Object.entries(slotData);
+		if (!configuredSlotsOnly || showAllSlotLevels) return entries;
+		const allowed = new Set(slotSummary.configuredKeys);
+		return entries.filter(([key]) => allowed.has(key));
+	});
 </script>
 
 <ResponsiveGrid cols={1} classes="gap-3">
@@ -89,24 +103,44 @@
 	<section aria-label="Spell slots">
 		<PanelSurface>
 			{#if smallEdit?.enabled && readFirstSlots}
-				<ResponsiveGrid cols={1} colsMd={2} colsLg={3} classes="gap-2">
-					{#each Object.entries(slotData) as [key, slot] (key)}
-						<section
-							class="theme-panel min-w-0 rounded-md border p-2"
-							aria-label={`${slot.fieldName} spell slots`}
+				{#if configuredSlotsOnly && visibleSlotEntries.length === 0}
+					<p class="theme-text-muted mb-2 text-sm">
+						No spell slots configured (all {slotSummary.totalLevels} levels are unset).
+					</p>
+				{/if}
+				{#if visibleSlotEntries.length > 0}
+					<ResponsiveGrid cols={1} colsMd={2} colsLg={3} classes="gap-2">
+						{#each visibleSlotEntries as [key, slot] (key)}
+							<section
+								class="theme-panel min-w-0 rounded-md border p-2"
+								aria-label={`${slot.fieldName} spell slots`}
+							>
+								<GridContentCard
+									detailTitle={`${slot.fieldName} spell slots`}
+									data={{ [key]: { ...slot, value: slotFields(slot.value) } }}
+									inlineFieldControls={false}
+									displayMaxCols={1}
+									displayAlign="center"
+									{annotationEditorConfig}
+									handleEditSavePatches={onSavePatches}
+								/>
+							</section>
+						{/each}
+					</ResponsiveGrid>
+				{/if}
+				{#if configuredSlotsOnly && slotSummary.hiddenKeys.length > 0}
+					<div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+						<BaseButton
+							size="sm"
+							ariaPressed={showAllSlotLevels}
+							onclick={() => (showAllSlotLevels = !showAllSlotLevels)}
 						>
-							<GridContentCard
-								detailTitle={`${slot.fieldName} spell slots`}
-								data={{ [key]: { ...slot, value: slotFields(slot.value) } }}
-								inlineFieldControls={false}
-								displayMaxCols={1}
-								displayAlign="center"
-								{annotationEditorConfig}
-								handleEditSavePatches={onSavePatches}
-							/>
-						</section>
-					{/each}
-				</ResponsiveGrid>
+							{showAllSlotLevels
+								? 'Show configured slot levels only'
+								: `Show all ${slotSummary.totalLevels} slot levels (${slotSummary.hiddenKeys.length} hidden)`}
+						</BaseButton>
+					</div>
+				{/if}
 			{:else}
 				<GridContentCard
 					detailTitle="Spell slots"
@@ -126,6 +160,7 @@
 				rows={spellRows}
 				{character}
 				collection={{ kind: 'spell' }}
+				{spellbookDerivedFilters}
 				bind:query
 				{annotationEditorConfig}
 				emptyText="No spells yet."

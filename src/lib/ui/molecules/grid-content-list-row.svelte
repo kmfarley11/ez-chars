@@ -16,12 +16,20 @@
 	interface Props {
 		row: GridContentListRow;
 		compact?: boolean;
+		wrapDetail?: boolean;
 		presentation?: GridContentListPresentation;
 		onOpenRow?: GridContentListRowAction;
 		onTogglePinRow?: GridContentListRowAction;
 	}
 
-	let { row, compact = false, presentation = 'cards', onOpenRow, onTogglePinRow }: Props = $props();
+	let {
+		row,
+		compact = false,
+		wrapDetail = false,
+		presentation = 'cards',
+		onOpenRow,
+		onTogglePinRow
+	}: Props = $props();
 	const labelEntry = $derived(!!onOpenRow && usesDetailLabels(smallEdit));
 	const openableCard = $derived(presentation === 'cards' && !!onOpenRow);
 	let detailTriggerEl = $state<HTMLButtonElement>();
@@ -115,18 +123,24 @@
 		<div
 			class={presentation === 'compact'
 				? 'flex min-w-0 items-center justify-between gap-2'
-				: 'flex min-w-0 items-start justify-between gap-3'}
+				: wrapDetail && compact
+					? 'flex min-w-0 flex-wrap items-start gap-x-3 gap-y-1'
+					: 'flex min-w-0 items-start justify-between gap-3'}
 		>
 			<div
 				class={presentation === 'compact'
 					? 'flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1'
-					: 'min-w-0 flex-1'}
+					: wrapDetail && compact
+						? 'min-w-0 grow basis-56'
+						: 'min-w-0 flex-1'}
 			>
 				<p
-					class={compact ? 'flex min-w-0 items-baseline gap-1 overflow-hidden text-sm' : 'text-sm'}
+					class={compact && !wrapDetail
+						? 'flex min-w-0 items-baseline gap-1 overflow-hidden text-sm'
+						: 'text-sm'}
 				>
 					<span
-						class={compact
+						class={compact && !wrapDetail
 							? 'flex min-w-0 items-center gap-1.5 truncate font-semibold'
 							: 'flex items-center gap-1.5 font-semibold'}
 					>
@@ -148,7 +162,7 @@
 							/>
 						{:else}<span class={{ truncate: row.truncateLabel }}>{row.label}</span>{/if}
 					</span>
-					{#if row.detail && presentation !== 'compact'}
+					{#if row.detail && presentation !== 'compact' && !wrapDetail}
 						<span aria-hidden="true" class="shrink-0">:</span>
 						<span
 							class={compact
@@ -159,10 +173,13 @@
 						</span>
 					{/if}
 				</p>
+				{#if row.detail && presentation !== 'compact' && wrapDetail}
+					<p class="theme-text-muted mt-1 text-sm whitespace-pre-line italic">{row.detail}</p>
+				{/if}
 				{@render metadata()}
 			</div>
 			{#if onTogglePinRow || (onOpenRow && !labelEntry)}<div
-					class="flex shrink-0 items-center gap-1"
+					class={['flex shrink-0 items-center gap-1', wrapDetail && compact && 'ml-auto']}
 				>
 					{#if onTogglePinRow}
 						<IconButton

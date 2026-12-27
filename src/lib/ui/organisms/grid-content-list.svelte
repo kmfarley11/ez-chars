@@ -37,6 +37,7 @@
 		browseTriggerPlacement?: 'after' | 'before';
 		browseSearchPrompt?: boolean;
 		stickyBrowseSearch?: boolean;
+		wrapDetail?: boolean;
 		controls?: Snippet;
 		retrieval?: { total: number; narrowed: boolean; clear: () => void };
 	}
@@ -61,6 +62,7 @@
 		browseTriggerPlacement = 'after',
 		browseSearchPrompt = false,
 		stickyBrowseSearch = false,
+		wrapDetail = false,
 		controls,
 		retrieval
 	}: Props = $props();
@@ -218,7 +220,14 @@
 							</h4>
 						</li>
 					{/if}
-					<GridContentListRow {row} {presentation} compact={true} {onOpenRow} {onTogglePinRow} />
+					<GridContentListRow
+						{row}
+						{presentation}
+						compact={true}
+						{wrapDetail}
+						{onOpenRow}
+						{onTogglePinRow}
+					/>
 				{/each}
 			</ul>
 			{#if browseTriggerPlacement !== 'before'}

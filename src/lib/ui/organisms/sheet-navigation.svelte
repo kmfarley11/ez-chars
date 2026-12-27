@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, type Snippet } from 'svelte';
 	import BaseButton from '$lib/ui/atoms/base-button.svelte';
 	import HomeIcon from '$lib/ui/atoms/home-icon.svelte';
 	import DialogShell from '$lib/ui/molecules/dialog-shell.svelte';
@@ -16,6 +16,7 @@
 	interface Props {
 		landmarks: ReadonlyArray<SheetLandmark>;
 		homeHref?: string;
+		shortcut?: Snippet<[labeled: boolean, dismissOutline?: () => Promise<void>]>;
 		compactPresentation?: CompactPresentation;
 		wideBreakpoint?: number;
 	}
@@ -23,6 +24,7 @@
 	let {
 		landmarks,
 		homeHref,
+		shortcut,
 		compactPresentation = 'rail',
 		wideBreakpoint = 1280
 	}: Props = $props();
@@ -72,12 +74,14 @@
 		restoreOutlineFocusOnClose = true;
 	};
 
+	const dismissForNavigation = async () => {
+		restoreOutlineFocusOnClose = false;
+		isOutlineOpen = false;
+		await tick();
+	};
+
 	const selectLandmark = async (landmark: SheetLandmark, fromDialog = false) => {
-		if (fromDialog) {
-			restoreOutlineFocusOnClose = false;
-			isOutlineOpen = false;
-			await tick();
-		}
+		if (fromDialog) await dismissForNavigation();
 		await coordinator.navigate(landmark.fragmentId);
 	};
 </script>
@@ -114,6 +118,7 @@
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</div>
 		{/if}
+		{@render shortcut?.(true, fromDialog ? dismissForNavigation : undefined)}
 		{#each regions as region (region.fragmentId)}
 			<div>
 				<button
@@ -185,6 +190,7 @@
 			>
 				<LandmarkIcon variant="outline" classes="h-5 w-5" />
 			</BaseButton>
+			{@render shortcut?.(false)}
 			{#if showsDestinationRail}
 				<div class="my-1 h-px w-8 bg-(--color-surface-border)" aria-hidden="true"></div>
 				{#each destinationLandmarks as landmark (landmark.fragmentId)}

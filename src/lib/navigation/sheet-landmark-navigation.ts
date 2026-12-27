@@ -27,6 +27,7 @@ interface CoordinatorOptions {
 	focus?: (heading: SheetLandmarkHeading) => void;
 	getCurrentFragment?: () => string;
 	pushFragment?: (fragmentId: string) => void;
+	onNavigate?: (fragmentId: string) => void;
 }
 
 export const createSheetLandmarkCoordinator = ({
@@ -35,7 +36,8 @@ export const createSheetLandmarkCoordinator = ({
 	scroll = (heading) => heading.scrollIntoView({ block: 'start' }),
 	focus = (heading) => heading.focus({ preventScroll: true }),
 	getCurrentFragment = () => '',
-	pushFragment = () => {}
+	pushFragment = () => {},
+	onNavigate
 }: CoordinatorOptions): SheetLandmarkCoordinator => {
 	const controllers = new Map<string, SheetLandmarkController>();
 
@@ -49,6 +51,7 @@ export const createSheetLandmarkCoordinator = ({
 		async navigate(fragmentId, { recordHistory = true } = {}) {
 			const path = resolveSheetLandmarkPath(fragmentId, landmarks);
 			if (!path) return false;
+			onNavigate?.(fragmentId);
 
 			for (const landmark of path) {
 				let controller = controllers.get(landmark.fragmentId);

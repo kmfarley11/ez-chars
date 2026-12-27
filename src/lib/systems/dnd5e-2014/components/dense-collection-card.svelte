@@ -5,6 +5,7 @@
 		retrieveSpells,
 		spellLevelOptions
 	} from '$lib/systems/dnd5e-2014/collection-quickfilters';
+	import { getSpellbookLevelFilterOptions } from '$lib/systems/dnd5e-2014/compact-spell-helpers';
 	import { getSmallEditAccess } from '$lib/ui/organisms/small-edit-context';
 	const smallEdit = getSmallEditAccess();
 	import { tick } from 'svelte';
@@ -58,6 +59,7 @@
 		onIntents: IntentsCallback;
 		onSavePins?: CollectionPrioritySave;
 		showManagePins?: boolean;
+		spellbookDerivedFilters?: boolean;
 	}
 
 	let {
@@ -70,7 +72,8 @@
 		query = $bindable(''),
 		onIntents,
 		onSavePins = undefined,
-		showManagePins = false
+		showManagePins = false,
+		spellbookDerivedFilters = false
 	}: Props = $props();
 
 	let selectedKey = $state<string | undefined>(undefined);
@@ -96,6 +99,11 @@
 			levels,
 			preparedOnly: preparation.includes('prepared')
 		})
+	);
+	const activeSpellLevelOptions = $derived(
+		spellbookDerivedFilters
+			? getSpellbookLevelFilterOptions(character.systemData.spellcasting?.spells ?? [], levels)
+			: spellLevelOptions
 	);
 	const clearAll = () => {
 		query = '';
@@ -258,7 +266,7 @@
 		title="Spells"
 		label="Level"
 		heading="Spell level & preparedness"
-		options={spellLevelOptions}
+		options={activeSpellLevelOptions}
 		slimPills
 		bind:selected={levels}
 		bind:query

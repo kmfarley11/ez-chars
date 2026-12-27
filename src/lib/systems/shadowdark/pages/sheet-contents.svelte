@@ -188,9 +188,11 @@
 					<GridContentList
 						title="Capabilities"
 						quietAdd
+						wrapDetail
 						rows={sheet.capabilities.map((item) => ({
 							key: item.id,
 							label: item.name,
+							detail: item.description,
 							searchText: item.description,
 							annotations: item.annotations
 						}))}

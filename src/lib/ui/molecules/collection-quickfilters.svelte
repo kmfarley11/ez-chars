@@ -68,7 +68,12 @@
 				bind:value={query}
 			/>
 		</label>
-		<ChipButton label="Clear search" disabled={!query.trim()} onclick={() => (query = '')} />
+		<ChipButton
+			label="Clear"
+			ariaLabel="Clear search"
+			disabled={!query.trim()}
+			onclick={() => (query = '')}
+		/>
 	</div>
 	<p class="theme-text-muted text-xs font-semibold">Quick filters: {heading}</p>
 	{@render choices()}

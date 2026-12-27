@@ -21,6 +21,7 @@
 	} from '$lib/utils/gridContentHelpers';
 	import { isGridFieldArray, isGridNestedFields } from '$lib/utils/gridFieldGuards';
 	import type {
+		RuntimeTileLabels,
 		CompactMobileRows,
 		GridAnnotationEditorConfig,
 		GridContentAnnotation,
@@ -39,6 +40,7 @@
 		displayMaxCols?: number;
 		compactColumns?: boolean;
 		compactMobileRows?: CompactMobileRows;
+		runtimeTiles?: RuntimeTileLabels;
 		displayAlign?: 'left' | 'center';
 		displayArrayMode?: 'inline' | 'stack';
 		displayPrimitiveMode?: 'inline' | 'stacked';
@@ -71,6 +73,7 @@
 		displayMaxCols = 3,
 		compactColumns = false,
 		compactMobileRows = false,
+		runtimeTiles,
 		displayAlign = 'left',
 		displayArrayMode = 'inline',
 		displayPrimitiveMode = 'inline',
@@ -84,6 +87,7 @@
 	}: Props = $props();
 
 	const normalizedData = $derived<GridContentData>(normalizeData(data));
+	let activeTileKey = $state<string>();
 	const displayEntries = $derived(Object.entries(normalizedData));
 	const contextualLabel = (parent: string, child?: string) =>
 		child && child !== parent ? `${parent} ${child}` : parent;
@@ -141,17 +145,19 @@
 					? `${compactMobileRows.detailLabelMinHeight}px`
 					: undefined}
 				class={[
-					'grid grid-cols-1 gap-2',
+					runtimeTiles ? 'runtime-tiles' : 'grid grid-cols-1 gap-2',
 					compactMobileRows === 'pair' && 'paired-rows',
 					compactMobileRows === 'pair' && displayMaxCols >= 2 && 'can-split',
 					typeof compactMobileRows === 'object' && 'compact-detail-rows',
 					compactMobileRows && 'max-md:gap-y-0',
 					compactColumns && 'wrap-anywhere',
-					displayMaxCols >= 2 &&
+					!runtimeTiles &&
+						displayMaxCols >= 2 &&
 						(compactColumns
 							? '@[6.5rem]/gridcontent:grid-cols-2'
 							: '@[400px]/gridcontent:grid-cols-2'),
-					displayMaxCols >= 3 &&
+					!runtimeTiles &&
+						displayMaxCols >= 3 &&
 						(compactColumns
 							? '@[10rem]/gridcontent:grid-cols-3'
 							: '@[600px]/gridcontent:grid-cols-3')
@@ -207,6 +213,8 @@
 									/>
 								{:else if primitiveField}
 									<GridPrimitiveField
+										bind:activeTileKey
+										{runtimeTiles}
 										{fieldKey}
 										{field}
 										{displayAlign}
@@ -455,6 +463,28 @@
 {/snippet}
 
 <style>
+	.runtime-tiles {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.25rem;
+	}
+	/* Allow for centered commands on edge tiles at narrow widths. */
+	@container gridcontent (width < max(14rem, 266px)) {
+		.runtime-tiles {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@container gridcontent (width < max(8rem, 180px)) {
+		.runtime-tiles {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@container gridcontent (width >= 32rem) {
+		.runtime-tiles {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+	}
+
 	/* BL-072 exception for labels opening Detail. Keep the shared width and allow wrapping. */
 	@media (max-width: 767px) {
 		.compact-detail-rows :global(button.detail-label) {

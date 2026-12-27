@@ -11,6 +11,7 @@
 		headingId?: string;
 		startsCollapsed?: boolean;
 		isCollapsed?: boolean;
+		preserveContentWhenCollapsed?: boolean;
 		headingEl?: HTMLButtonElement;
 		classes?: string;
 	}
@@ -24,6 +25,7 @@
 		headingId = undefined,
 		startsCollapsed = false,
 		isCollapsed = $bindable(untrack(() => startsCollapsed)),
+		preserveContentWhenCollapsed = false,
 		headingEl = $bindable<HTMLButtonElement>(),
 		classes = undefined
 	}: Props = $props();
@@ -67,7 +69,11 @@
 		</h2>
 		{@render headerActions?.()}
 	</div>
-	{#if !isCollapsed}
+	{#if preserveContentWhenCollapsed}
+		<div id={contentId} hidden={isCollapsed}>
+			{@render children?.()}
+		</div>
+	{:else if !isCollapsed}
 		<div id={contentId}>
 			{@render children?.()}
 		</div>

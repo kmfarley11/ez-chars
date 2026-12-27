@@ -1,8 +1,8 @@
 # BL-072 rehearsal record
 
-**Gate 1.4 approved on 2026-12-26 · [Resume at 1.5](#current-handoff)**
+**[Gate 1.5.2 approved](#current-handoff) · BL-104 proposal next · resume BL-072 at 1.6**
 
-[Open the app](https://kmfarley11.github.io/ez-chars/) · [Next phone review](#ergonomics-review) · [Four prompts](#first-sitting) · [How feedback works](#feedback-and-triage)
+[Open the app](https://kmfarley11.github.io/ez-chars/) · [Compact review (1.5.2)](#compact-review) · [Ergonomics review](#ergonomics-review) · [Four prompts](#first-sitting) · [How feedback works](#feedback-and-triage)
 
 ### On your phone
 
@@ -57,7 +57,7 @@ Approving priorities only selects the next work. Review [ergonomics](#ergonomics
 
 **Compact view question.** If the sheet felt busy, which fields would you keep on screen for a first-timer’s first turn? What would you tuck away? Note whether the same sections got in the way on Doran and Tamsin. There is no compact toggle in this build.
 
-**Runtime ergonomics decision pending.** See the [latest owner feedback](#december-26-owner-feedback) for the choices already made. Record the next reviewed build and decision under [Current handoff](#current-handoff). Approval unlocks the wider v0 checks in 1.5.
+**Runtime ergonomics approved at 1.4.** See the [current handoff](#current-handoff) for the subsequent compact comparison and remaining checks.
 
 **Local alternative for agents.** Run `npm run dev` and use the printed origin at `/ez-chars/` in a fresh disposable browser profile with the fourteen defaults. Prepare both widths, a before/after comparison and known limitations. Use the [production build](../../../docs/verification.md#offline-cold-launch) for offline checks. The development server omits offline preparation.
 
@@ -103,13 +103,27 @@ The applying agent records results for this revision separately from [the previo
 
 ### Compact review
 
-**1.5.2 · pending wider checks and the 1.5.1 proof.** First try Mira and Vale and switch between Bryltin, Zindra and Bram from Home. Record repeated searches and what the GM needed at a glance. The agent then supplies one [isolated 2014 comparison](../../../docs/backlog.md#compact-sheet-proof) using the same characters and accepted spacing and action count.
+**1.5.2 · Comparison approved December 26.** Run `npm run storybook` and open [Compact Comparison](http://localhost:6006/?path=/story/systems-d-d-2014-character-sheet--compact-comparison) under **Systems → D&D 2014 → Character Sheet**. Use the viewport toolbar for `360 × 800` and `1280 × 800`. The production sheet still uses the full layout.
 
-- Try Doran’s turn, a second choice on Tamsin and an NPC switch to Bryltin in each layout. Find HP, a modifier and notes before anyone explains the outline. Check whether the highlighted compass and Rules tab are noticed and understood with sections expanded. Keep those colors fixed while comparing reversible section focus. Note lost context between an action and its source.
-- On Tamsin, find spent slots, all slot levels and editing. Find a cantrip and a learned spell independent of slots. Clear search and filters. Record anything you thought was missing.
-- Save the clue, start another edit and return to the full sheet. Check the saved text and draft. Count trips back to the full sheet and note what prompted each.
+The comparison host mounts one shared `CharacterSheet` over in-memory copies of **Doran Crag (Martial)**, **Tamsin Fen (Caster)**, and **Bryltin Brewhammer (NPC)** with a **Compact proof / Full sheet (baseline)** switcher, independent checkboxes (**Play-first layout & tuck empty**, **F14: Focus on outline jump**, **F17: Configured slots**, **F18: Spellbook filters**), a live **Trips to full sheet** counter, and **Reset**. In compact mode, find Rules beside the compass in the outline rail. The full sheet keeps its right-edge tab.
 
-**Decision to record** — Keep the current layout, request another comparison, defer to protect readiness work or recommend a separate rollout proposal. Record the explicit decision here. No compact mode ships from this review.
+- **Start on Tamsin at phone width.** Tap Current HP and type `14`. Confirm, Cancel and Notes should float centered immediately under the tile. Tap the Notes & Inventory heading to dismiss those controls. Tap the input again, add a field note, close it and confirm HP. Check that the draft and tile positions stay put. Check the same alignment on a right-edge death save and cancel. Report any controls clipped by the screen or keyboard.
+- **Switch to Inspiration mid-edit.** Type `1d6` into Hit Dice without confirming. Tap Inspiration and open its note button. Expect the Inspiration dialog. Close it, check focus returns to its note button and confirm that the Hit Dice draft still reads `1d6`. Tap Hit Dice and cancel. Inspiration should stay checked.
+- **Try the four defenses.** Tap AC, Max HP, Init or Speed. Close the targeted dialog and check focus. **More details ▾** should reveal Reference stats beneath a horizontal rule inside Defenses & Speeds. Look for Passive Perception, then hide details.
+- **Make a check.** Look for Proficiency beside Skills and **Abilities →** at the top right. Tap INT, then **Saves** and INT +5 (P). Open **Skills (18)**, find Animal Handling by name and tap Performance. Try **Proficient only**. Plain proficiency markers should disappear in this list. On Doran, look for Athletics. Decide whether hiding saves and skills until tapped helps or slows a turn.
+- **Use a spell slot.** Find Tamsin’s Save DC and **Slots remaining** above Actions. Choose **1st slots: 4/4 →**, open Used for the 1st level, set Used to `1`, save, close and choose **Back to Quick Reference**. Expect focus on **1st slots: 3/4 →**. The owner accepted this flow for the playtest. Max stays in Spells & Slots.
+- **Check the grouping.** Check spacing from Live state through **Notes & Inventory**, Defenses & Speeds and the checks panel. Try **+ Quick note** and **Notes (n)**. Saving a clue opens the list. Collapse Quick Reference and check that checks and notes fold away together while Actions stays available in the default layout. Switch to Bryltin and compare the sparse sheet.
+- **Try a purchase on Tamsin.** Choose **Gear & coins →**, change GP to `17`, open and cancel **Add Other Gear**, then **Browse and search all 14 items** and search `brass key`. Close Browse and choose **Back to Quick Reference**. Note whether the existing editors and search are close enough or whether you need a faster route mid-turn.
+
+**Regression checks if time permits**
+
+- **Find the book via the compass.** In Compact at 360 px, tap the compass, then the book labeled **Rules reference**. Check that the reader replaces the outline. Close the reader and expect focus on the rail’s book. At 1280 px use the labeled book in the expanded sidebar and expect focus to return there. The full sheet keeps the right-edge tab.
+- **F14 reversible section focus via the existing navigation rail:** Test **F14: Focus on outline jump** both with and without **Play-first layout**. Jump via the compass outline (**Show labeled sheet outline** or rail icons) to **Background, Roleplay, & Notes** (saved notes and **Add quick note** remain visible), **Spells**, and **Actions**. Test **Source → Go to ... section** (lands keyboard focus on the target card) and **Show all sections** (re-tucks empty sections). Also test with F14 unchecked on Bryltin (visiting **Spells** then **Quick Reference** re-tucks **Spells** cleanly, and **Jump to Quick Notes →** expands `Runtime` if collapsed).
+- **F17 configured spell slots & F18 spellbook-derived filters (Tamsin):** Confirm F17 shows levels 1 and 2 with **Show all 9 slot levels (7 hidden)** revealing all 9 levels cleanly, and F18 shows only **Cantrip**, **1**, **2** + **Prepared only** (toggle F17/F18 off to compare).
+- **Edits, hidden/visible drafts & trips back to full sheet:** Save `Look under the bridge.` via **Add quick note**, start an unsaved **Conditions** or **Current HP** draft, optionally hide it behind another F14 section focus, and try switching comparison characters or clicking **Reset** — confirm the host warns before discarding (**Keep editing** reveals and focuses even a hidden draft!). Choose **Return to full sheet** and confirm both the saved clue and unsaved draft survive, noting your **Trips to full sheet** count and what prompted each.
+- **Optional Task 1.5 app spot-check:** In `npm run dev` at `/ez-chars/` (`360 × 800`), spot-check **Mira** (2024 Runtime Actions) and **Vale** (Shadowdark Capabilities) to confirm full inline attack/damage text wraps cleanly before Detail.
+
+**Owner decision, December 26.** Accept the 1.5.1 Quick Reference proof and pursue [BL-104](../../../docs/backlog.md#make-compact-play-the-default-2014-sheet). The proposed Runtime grouping has just Quick Reference and Actions / Runtime Summary. Move Abilities & Proficiencies, Features & Traits and Spells alongside inventory and notes in Character details. Compare that grouping during BL-104. It was not part of the approved Storybook layout. Slot spending still uses the detailed editor. Gear and coins still take a trip to Inventory. This approval covers the direction and proposal only.
 
 ### Earlier evidence to reproduce
 
@@ -218,7 +232,28 @@ The owner reviewed the 2014 proof and agreed to one more pass. The precise local
 
 ### Current handoff
 
-**2026-12-26 · Gate 1.4 approved.** The owner explicitly accepted the revised 2014 ergonomics proof and authorized an interim commit, push and deployment. Keep the three-card previews for dense phone collections, full action descriptions, exact source Detail, Other Gear search, scratchpad placement, slimmer filters and [revised spacing](#field-label-retest). The owner also accepted the shared outline and Rules colors matching Dice. Keep expanded defaults and existing spell controls for the [compact comparison](#compact-review).
+**2026-12-26 · Gate 1.5.2 approved.** The owner accepted the comparison based on the 1.4 build (`93c4768`) and requested an interim deployment followed by a separate proposal for the 2014 Play default. Compact remains a Storybook comparison in this release.
+
+**Pre-deployment check.** `npm run verify:smoke` passed on the interim tree with Node 22.23.4 on December 26. Svelte diagnostics and cached lint were clean. Vitest passed 589 unit tests, Chromium passed 156 application checks with five skips, and Storybook passed 123 checks. Physical devices and offline upgrade rehearsal remain open.
+
+- **Latest owner feedback and revision.** The owner accepts temporary overlap from floating controls, quick capture and display of notes, and the current spell slot editors for the playtest. The [revised comparison](#compact-review) centers controls and fixes Inspiration while another field has a draft. Search buttons now read **Clear**. [BL-103](../../../docs/backlog.md#edit-or-remove-one-scratchpad-note) tracks awkward note editing and removal after the first playtest.
+
+- **What changed (Task 1.5 — Mira, Vale & sparse GM checks):**
+  - Added opt-in `wrapDetail?: boolean` (default `false`) to `src/lib/ui/molecules/grid-content-list-row.svelte` and `src/lib/ui/organisms/grid-content-list.svelte`, enabled it for 2024 `runtimeActions` (`src/lib/systems/dnd5e-2024/components/record-collection.svelte`), and passed `detail: item.description` with `wrapDetail` for Shadowdark `Capabilities` (`src/lib/systems/shadowdark/pages/sheet-contents.svelte`). Mira’s phone actions no longer truncate attack/damage rolls, and Vale’s Capabilities now expose `+4 to hit · 1d8+2 damage` inline before Detail.
+  - Added cross-browser Playwright regression coverage in `tests/runtime-ergonomics.smoke.spec.ts` (`Task 1.5: Mira (2024) and Vale (Shadowdark) show inline attack and damage rolls before Detail`).
+  - Documented sparse GM switching friction across Bryltin, Zindra, and Bram (repeated `npc` Home searches after returning Home; `~8,000 px` sparse phone height with 17 empty-collection notices and 9 empty `0/0` slot cards) to inform the compact proof.
+- **What changed (Task 1.5.1 — extracted & refined isolated 2014 compact comparison proof):**
+  - **Architecture & extraction:** Extracted 2014-owned compact state and presentation out of `character-sheet.svelte` (trimming it from 1,251 back to ~950 lines and consolidating duplicated scratchpad markup into one snippet) into `src/lib/systems/dnd5e-2014/compact-proof-controller.svelte.ts`, `compact-spell-helpers.ts` (plus 6 Vitest contracts in `compact-spell-helpers.test.ts`), `components/compact-play-summary.svelte`, `components/compact-defenses-strip.svelte`, and `components/compact-modifiers-and-skills.svelte`. Reverted `src/lib/ui/organisms/quick-reference.svelte` to an 82-line generic primitive (`fullWidthLive`, `hideReferenceStats`, `beforeReferenceStats`) with zero 2014 field-name assumptions and exact pixel parity with production in Full-sheet mode. **Production `/ez-chars/charsheets/5e` never passes `compactProof` and remains 100% unchanged.**
+  - **Independent-review fixes (P1 + P2s):** Hidden-draft detection in `compact-sheet-comparison-host.svelte` now inspects `[hidden]` containers so drafts inside collapsed/focused panels warn before character switch or Reset, and **Keep editing** expands and focuses the hidden draft. All existing Tier 1 fields (including Hit Dice Remaining) stay immediately visible in full-width Quick Reference; all compact stat tiles (Defenses, Ability/Save pairs, alphabetical Skills A–Z, Spellcasting Summary) open their real targeted `SmallEditScope` Detail/Edit dialog via JSON pointers and restore focus on Close; F14-disabled navigation clears temporary empty-section visibility on leaving and expands `Runtime` on **Jump to Quick Notes →**.
+  - **Catalog Playwright coverage.** The compact comparison covers drafts, F14/F17/F18, targeted edits, skill reflow, filtered focus return, section round trips and responsive layout in both themes.
+- **Follow-up ownership**
+  - [BL-104](../../../docs/backlog.md#make-compact-play-the-default-2014-sheet) owns promoting accepted components, replacing sandbox DOM draft detection with explicit edit state and retiring comparison controls and unused proof paths.
+  - [BL-105](../../../docs/backlog.md#search-2014-inventory-across-categories) covers combined inventory search at P2. Common actions for beginners, direct rolling, guided creation and broader system adoption stay in the [ideation sandbox](../../../docs/backlog.md#ideation-sandbox-raw--rough-ideas).
+- **Key design trade-off:** Mounting one shared `<CharacterSheet>` with `preserveContentWhenCollapsed` keeps saved edits and active inline drafts intact when switching `Compact proof → Full sheet` without building a duplicate sheet renderer, while leaving production routing untouched. If Gate 1.5.2 opts to keep the current layout, the proof-only `compactProof` plumbing and story host can be cleanly retired; if it recommends a rollout, that belongs in a separate proposal.
+- **How to review:** Follow [Compact review](#compact-review) in Storybook (`npm run storybook` → `http://localhost:6006` → **Systems → D&D 2014 → Character Sheet → Compact Comparison**). See [Task 1.5 & 1.5.1 results](#task-15--151-results) for exact measurements and verification counts.
+- **Still pending:** Physical-device checks (iPhone Safari F06, real virtual-keyboard F11, label tap comfort, offline devices, screen-reader checks, and headed Firefox profiling).
+
+**Gate 1.4 approval summary (`93c4768`).** The owner explicitly accepted the revised 2014 ergonomics proof and authorized an interim commit, push and deployment. Keep the three-card previews for dense phone collections, full action descriptions, exact source Detail, Other Gear search, scratchpad placement, slimmer filters and [revised spacing](#field-label-retest). The owner also accepted the shared outline and Rules colors matching Dice. Keep expanded defaults and existing spell controls for the [compact comparison](#compact-review).
 
 - The last revision to the proof based at `ae85dbf` affect `sheet-navigation.svelte`, `sheet-rules-shortcut.svelte` and this record. Svelte checks passed. Four focused Chromium and Mobile Chrome checks in `tests/dice.smoke.spec.ts` passed for wide and short layouts. These checks cover access and layout. First-use discovery still needs human observation.
 
@@ -233,7 +268,7 @@ The owner reviewed the 2014 proof and agreed to one more pass. The precise local
 - **How to review:** Run `npm run dev`, open the printed origin at `/ez-chars/` in a disposable profile at `360 × 800` (plus tablet/desktop spot checks), and follow [Ergonomics review](#ergonomics-review). Compare against the [before/after revision measurements](#december-26-revision-measurements-tasks-136139).
 - **Still pending** — Physical iPhone Safari F06, real keyboard F11, label tap comfort, screen-reader checks and headed Firefox profiling.
 
-**Resume at 1.5.** Check Mira, Vale and sparse GM switching. The [simplified sheet](#compact-review) follows at 1.5.1 with a separate decision at 1.5.2.
+**Resume point.** After the BL-104 proposal, resume BL-072 by name at 1.6 with refused-write tests. The next approval is [Gate 2.3](#mixed-system-compatibility-proof). If Play lands before rehearsal, repeat mobile and offline checks on the combined build, including drafts, source jumps and slot return.
 
 **When changing agents or branches**, pass the base and tested revision, any uncommitted paths, task and finding IDs, entry point, checks with results and gaps, and next owner decision. Review the actual diff against the current deltas. Append the next dated result here. Keep one writer per shared file and leave gates open until the owner decides.
 
@@ -289,7 +324,7 @@ The agent updates this summary after each sitting. A short review can end with a
 | Output                                                                  | Current state                                                                 |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | First-turn decision and most confusing interaction                      | 1.4 approved. Physical tap comfort pending.                                   |
-| Compact comparison decision                                             | Pending wider v0 checks and 1.5.2 review                                      |
+| Compact comparison decision                                             | Approved December 26 for a separate BL-104 proposal                           |
 | Owner checks passed and next unfinished row                             | 0 of 9 phone, 0 of 6 desktop                                                  |
 | Open blockers, reproduction steps, retest and owner                     | See [suspected failures](#suspected-failures) and [review rounds](#round-log) |
 | Compatibility decision for each system and rollback limits              | Pending isolated proof                                                        |
@@ -315,10 +350,11 @@ For the current roster use Tamsin’s HP instead of historical Theren’s. Repea
 
 ## Storybook sandboxes
 
-Use `npm run storybook` at port 6006. Under **Systems**, use **D&D 2014 / Character Sheet / Saturated**, **D&D 2024 / Character Sheet / Sparse** and **Shadowdark / Character Sheet / Saturated**. Reuse the viewport toolbar.
+Use `npm run storybook` at port 6006. Under **Systems**, use **D&D 2014 / Character Sheet / Compact Comparison** (Gate 1.5.2 proof), **D&D 2014 / Character Sheet / Saturated**, **D&D 2024 / Character Sheet / Sparse** and **Shadowdark / Character Sheet / Saturated**. Reuse the viewport toolbar.
 
 ### Story interactions
 
+- **2014 Compact Comparison** — Follow [Compact review](#compact-review) across Doran, Tamsin and Bryltin at `360 × 800` and `1280 × 800`.
 - **2014 Saturated** — Check note creation, Cancel, Escape, selection and return focus without increasing the density of neighboring controls.
 - **2024 Sparse** — Inspect provisional values, add a quick note and confirm no unrelated fact appears.
 - **Shadowdark Saturated** — Filter gear, rename a match out of the list, then repeat in Browse and resize while Detail is open. Expect a visible row or list heading to receive focus.
@@ -339,6 +375,90 @@ Use `npm run storybook` at port 6006. Under **Systems**, use **D&D 2014 / Charac
 - **2026-12-23 local retest** — The menu and sheet dismissal checks above passed in Chromium, Firefox and WebKit on the final static output. No viewport-specific absence reproduced. The live site and physical devices still need the checks above after deployment.
 
 ## Results
+
+### Task 1.5 & 1.5.1 results
+
+**2026-12-26 · Rules in the labeled outline.** The owner reported that the compass view lost the book icon’s explanation. Device and browser were unspecified. In [Compact Comparison](#compact-review) the phone outline previously omitted the book, and the expanded desktop sidebar showed only the icon. Both now show an actionable **Rules reference** label with the book. Six Chromium catalog checks passed across light and dark themes, covering the reader and return focus at 360 × 800 and 1280 × 800, outline jumps and source navigation. These were emulated checks.
+
+The owner also suggested a narrower Runtime group, a combined inventory search and guidance for new players on commonly overlooked actions. The [backlog](../../../docs/backlog.md#roughly-prioritized-and-vaguely-refined) records those ideas for evaluation. They do not add prerequisites to this review.
+
+**2026-12-26 · Inspiration and floating controls.** The owner reported that Inspiration appeared to focus Hit Dice and Current HP controls sat off center. Device and browser were unspecified. In [Compact Comparison](#compact-review) on Tamsin at 360 × 800 and 1280 × 800 in Chromium, enter `1d6` in Hit Dice, leave it unconfirmed, then select Inspiration. The checkbox received focus and toggled correctly, but Hit Dice reclaimed the floating buttons and the note button opened Hit Dice Remaining. The original alignment kept the outer buttons inside the grid.
+
+After the fix, selecting Inspiration shows its own note button and closing the dialog restores focus there. Hit Dice retains its draft. Edge controls center under the tile, with an extra row on narrow screens when necessary. The shared search buttons show **Clear** and retain the accessible name **Clear search**. The owner found the path to edit or remove a saved note awkward. The exact sequence was unspecified. [BL-103](../../../docs/backlog.md#edit-or-remove-one-scratchpad-note) covers direct access to an individual record.
+
+Automated checks passed on December 26. The compact comparison passed 20 checks across light and dark themes. The expanded touch regression also passed in both themes at 320, 360 and 1280 px widths, checking the draft, dialog, focus and centered controls within the viewport. The targeted application suites passed 35 Chromium checks, the related unit suites passed 14 tests and Storybook passed 123 checks. Phone results are emulated. Physical keyboard and touch review remains open.
+
+**2026-12-26 · Floating edit controls and grouped details.** At 360 × 800 in the Chromium comparison, the existing grid positions stay fixed when Current HP enters edit mode. The buttons can temporarily cover part of the row below. Tapping elsewhere hides the buttons and preserves the input. A separate enlarged-text check at 320 px width and 24 px root text used one column to keep narrow tiles readable. Real phone keyboard behavior remains open.
+
+| Character | Compact height | Current HP | Notes & Inventory | Actions | Horizontal overflow |
+| --------- | -------------: | ---------: | ----------------: | ------: | ------------------: |
+| Tamsin    |          3,920 |        481 |               647 |   1,319 |                   0 |
+| Doran     |          2,870 |        481 |               647 |   1,140 |                   0 |
+| Bryltin   |          1,920 |        421 |               587 |   1,080 |                   0 |
+
+Positions are CSS pixels from the sheet top with default text and disclosures closed. The compact panels share one grid with an 8 px gap between borders at phone width. Reference stats expand under the divider inside Defenses & Speeds. Changing Tamsin’s 1st-level Used from 0 to 1 updates the returning slot link to 3/4.
+
+Verification for this iteration passed 18/18 catalog comparisons across both themes, 123/123 Storybook checks including accessibility, 12/12 focused unit tests and Svelte diagnostics. The comparison covers left and right tile alignment, Escape and outside dismissal, notes during a draft, nested reference details and the spell slot update.
+
+#### Previous in-place edit layout
+
+**2026-12-26 · In-place live edits and inventory access.** At 360 × 800, changing Tamsin’s Current HP to `14` preserves the positions and dimensions of the other numeric and text tiles. Save a field annotation during that edit and the pending HP value remains available. The heading holds one set of commands for the selected field. The compact gear shortcut reuses the existing Inventory / Equipment section, including its Add actions, per-collection search and currency editor. The timing question for review is whether an extra jump during a turn is acceptable.
+
+| Character | Compact height | Current HP | Quick Notes | Actions | Horizontal overflow |
+| --------- | -------------: | ---------: | ----------: | ------: | ------------------: |
+| Tamsin    |          3,892 |        501 |         667 |   1,291 |                   0 |
+| Doran     |          2,864 |        501 |         667 |   1,134 |                   0 |
+| Bryltin   |          1,914 |        441 |         607 |   1,074 |                   0 |
+
+These are CSS pixels from the top of the sheet in the 360 × 800 Chromium comparison host, with default text and disclosures closed. Still check on a physical phone with the keyboard open.
+
+The light and dark compact comparison passed 18/18, including the note save during an HP draft, fixed neighboring tile positions, cancel and focus return, gear Add and cancel, brass key lookup, and GP persistence across a return trip. Storybook passed 123/123 including accessibility. The two focused unit suites passed 12/12 and Svelte diagnostics were clean. The Chromium runtime and small-edit suites passed 26/26. Full lint and strict BL-072 validation passed.
+
+#### Previous Quick Reference layout
+
+**2026-12-26 · Quick Reference revision.** The initial regrouping pushed Tamsin’s Actions to 1,582 px. Keeping Add quick note visible and disclosing saved notes on demand or after Save, shortening the control rows and fitting live fields into two rows brought Actions back inside the existing scroll budget. Offsets in CSS pixels are from the top of the sheet in the Chromium comparison host at 360 × 800 with default text and disclosures closed.
+
+| Character | Compact height | Current HP | Quick Notes | Actions | Horizontal overflow |
+| --------- | -------------: | ---------: | ----------: | ------: | ------------------: |
+| Tamsin    |          3,864 |        505 |       1,179 |   1,264 |                   0 |
+| Doran     |          2,837 |        505 |       1,022 |   1,107 |                   0 |
+| Bryltin   |          1,887 |        445 |         962 |   1,047 |                   0 |
+
+- `node_modules/.bin/playwright test --config playwright.catalog.config.ts compact-sheet-comparison` passed 16/16 across light and dark themes. Checked two live rows at 360 px and one at 1280 px, saved HP, Inspiration, field notes, grouped collapse, return from Abilities and spell slots, and focus after removing Arcana proficiency. All 18 skill labels fit at 16 px and 24 px root text. The compact Rules shortcut now sits in the rail, clear of rightmost tiles.
+- The standard smoke run passed 589 unit tests and 156 Chromium app tests with 5 skips. Storybook flagged accessible names that omitted the five visible button values. Updated the names to include the readings and verified the HP name changes after Save. Reran all 123 Storybook checks including accessibility, the 16 compact checks, `npm run check` and `npm run lint` successfully. The full smoke command was not repeated after the naming and Tailwind cleanup.
+- **Retest on device.** Confirm the two death save labels, Inspiration tap area, quick-note discovery, Rules placement and skill reflow with the owner. Screen reader pronunciation, Safari and real keyboard results remain open.
+
+#### Earlier comparison before the Quick Reference revision
+
+**2026-12-26 · Tasks 1.5 & 1.5.1 (local working tree on `93c4768`).** Node 22.23.4, Playwright 1.66.0, macOS arm64. Fresh disposable profiles at `360 × 800` (Mobile Chrome) and `1280 × 800` (Chromium).
+
+- **Task 1.5 — Mira (2024) & Vale (Shadowdark) inline roll readability:**
+  - **Mira (`5e2024?id=char-5e-2024-representative`, `360 × 800`):** Baseline phone `GridContentListRow` squeezed `Fire Bolt` to `31 px / 743 px` (`detailTruncated: true`) and `Magic Missile` to `0 px / 532 px` (`detailTruncated: true`) alongside Pin. Enabling opt-in `wrapDetail` on 2024 `runtimeActions` revealed full attack/damage text across all 5 visible preview actions (`+5 spell attack · 1d10 fire`, `3 darts · 1d4+1 force each`) with `0 px` horizontal overflow (`12,352 px` phone / `5,886 px` desktop total height).
+  - **Vale (`shadowdark?id=char-shadowdark-crawler`, `360 × 800` & `1280 × 800`):** Baseline `Capabilities` omitted `item.description` so zero dice or modifiers appeared before Detail. Passing `detail: item.description` with `wrapDetail` exposes `Close · +4 to hit · 1d8+2 damage (one-handed; includes STR +2 and Weapon Mastery +2).` inline on both widths with `0 px` horizontal overflow (`4,306 px` phone / `2,183 px` desktop total height).
+- **Task 1.5 — Sparse GM switching across Bryltin, Zindra, and Bram:**
+  - Switching Bryltin → Home → Zindra → Home → Bram clears `Search Characters` (`""`) on every return to Home (intended Home reset contract), requiring repeated `npc` searches when flipping rapidly among NPCs.
+  - Sparse 2014 NPC phone sheets (`360 × 800`) measure `~8,000 px` tall (Bryltin `8,021 px`, Zindra `8,061 px`, Bram `7,981 px`; `0 px` overflow), with `actionsTop: 1,982 px`, `notesTop: 6,781–6,861 px`, **17 empty-collection notices**, and **9 of 9 empty `0 Used / 0 Max` spell slot cards**. This directly motivated tucking truly empty secondary sections (with explicit reversible reveal), promoting Quick Notes next to Runtime Actions, and trialing F17/F18 in Task 1.5.1.
+- **Task 1.5.1 — Refined & extracted 2014 compact comparison proof (`Compact Comparison` story, post-second-review revision):**
+  - **All independent-review findings resolved (verified in `tests/catalog/compact-sheet-comparison.spec.ts`):**
+    - **Hidden draft protection (P1):** Switching characters or clicking **Reset** with an active `Conditions` or `Current HP` draft hidden inside a collapsed/focused panel displays a `role="alert"` warning, and **Keep editing** expands the hidden panel and focuses the draft.
+    - **Exact Full-sheet baseline parity (P2):** Restored `QuickReference` to a generic 82-line component with zero 2014 field-name splitting; the comparison host’s Full-sheet baseline matches actual production Tamsin (`10,473 px` height, `917 px` Current HP edit, `1,884 px` Actions heading) to the single pixel.
+    - **Prominent Tier 1 fields & actionable stat tiles (P2 + owner feedback):** Full-width Quick Reference keeps all existing Tier 1 fields (`Current HP`, `Temp HP`, `Death Saves OK/RIP`, `Hit Dice Remaining`, `Inspiration`, `Conditions`) immediately visible and editable above the actionable **Defenses & Speeds** strip (`AC`, `Max HP`, `Init`, `Speed`, `Passive`, `Prof.`). Every defense tile, Ability/Save pair, alphabetical Skill (proficient immediate + prominent **Show all 18 skills (A–Z)** disclosure), and **Spellcasting Summary** tile (`Spell Ability`, `Save DC`, `Spell Attack`) opens its real targeted `SmallEditScope` Detail/Edit dialog via JSON pointer and restores focus on Close. Explicit navigation buttons (`→`) stay visually distinct from inspection tiles.
+    - **F14-disabled navigation consistency (P2):** Navigating away from a temporarily revealed empty section on Bryltin re-tucks it and keeps the footer summary accurate; **Jump to Quick Notes →** expands `Runtime` and awaits `tick()` before focusing Quick Notes.
+  - **Measured phone layout comparison (`360 × 800`, Chromium catalog host, Full sheet baseline → Refined Compact proof):**
+    - Preserving all 6 existing Tier 1 fields prominently in `Live state` adds ~490 px above Actions compared to hiding secondary vitals (moving Tamsin’s Actions heading from `782 px` to `1,274 px`, still **-32.4%** vs production’s `1,884 px`), while keeping **-52% to -65%** total height savings, **-46% to -50%** Current HP reach savings, **-64% to -67%** Quick Notes reach savings, and `0 px` overflow across all three characters.
+
+| Character (`360 × 800`)  | Total sheet height (Full → Compact) | Current HP edit (Full → Compact) | Actions heading (Full → Compact) | Quick Notes (Full → Compact) | Overflow    |
+| ------------------------ | ----------------------------------- | -------------------------------- | -------------------------------- | ---------------------------- | ----------- |
+| Tamsin Fen (Caster)      | 10,473 → 5,002 px (-52.2%)          | 917 → 499 px (-45.6%)            | 1,884 → 1,274 px (-32.4%)        | 9,229 → 3,332 px (-63.9%)    | 0 px / 0 px |
+| Doran Crag (Martial)     | 10,234 → 3,864 px (-62.2%)          | 917 → 499 px (-45.6%)            | 1,884 → 1,274 px (-32.4%)        | 9,038 → 3,291 px (-63.6%)    | 0 px / 0 px |
+| Bryltin Brewhammer (NPC) | 7,541 → 2,627 px (-65.2%)           | 869 → 439 px (-49.5%)            | 1,746 → 1,124 px (-35.6%)        | 6,585 → 2,150 px (-67.4%)    | 0 px / 0 px |
+
+- **Automated verification (2026-12-26, post-second-revision):**
+  - `npx playwright test --config playwright.catalog.config.ts tests/catalog/compact-sheet-comparison.spec.ts`: **12/12 passed** across light and dark themes (F14/F14-disabled navigation, hidden Condition/HP draft warning & reveal, targeted Detail/Edit tiles for AC/INT Save/Performance/Save DC, F17/F18, and phone measurements); `sandbox.spec.ts` also passed **18/18** in the same run.
+  - `npm run verify:smoke`: **passed** — `svelte-check` 0 errors / 0 warnings, `lint:cached` clean, **70 files / 588 unit tests** (including 6 compact-proof unit contracts verifying alphabetical skills match `read2014Modifier`), **156 Chromium E2E passes** (5 skips), **48 files / 123 Storybook checks** (full axe audits passing, including `Compact Comparison`).
+  - `npx playwright test tests/runtime-ergonomics.smoke.spec.ts --workers=1`: **32/32 passed** across Chromium, Firefox, WebKit, and Mobile Chrome (Task 1.5 Mira & Vale inline-roll clipping + 2014 ergonomics).
+  - Full `npm run lint`, `node_modules/.bin/openspec validate bl-072-harden-playtest-readiness --strict`, `git diff --check`, and Svelte MCP `svelte-autofixer`: **all clean**.
+- **Pending checks:** Physical-device offline, Safari, keyboard and touch comfort checks remain open.
 
 ### Field label retest
 

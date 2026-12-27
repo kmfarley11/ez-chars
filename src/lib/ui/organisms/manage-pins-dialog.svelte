@@ -101,7 +101,9 @@
 						/>
 					</label>
 					{#if hasQuery}
-						<BaseButton size="sm" onclick={() => (query = '')}>Clear search</BaseButton>
+						<BaseButton size="sm" ariaLabel="Clear search" onclick={() => (query = '')}>
+							Clear
+						</BaseButton>
 					{/if}
 				</div>
 				<p class="theme-text-muted text-xs" role="status" aria-live="polite">{countLabel}</p>
@@ -133,7 +135,7 @@
 							<span class="min-w-0 text-sm">
 								<span class="font-medium">{row.label}</span>
 								{#if row.detail}
-									<span class="theme-text-muted block break-words italic">{row.detail}</span>
+									<span class="theme-text-muted block wrap-break-word italic">{row.detail}</span>
 								{/if}
 								{#if row.context}
 									<span class="theme-text-muted block text-xs">{row.context}</span>
