@@ -37,9 +37,9 @@
 		// eslint-disable-next-line no-unused-vars
 		onIntents: (_intents: ReadonlyArray<SheetEditIntent>) => boolean | void;
 		// eslint-disable-next-line no-unused-vars
-		onCreateAction: (_draft: RuntimeActionDraft) => void;
+		onCreateAction: (_draft: RuntimeActionDraft) => boolean;
 		// eslint-disable-next-line no-unused-vars
-		onResyncAction: (_actionId: string) => void;
+		onResyncAction: (_actionId: string) => boolean;
 		// eslint-disable-next-line no-unused-vars
 		onNavigateToSource: (_source: RuntimeActionSource) => void;
 		// eslint-disable-next-line no-unused-vars
@@ -251,7 +251,10 @@
 	};
 
 	const handleResyncRequest = (actionId: string, actionName: string, sourceLabel: string) => {
-		if (confirmResync(actionName, sourceLabel)) onResyncAction(actionId);
+		if (!confirmResync(actionName, sourceLabel)) return;
+		sourceError = onResyncAction(actionId)
+			? ''
+			: `Could not save changes to ${actionName}. Check browser storage and try again.`;
 	};
 </script>
 

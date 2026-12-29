@@ -467,6 +467,7 @@ if (process.env.OFFLINE_UPGRADE === '1') {
 		expect(b).not.toBe(a);
 		await current.getByRole('button', { name: 'Close', exact: true }).click();
 		await page.getByRole('button', { name: 'Open Tamsin Fen (Player)', exact: true }).click();
+		await page.getByRole('button', { name: 'Full sheet', exact: true }).click();
 		await page.getByRole('button', { name: /^View notes.*for Current HP/ }).click();
 		await expect(page.getByText('Safe in another tab')).toBeVisible();
 		expect(site.requests.filter((file) => file.endsWith('.pdf'))).toHaveLength(2);

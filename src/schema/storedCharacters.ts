@@ -4,11 +4,14 @@ import {
 	type CharacterDocument5e2014
 } from './system.5e2014';
 import { SYSTEM_ID_5E2014 } from './versions.5e2014';
-import { SYSTEM_ID_5E2024 } from './versions-5e2024';
+import { finalV0Document5e2024Schema } from './zod/system-5e2024';
+import { SYSTEM_ID_5E2024, CHARACTER_DATA_VERSION_5E2024 } from './versions-5e2024';
 import { safeParse5e2024CharacterDocument, type CharacterDocument5e2024 } from './system-5e2024';
 
 import {
 	SHADOWDARK_ID,
+	SHADOWDARK_VERSION,
+	finalV0ShadowdarkSchema,
 	shadowdarkDocumentSchema,
 	type ShadowdarkDocument
 } from './system-shadowdark';
@@ -39,7 +42,17 @@ export const safeParseStoredCharacterDocument = (
 	input: unknown
 ): { success: true; data: CharacterWithSystemData } | { success: false } => {
 	const systemId = getSystemId(input);
+	const version =
+		isObjectRecord(input) && isObjectRecord(input.meta) ? input.meta.schemaVersion : undefined;
 	if (systemId === SHADOWDARK_ID) {
+		if (version === 'shadowdark.schema.v0') {
+			const previous = finalV0ShadowdarkSchema.safeParse(input);
+			if (!previous.success) return { success: false };
+			input = {
+				...previous.data,
+				meta: { ...previous.data.meta, schemaVersion: SHADOWDARK_VERSION }
+			};
+		}
 		const parsed = shadowdarkDocumentSchema.safeParse(input);
 		return parsed.success ? parsed : { success: false };
 	}
@@ -49,6 +62,14 @@ export const safeParseStoredCharacterDocument = (
 	}
 
 	if (systemId === SYSTEM_ID_5E2024) {
+		if (version === 'dnd5e-2024.schema.v0') {
+			const previous = finalV0Document5e2024Schema.safeParse(input);
+			if (!previous.success) return { success: false };
+			input = {
+				...previous.data,
+				meta: { ...previous.data.meta, schemaVersion: CHARACTER_DATA_VERSION_5E2024 }
+			};
+		}
 		const parsed = safeParse5e2024CharacterDocument(input);
 		return parsed.success ? parsed : { success: false };
 	}
@@ -79,7 +100,8 @@ export const serializeStoredCharacterDocuments = (
 	const ids = new Set<string>();
 	return characters.map((character) => {
 		const parsed = safeParseStoredCharacterDocument(character);
-		if (!parsed.success) throw new Error('Cannot serialize an unsupported or invalid character.');
+		if (!parsed.success || parsed.data.meta.schemaVersion !== character.meta.schemaVersion)
+			throw new Error('Cannot serialize an unsupported or invalid character.');
 		if (ids.has(parsed.data.meta.id))
 			throw new Error('Duplicate character IDs. Use Merge New to skip duplicates instead.');
 		ids.add(parsed.data.meta.id);

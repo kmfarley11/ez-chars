@@ -44,7 +44,7 @@ describe('canonical 2014 authored-content parity across the envelope rebase', ()
 			// Compare with the frozen pre-rebase digest, not an updated expected snapshot.
 			// Only envelope placement and the newly explicit category differ intentionally.
 			const originalShape = {
-				meta,
+				meta: { ...meta, schemaVersion: 'dnd5e-2014.schema.v0' },
 				system: { ...fixture.system, ...provenance },
 				identity,
 				inventory: inventory.map(({ category: _category, ...item }) => item),
@@ -54,6 +54,7 @@ describe('canonical 2014 authored-content parity across the envelope rebase', ()
 				...(characterAnnotations !== undefined ? { annotations: characterAnnotations } : {})
 			};
 			// Personal example factories historically initialize timestamps on module load.
+			expect(meta.schemaVersion).toBe('dnd5e-2014.schema.v1');
 			const digest = createHash('sha256').update(stableJson(originalShape)).digest('hex');
 			expect(digest).toMatchSnapshot();
 		});

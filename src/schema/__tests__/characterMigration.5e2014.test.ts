@@ -22,9 +22,9 @@ describe('5e 2014 character data hydration', () => {
 			kind: 'current',
 			version: CHARACTER_DATA_VERSION_5E2014
 		});
-		expect(classify5e2014CharacterDataVersion('dnd5e-2014.schema.v1')).toEqual({
+		expect(classify5e2014CharacterDataVersion('dnd5e-2014.schema.v2')).toEqual({
 			kind: 'future',
-			version: 'dnd5e-2014.schema.v1'
+			version: 'dnd5e-2014.schema.v2'
 		});
 		for (const version of ['0.0.1', 'char.v1', 'dnd5e-2014.v2', 'dnd5e-2014.v3']) {
 			expect(classify5e2014CharacterDataVersion(version)).toEqual({
@@ -38,7 +38,7 @@ describe('5e 2014 character data hydration', () => {
 		});
 	});
 
-	it('hydrates current v0 data idempotently and serializes only validated current data', () => {
+	it('hydrates current v1 data idempotently and serializes only validated current data', () => {
 		const character = create5e2014Character({
 			meta: { id: 'current-character' },
 
@@ -117,7 +117,7 @@ describe('5e 2014 character data hydration', () => {
 		).toBeUndefined();
 	});
 
-	it('rejects earlier current-v0 proficiency records without IDs without modifying them', () => {
+	it('rejects incompatible proficiency records without IDs without modifying them', () => {
 		const current = create5e2014Character();
 		const withoutIds = {
 			...current,
@@ -138,7 +138,7 @@ describe('5e 2014 character data hydration', () => {
 	it('rejects future and retired versions without modifying the input', () => {
 		const character = create5e2014Character();
 		for (const [version, issueCode] of [
-			['dnd5e-2014.schema.v1', 'future-version'],
+			['dnd5e-2014.schema.v2', 'future-version'],
 			['dnd5e-2014.v3', 'unsupported-version']
 		] as const) {
 			const input = {

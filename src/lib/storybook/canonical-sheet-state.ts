@@ -8,6 +8,7 @@ export const createCanonicalSheetState = <T>(fixture: T) => {
 		read: () => current,
 		write: (next: T) => {
 			current = next;
+			return true;
 		},
 		reject: () => rejected
 	};

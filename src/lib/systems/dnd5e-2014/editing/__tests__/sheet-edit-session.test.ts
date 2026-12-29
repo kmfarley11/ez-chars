@@ -10,6 +10,7 @@ const fixture = () => {
 		read: () => character,
 		write: vi.fn((next: typeof character) => {
 			character = next;
+			return true;
 		}),
 		reject: () => reject
 	};
@@ -21,6 +22,22 @@ const fixture = () => {
 		}
 	};
 };
+
+it('keeps the same committed value and small editor after a refused owner write', () => {
+	const { owner, edits } = fixture();
+	const original = structuredClone(owner.read());
+	owner.write.mockReturnValueOnce(false);
+	expect(
+		edits.patch([{ op: 'replace', path: '/systemData/combat/hitPoints/current', value: 3 }])
+	).toMatchObject({ ok: false, message: expect.stringContaining('storage') });
+	const field = create5eSmallRecordModel(owner, 'item:weapon-1')!.fields[0];
+	const before = field.read();
+	owner.write.mockReturnValueOnce(false);
+	expect(field.commit!(before, 'Renamed')).toMatchObject({ ok: false });
+	expect(owner.read()).toStrictEqual(original);
+	expect(field.commit!(before, 'Renamed')).toEqual({ ok: true });
+	expect(field.read()).toBe('Renamed');
+});
 
 describe('2014 manual conditions', () => {
 	it('keeps absence until a valid addition and preserves the latest unrelated edits', () => {

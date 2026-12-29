@@ -20,7 +20,7 @@ import {
 	type ShadowdarkSheet
 } from '../../../schema/system-shadowdark';
 export type { ShadowdarkSheet } from '../../../schema/system-shadowdark';
-export type SheetOwner = { read(): ShadowdarkSheet; write(next: ShadowdarkSheet): void };
+export type SheetOwner = { read(): ShadowdarkSheet; write(next: ShadowdarkSheet): boolean };
 
 export function createSheetSession(owner: SheetOwner, allocateId = createId) {
 	const ok = { ok: true } as const;
@@ -31,8 +31,9 @@ export function createSheetSession(owner: SheetOwner, allocateId = createId) {
 	function save(candidate: unknown): SmallEditResult {
 		const parsed = shadowdarkDataSchema.safeParse(candidate);
 		if (!parsed.success) return fail(parsed.error.issues[0].message);
-		owner.write(parsed.data);
-		return ok;
+		return owner.write(parsed.data)
+			? ok
+			: fail('Could not save this change. Check browser storage and try again.');
 	}
 	const saveGear = (gear: CarriedGear) => save({ ...owner.read(), gear });
 	type Notes = NonNullable<ShadowdarkSheet['capabilities'][number]['annotations']>;

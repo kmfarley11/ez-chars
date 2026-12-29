@@ -18,22 +18,11 @@ describe('local-first character workflow smoke', () => {
 		const createdCharacter = data.createNewCharacter('dnd5e-2014');
 		const editedName = 'Smoke Test Adventurer';
 
-		data.charsArray.update((characters) =>
-			characters.map((character) =>
-				character.meta.id === createdCharacter.meta.id && is5e2014Character(character)
-					? {
-							...character,
-							systemData: {
-								...character.systemData,
-								identity: {
-									...character.systemData.identity,
-									name: editedName
-								}
-							}
-						}
-					: character
-			)
-		);
+		if (!createdCharacter || !is5e2014Character(createdCharacter))
+			throw new Error('Expected a saved 2014 character');
+		const candidate = structuredClone(createdCharacter);
+		candidate.systemData.identity.name = editedName;
+		expect(data.saveCharacter(candidate)).toBe(true);
 
 		vi.resetModules();
 		const reloadedData = await import('$storage/store.js');

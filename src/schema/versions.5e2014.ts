@@ -4,4 +4,4 @@ export const SYSTEM_ID_5E2014 = 'dnd5e-2014' as const;
 export const RULES_VERSION_5E2014 = 'SRD-5.1-2023' as const;
 
 /** Identifies the current persisted/runtime shape for a D&D 5e 2014 character. */
-export const CHARACTER_DATA_VERSION_5E2014 = 'dnd5e-2014.schema.v0' as const;
+export const CHARACTER_DATA_VERSION_5E2014 = 'dnd5e-2014.schema.v1' as const;

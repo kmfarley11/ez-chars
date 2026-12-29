@@ -80,6 +80,60 @@ test('read-first sandbox shows values and supports independent editing', async (
 	await expect(page.getByRole('spinbutton', { name: 'Quantity', exact: true })).toHaveValue('4');
 });
 
+for (const story of [
+	'd-d-2014-character-sheet--saturated',
+	'd-d-2014-character-sheet--bryltin',
+	'd-d-2024-character-sheet--sparse',
+	'shadowdark-character-sheet--saturated'
+]) {
+	test(story + ' saves HP only in the sandbox', async ({ page }) => {
+		const key = 'ez-chars.characters.v1';
+		await page.addInitScript((key) => localStorage.setItem(key, 'preserve this collection'), key);
+		await page.setViewportSize({ width: 360, height: 800 });
+		await page.goto('/iframe.html?id=systems-' + story + '&viewMode=story');
+		const edit = page.getByRole('button', { name: /^Edit Current HP\b/ });
+		await edit.click();
+		const field = page.getByRole('spinbutton', { name: 'Current HP', exact: true });
+		await field.fill('6');
+		await page.getByRole('button', { name: 'Confirm Current HP', exact: true }).click();
+		await edit.click();
+		await expect(field).toHaveValue('6');
+		await field.press('Escape');
+		await expect(edit).toBeFocused();
+		await edit.click();
+		await field.fill('5');
+		await page.getByRole('button', { name: 'Cancel editing Current HP', exact: true }).click();
+		await expect(edit).toBeFocused();
+		await edit.click();
+		await expect(field).toHaveValue('6');
+		await field.press('Escape');
+		if (story.includes('bryltin')) {
+			await expect(page.getByRole('button', { name: 'Edit Hit dice 3d8' })).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Open Warhammer', exact: true })).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Gear & coins →' })).toBeVisible();
+		}
+		if (!story.includes('shadowdark')) {
+			const add = page.getByRole('button', { name: /^Add quick notes?$/i });
+			await add.click();
+			const dialog = page.getByRole('dialog').filter({ visible: true });
+			await dialog
+				.getByRole('textbox', { name: 'Note', exact: true })
+				.fill('Look under the bridge.');
+			await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+			await expect(add).toBeFocused();
+			await expect(
+				page.getByText('Look under the bridge.', { exact: true }).filter({ visible: true })
+			).toBeVisible();
+		}
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+			true
+		);
+		expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(
+			'preserve this collection'
+		);
+	});
+}
+
 for (const example of [
 	{ id: 'systems-d-d-2014-character-sheet--saturated', heading: 'Weapons' },
 	{ id: 'systems-d-d-2024-character-sheet--representative', heading: 'Weapons' },

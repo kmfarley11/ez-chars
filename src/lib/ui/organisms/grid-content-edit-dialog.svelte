@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { SmallEditResult } from '$lib/utils/smallEdit';
 	import DialogShell from '$lib/ui/molecules/dialog-shell.svelte';
 	import StructuredForm from '$lib/ui/molecules/structured-form.svelte';
 	import { collectValuePatchesFromData } from '$lib/utils/gridContentHelpers';
@@ -8,9 +9,9 @@
 		open: boolean;
 		data: GridContentData;
 		// eslint-disable-next-line no-unused-vars
-		handleEditSave?: (_payload: GridContentData) => boolean | void;
+		handleEditSave?: (_payload: GridContentData) => boolean | SmallEditResult | void;
 		// eslint-disable-next-line no-unused-vars
-		handleEditSavePatches?: (_patches: Array<GridContentPatch>) => void;
+		handleEditSavePatches?: (_patches: Array<GridContentPatch>) => boolean | void;
 		handleEditCancel?: () => void;
 		onClosed?: () => void;
 		title?: string;
@@ -42,15 +43,17 @@
 	};
 
 	const onSaveComplete = (payload: GridContentData) => {
-		if (handleEditSave) {
-			if (handleEditSave(payload) === false) {
-				saveError = 'Review the required fields and try again.';
-				return;
-			}
-		} else if (handleEditSavePatches) {
-			handleEditSavePatches(
-				collectValuePatchesFromData(payload).map(({ path, value }) => ({ path, value }))
-			);
+		const result = handleEditSave
+			? handleEditSave(payload)
+			: handleEditSavePatches?.(
+					collectValuePatchesFromData(payload).map(({ path, value }) => ({ path, value }))
+				);
+		if (result === false || (typeof result === 'object' && !result.ok)) {
+			saveError =
+				result === false
+					? 'Could not save. Review the required fields and try again.'
+					: result.message;
+			return;
 		}
 		saveError = '';
 		handleCloseAction();

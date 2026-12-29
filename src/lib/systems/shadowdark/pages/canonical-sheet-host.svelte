@@ -18,6 +18,7 @@
 		write(next) {
 			sandbox.write(next);
 			revision++;
+			return true;
 		}
 	};
 	function reset() {

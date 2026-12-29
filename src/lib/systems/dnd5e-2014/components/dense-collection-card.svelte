@@ -300,6 +300,7 @@
 	bind:query
 	bind:focusedOpen={isFocusedListOpen}
 	onOpenRow={requestDetail}
+	pinError={priorityActionError}
 	onTogglePinRow={onSavePins ? requestTogglePin : undefined}
 	onAdd={requestAdd}
 	onManagePins={showManagePins && onSavePins && rows.length > 0 ? requestManagePins : undefined}
@@ -307,12 +308,6 @@
 	bind:addTriggerEl
 	bind:managePinsTriggerEl
 />
-
-{#if priorityActionError}
-	<p class="theme-error mt-3 rounded-md border px-3 py-2 text-sm" role="alert">
-		{priorityActionError}
-	</p>
-{/if}
 
 {#if selectedRow && (!smallEdit?.enabled || isDetailOpen)}
 	<GridRecordDetailWorkflow

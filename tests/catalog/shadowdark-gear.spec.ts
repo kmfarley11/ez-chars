@@ -3,6 +3,40 @@ import { expect, test } from '@playwright/test';
 const story = (fixture: string) =>
 	'/iframe.html?id=systems-shadowdark-character-sheet--' + fixture + '&viewMode=story';
 
+for (const browse of [false, true]) {
+	test(
+		'filtered Gear handoff to ' + (browse ? 'Browse after resizing' : 'the desktop list'),
+		async ({ page }) => {
+			await page.setViewportSize({ width: browse ? 360 : 1280, height: 800 });
+			await page.goto(story('saturated'));
+			if (browse)
+				await page
+					.getByRole('region', { name: 'Gear', exact: true })
+					.getByRole('button', { name: /Browse all/ })
+					.click();
+			const search = (
+				browse ? page.getByRole('dialog', { name: 'Gear', exact: true }) : page
+			).getByRole('searchbox', { name: 'Search Gear' });
+			await search.fill('supply 17');
+			await page.getByRole('button', { name: /^Open Survey supply 17(?:,|$)/ }).click();
+			const detail = page.getByRole('dialog', { name: 'Survey supply 17', exact: true });
+			await detail.getByRole('button', { name: 'Edit Item name', exact: true }).click();
+			if (browse) await page.setViewportSize({ width: 1280, height: 800 });
+			await page.getByRole('textbox', { name: 'Item name', exact: true }).fill('Blue chalk');
+			await page.getByRole('button', { name: 'Save Item name', exact: true }).click();
+			await page.getByRole('button', { name: 'Close', exact: true }).click();
+			await expect(search).toHaveValue('supply 17');
+			await expect(page.getByRole('button', { name: /^Open Survey supply 17(?:,|$)/ })).toHaveCount(
+				0
+			);
+			const host = browse
+				? page.getByRole('dialog', { name: 'Gear' })
+				: page.getByRole('region', { name: 'Gear', exact: true });
+			await expect(host.getByRole('heading', { name: 'Gear', exact: true })).toBeFocused();
+		}
+	);
+}
+
 test('item Detail fills a narrow viewport and stays centered on desktop', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 600 });
 	await page.goto(story('crawler'));

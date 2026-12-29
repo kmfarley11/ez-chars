@@ -26,6 +26,7 @@
 		write: (next: CharacterDocument5e2014) => {
 			sandbox.write(next);
 			revision += 1;
+			return true;
 		},
 		reject: () => rejectSaves
 	};

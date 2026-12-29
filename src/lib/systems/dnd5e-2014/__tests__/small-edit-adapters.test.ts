@@ -23,6 +23,7 @@ const fixture = () => {
 		read: () => character,
 		write: (next: typeof character) => {
 			character = next;
+			return true;
 		}
 	};
 };

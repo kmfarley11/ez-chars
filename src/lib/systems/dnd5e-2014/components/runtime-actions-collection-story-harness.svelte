@@ -23,6 +23,7 @@
 		read: () => character,
 		write: (next: CharacterDocument5e2014) => {
 			character = next;
+			return true;
 		}
 	};
 	const projection = $derived(project5eSheet(character));

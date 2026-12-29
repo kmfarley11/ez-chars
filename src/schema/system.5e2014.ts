@@ -162,7 +162,7 @@ const create5e2014CharacterOptionsSchema = z
 		system: z
 			.object({
 				id: z.literal(SYSTEM_ID_5E2014).optional(),
-				version: z.string().min(1).optional(),
+				version: z.literal(RULES_VERSION_5E2014).optional(),
 				source: z.enum(['local', 'remote', 'import']).optional(),
 				annotations: z.array(annotationSchema).optional()
 			})
@@ -315,10 +315,6 @@ export function create5e2014Character(
 		meta: {
 			...base.meta,
 			...options.meta
-		},
-		system: {
-			...base.system,
-			...(options.system?.version ? { version: options.system.version } : {})
 		},
 		systemData: deepMerge(
 			{

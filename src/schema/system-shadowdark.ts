@@ -1,10 +1,11 @@
+// Frozen constraints shared by final v0 and v1. Branch before changing persisted meaning.
 import { z } from 'zod';
 import { defaultCharacterFactoryDependencies, type CharacterFactoryDependencies } from './helpers';
 import { annotationSchema, metaSchema } from './zod/core';
 
 export const SHADOWDARK_ID = 'shadowdark' as const;
 export const SHADOWDARK_RULES = 'Shadowdark RPG' as const;
-export const SHADOWDARK_VERSION = 'shadowdark.schema.v0' as const;
+export const SHADOWDARK_VERSION = 'shadowdark.schema.v1' as const;
 export const abilities = [
 	'Strength',
 	'Dexterity',
@@ -91,11 +92,14 @@ export const shadowdarkDataSchema = z.strictObject({
 		)
 		.optional()
 });
-export const shadowdarkDocumentSchema = z.strictObject({
-	meta: metaSchema.extend({ schemaVersion: z.literal(SHADOWDARK_VERSION) }),
-	system: z.strictObject({ id: z.literal(SHADOWDARK_ID), version: z.literal(SHADOWDARK_RULES) }),
-	systemData: shadowdarkDataSchema
-});
+const defineDocument = <const V extends string>(version: V) =>
+	z.strictObject({
+		meta: metaSchema.extend({ schemaVersion: z.literal(version) }),
+		system: z.strictObject({ id: z.literal(SHADOWDARK_ID), version: z.literal(SHADOWDARK_RULES) }),
+		systemData: shadowdarkDataSchema
+	});
+export const finalV0ShadowdarkSchema = defineDocument('shadowdark.schema.v0');
+export const shadowdarkDocumentSchema = defineDocument(SHADOWDARK_VERSION);
 export type ShadowdarkDocument = z.infer<typeof shadowdarkDocumentSchema>;
 export type ShadowdarkSheet = ShadowdarkDocument['systemData'];
 export function createShadowdarkCharacter(

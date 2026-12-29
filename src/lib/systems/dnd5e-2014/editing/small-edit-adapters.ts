@@ -46,12 +46,12 @@ import {
 } from '$lib/systems/dnd5e-2014/runtime-action-sources';
 import { projectSupportingCollectionRows } from '$lib/systems/dnd5e-2014/components/supporting-collection-rows';
 import { projectRuntimeActionRows } from '$lib/systems/dnd5e-2014/runtime-action-rows';
-import { commit5eCandidate } from '$lib/systems/dnd5e-2014/editing/sheet-edit-session';
+import {
+	commit5eCandidate,
+	type SheetEditOwner
+} from '$lib/systems/dnd5e-2014/editing/sheet-edit-session';
 
-export interface SmallEditOwner {
-	read: () => CharacterDocument5e2014;
-	write: (character: CharacterDocument5e2014) => void;
-	reject?: () => boolean;
+export interface SmallEditOwner extends SheetEditOwner {
 	allocateId?: () => string;
 }
 
@@ -343,7 +343,7 @@ export const create5eSmallGridModel = (
 		)
 	) {
 		const ownerId = owner.read().meta.id;
-		// Classes have no durable IDs in v0. Conservatively reject any external array
+		// Classes have no durable IDs. Conservatively reject any external array
 		// change rather than redirect a draft by index/name; own commits refresh this guard.
 		let snapshot = structuredClone(owner.read().systemData.classes);
 		let structureRevision = 0;
@@ -354,9 +354,10 @@ export const create5eSmallGridModel = (
 			write: (next) => {
 				// Pending navigation can hold an old field/action while Save and continue
 				// commits an Add/Remove. Never let that old index target a new occupant.
+				if (!owner.write(next)) return false;
 				if (next.systemData.classes.length !== snapshot.length) structureRevision += 1;
-				owner.write(next);
 				snapshot = structuredClone(next.systemData.classes);
+				return true;
 			}
 		};
 		const includeName = !!data.name;

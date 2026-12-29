@@ -23,6 +23,7 @@
 		createCharacterExportEnvelope,
 		safeParseCharacterExportEnvelope,
 		type CharacterExportEnvelope,
+		type CharacterImportMode,
 		type CharacterWithSystemData
 	} from '../schema/index.js';
 	import { FULL_2014_SRD_PATH, OFFICIAL_2014_CHAR_SHEET_HREF } from '$utils/urlHelpers.js';
@@ -33,6 +34,8 @@
 		type SupportedSystemId
 	} from '$lib/characters/character-dispatch';
 	const jsonMimeType = 'application/json';
+	let createError = $state('');
+	let createTrigger = $state<HTMLButtonElement>();
 	let importFileInput = $state<HTMLInputElement>();
 	let importButtonEl = $state<HTMLButtonElement>();
 	let exportButtonEl = $state<HTMLButtonElement>();
@@ -68,11 +71,18 @@
 
 	const handleCreateNewCharacter = (systemId: SupportedSystemId) => {
 		if ($charsStorageIssue) return;
-		handleCharSelect(createNewCharacter(systemId));
+		const character = createNewCharacter(systemId);
+		if (!character) {
+			createError = 'Could not save the new character. Check browser storage and try again.';
+			createTrigger?.focus();
+			return;
+		}
+		createError = '';
+		handleCharSelect(character);
 	};
 
 	const handleCharacterDelete = (char: CharacterWithSystemData) => {
-		deleteCharacterById(char.meta.id);
+		return deleteCharacterById(char.meta.id);
 	};
 
 	const toExportFileName = (exportedAt: string): string => {
@@ -125,6 +135,7 @@
 		}
 
 		importDialogOpen = true;
+		importErrorMessage = '';
 		importState = 'reading';
 
 		importAttemptToken++;
@@ -155,33 +166,32 @@
 		importState = 'ready';
 	};
 
-	const handleReplaceImportedCharacters = () => {
+	const applyImport = (mode: CharacterImportMode) => {
 		if (!pendingImportEnvelope) return;
-		let importResult;
+		let result;
 		try {
-			importResult = importCharacters(pendingImportEnvelope, 'replace');
+			result = importCharacters(pendingImportEnvelope, mode);
 		} catch (error) {
 			importErrorMessage = error instanceof Error ? error.message : 'Import could not be applied.';
 			return;
 		}
-		if (!importResult) return;
+		if (!result) {
+			importErrorMessage =
+				'Import was not saved. Check browser storage, then choose a mode again or cancel.';
+			return;
+		}
+		const { addedCount, skippedDuplicateCount } = result;
 		pendingImportEnvelope = undefined;
-
+		importErrorMessage = '';
 		importState = 'success';
-		importSuccessMessage = `Replaced local characters with ${importResult.addedCount} imported character${importResult.addedCount === 1 ? '' : 's'}.`;
-	};
-
-	const handleMergeImportedCharacters = () => {
-		if (!pendingImportEnvelope) return;
-		const importEnvelope = pendingImportEnvelope;
-
-		const importResult = importCharacters(importEnvelope, 'merge-new');
-		if (!importResult) return;
-
-		pendingImportEnvelope = undefined;
-
-		importState = 'success';
-		importSuccessMessage = `Merged ${importResult?.addedCount ?? 0} new character${importResult?.addedCount === 1 ? '' : 's'}${importResult && importResult.skippedDuplicateCount > 0 ? ` and skipped ${importResult.skippedDuplicateCount} duplicate ${importResult.skippedDuplicateCount === 1 ? 'character' : 'characters'}` : ''}.`;
+		const added = addedCount === 1 ? 'character' : 'characters';
+		const skipped = skippedDuplicateCount
+			? ` and skipped ${skippedDuplicateCount} duplicate ${skippedDuplicateCount === 1 ? 'character' : 'characters'}`
+			: '';
+		importSuccessMessage =
+			mode === 'replace'
+				? `Replaced local characters with ${addedCount} imported ${added}.`
+				: `Merged ${addedCount} new ${added}${skipped}.`;
 	};
 
 	const handleImportClose = async () => {
@@ -229,7 +239,12 @@
 					aria-label="Character creation"
 					aria-describedby={$charsStorageIssue ? 'character-creation-recovery' : undefined}
 				>
-					<MenuButton text="Create Character" iconVariant="chevron" align="left">
+					<MenuButton
+						bind:triggerEl={createTrigger}
+						text="Create Character"
+						iconVariant="chevron"
+						align="left"
+					>
 						{#each characterCreationChoices as choice (choice.id)}
 							<MenuItemButton onclick={() => handleCreateNewCharacter(choice.id)}>
 								{choice.label}
@@ -237,6 +252,7 @@
 						{/each}
 					</MenuButton>
 				</fieldset>
+				{#if createError}<p class="theme-error max-w-sm text-sm" role="alert">{createError}</p>{/if}
 				{#if $charsStorageIssue}
 					<p id="character-creation-recovery" class="theme-text-muted max-w-sm text-sm">
 						Character creation is unavailable during data recovery. Download your original data
@@ -272,7 +288,7 @@
 	<CharacterList
 		characters={$charsArray}
 		onSelect={handleCharSelect}
-		onDelete={handleCharacterDelete}
+		onDelete={$charsStorageIssue ? undefined : handleCharacterDelete}
 	/>
 	{#if !$charsStorageIssue}
 		<div class="mt-4">
@@ -317,8 +333,8 @@
 	characterCount={importCharacterCount}
 	errorMessage={importErrorMessage}
 	successMessage={importSuccessMessage}
-	onmerge={handleMergeImportedCharacters}
-	onreplace={handleReplaceImportedCharacters}
+	onmerge={() => applyImport('merge-new')}
+	onreplace={() => applyImport('replace')}
 	onclose={handleImportClose}
 />
 

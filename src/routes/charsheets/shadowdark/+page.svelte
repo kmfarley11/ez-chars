@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { charsArray } from '$storage/store';
+	import { charsArray, saveCharacter } from '$storage/store';
 	import { findCharacterById } from '$lib/characters/character-dispatch';
 	import { isShadowdarkCharacter } from '../../../schema';
 	import {
@@ -20,16 +20,13 @@
 			return character.systemData;
 		},
 		write(next: ShadowdarkSheet) {
-			charsArray.update((entries) =>
-				entries.map((entry) =>
-					entry.meta.id === data.id && isShadowdarkCharacter(entry)
-						? shadowdarkDocumentSchema.parse({
-								...entry,
-								meta: { ...entry.meta, updatedAt: new Date().toISOString() },
-								systemData: next
-							})
-						: entry
-				)
+			if (!character || character.meta.id !== data.id) return false;
+			return saveCharacter(
+				shadowdarkDocumentSchema.parse({
+					...character,
+					meta: { ...character.meta, updatedAt: new Date().toISOString() },
+					systemData: next
+				})
 			);
 		}
 	};

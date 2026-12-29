@@ -1,3 +1,4 @@
+// Frozen constraints shared by final v0 and v1. Branch before changing persisted meaning.
 import { z } from 'zod';
 import { annotationSchema, characterDocumentCoreSchema, metaSchema, systemRefSchema } from './core';
 import {
@@ -7,7 +8,11 @@ import {
 	noteBlockSchema,
 	provenance5e2014Schema
 } from './records-5e2014';
-import { CHARACTER_DATA_VERSION_5E2014, SYSTEM_ID_5E2014 } from '../versions.5e2014';
+import {
+	CHARACTER_DATA_VERSION_5E2014,
+	RULES_VERSION_5E2014,
+	SYSTEM_ID_5E2014
+} from '../versions.5e2014';
 
 const abilityKeys = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 export const abilityKeySchema = z.enum(abilityKeys);
@@ -468,144 +473,152 @@ export const dnd5e2014SystemDataSchema = dnd5e2014SystemDataBaseSchema.extend({
 	runtimeActions: z.array(runtimeActionSchema)
 });
 
-export const characterDocument5e2014Schema = characterDocumentCoreSchema
-	.extend({
-		meta: metaSchema.extend({ schemaVersion: z.literal(CHARACTER_DATA_VERSION_5E2014) }),
-		system: systemRefSchema.extend({ id: z.literal(SYSTEM_ID_5E2014) }),
-		systemData: dnd5e2014SystemDataSchema
-	})
-	.strict()
-	.superRefine((character, context) => {
-		const reportDuplicateIds = (
-			entries: Array<{ id: string; path: Array<string | number> }>,
-			label: string
-		) => {
-			const counts = new Map<string, number>();
-			for (const entry of entries) counts.set(entry.id, (counts.get(entry.id) ?? 0) + 1);
-			for (const entry of entries) {
-				if ((counts.get(entry.id) ?? 0) < 2) continue;
-				context.addIssue({
-					code: 'custom',
-					message: `${label} identity "${entry.id}" must be unique.`,
-					path: entry.path
-				});
-			}
-		};
+const defineDocument = <const V extends string>(version: V) =>
+	characterDocumentCoreSchema
+		.extend({
+			meta: metaSchema.extend({ schemaVersion: z.literal(version) }),
+			system: systemRefSchema.extend({
+				id: z.literal(SYSTEM_ID_5E2014),
+				version: z.literal(RULES_VERSION_5E2014)
+			}),
+			systemData: dnd5e2014SystemDataSchema
+		})
+		.strict()
+		.superRefine((character, context) => {
+			const reportDuplicateIds = (
+				entries: Array<{ id: string; path: Array<string | number> }>,
+				label: string
+			) => {
+				const counts = new Map<string, number>();
+				for (const entry of entries) counts.set(entry.id, (counts.get(entry.id) ?? 0) + 1);
+				for (const entry of entries) {
+					if ((counts.get(entry.id) ?? 0) < 2) continue;
+					context.addIssue({
+						code: 'custom',
+						message: `${label} identity "${entry.id}" must be unique.`,
+						path: entry.path
+					});
+				}
+			};
 
-		const spellIdentities = (character.systemData.spellcasting?.spells ?? []).map(
-			(spell, index) => ({
-				id: spell.spellId,
-				path: ['systemData', 'spellcasting', 'spells', index, 'spellId']
-			})
-		);
-		const itemIdentities = character.systemData.inventory.map((item, index) => ({
-			id: item.id,
-			path: ['systemData', 'inventory', index, 'id']
-		}));
-		reportDuplicateIds(itemIdentities, 'Inventory item');
-		reportDuplicateIds(spellIdentities, 'Spell');
-		const languageIdentities = character.systemData.proficiencies.languages.map(
-			(language, index) => ({
-				id: language.id,
-				path: ['systemData', 'proficiencies', 'languages', index, 'id']
-			})
-		);
-		const toolIdentities = character.systemData.proficiencies.tools.map((tool, index) => ({
-			id: tool.id,
-			path: ['systemData', 'proficiencies', 'tools', index, 'id']
-		}));
-		reportDuplicateIds(languageIdentities, 'Language');
-		reportDuplicateIds(toolIdentities, 'Tool');
+			const spellIdentities = (character.systemData.spellcasting?.spells ?? []).map(
+				(spell, index) => ({
+					id: spell.spellId,
+					path: ['systemData', 'spellcasting', 'spells', index, 'spellId']
+				})
+			);
+			const itemIdentities = character.systemData.inventory.map((item, index) => ({
+				id: item.id,
+				path: ['systemData', 'inventory', index, 'id']
+			}));
+			reportDuplicateIds(itemIdentities, 'Inventory item');
+			reportDuplicateIds(spellIdentities, 'Spell');
+			const languageIdentities = character.systemData.proficiencies.languages.map(
+				(language, index) => ({
+					id: language.id,
+					path: ['systemData', 'proficiencies', 'languages', index, 'id']
+				})
+			);
+			const toolIdentities = character.systemData.proficiencies.tools.map((tool, index) => ({
+				id: tool.id,
+				path: ['systemData', 'proficiencies', 'tools', index, 'id']
+			}));
+			reportDuplicateIds(languageIdentities, 'Language');
+			reportDuplicateIds(toolIdentities, 'Tool');
 
-		const generalFeatureIdentities = character.systemData.features.map((feature, index) => ({
-			id: feature.id,
-			path: ['systemData', 'features', index, 'id']
-		}));
-		const traitIdentities = (character.systemData.race?.traits ?? []).map((feature, index) => ({
-			id: feature.featureId,
-			path: ['systemData', 'race', 'traits', index, 'featureId']
-		}));
-		const backgroundFeatureIdentities = (character.systemData.background?.features ?? []).map(
-			(feature, index) => ({
+			const generalFeatureIdentities = character.systemData.features.map((feature, index) => ({
+				id: feature.id,
+				path: ['systemData', 'features', index, 'id']
+			}));
+			const traitIdentities = (character.systemData.race?.traits ?? []).map((feature, index) => ({
 				id: feature.featureId,
-				path: ['systemData', 'background', 'features', index, 'featureId']
-			})
-		);
-		const classFeatureIdentities = character.systemData.classes.flatMap((classLevel, classIndex) =>
-			(classLevel.features ?? []).map((feature, featureIndex) => ({
-				id: feature.featureId,
-				path: ['systemData', 'classes', classIndex, 'features', featureIndex, 'featureId']
-			}))
-		);
-		const featureIdentities = [
-			...generalFeatureIdentities,
-			...traitIdentities,
-			...backgroundFeatureIdentities,
-			...classFeatureIdentities
-		];
-		reportDuplicateIds(featureIdentities, 'Feature');
+				path: ['systemData', 'race', 'traits', index, 'featureId']
+			}));
+			const backgroundFeatureIdentities = (character.systemData.background?.features ?? []).map(
+				(feature, index) => ({
+					id: feature.featureId,
+					path: ['systemData', 'background', 'features', index, 'featureId']
+				})
+			);
+			const classFeatureIdentities = character.systemData.classes.flatMap(
+				(classLevel, classIndex) =>
+					(classLevel.features ?? []).map((feature, featureIndex) => ({
+						id: feature.featureId,
+						path: ['systemData', 'classes', classIndex, 'features', featureIndex, 'featureId']
+					}))
+			);
+			const featureIdentities = [
+				...generalFeatureIdentities,
+				...traitIdentities,
+				...backgroundFeatureIdentities,
+				...classFeatureIdentities
+			];
+			reportDuplicateIds(featureIdentities, 'Feature');
 
-		const countPriorityIdentities = (entries: Array<{ id: string }>) => {
-			const counts = new Map<string, number>();
-			for (const entry of entries) counts.set(entry.id, (counts.get(entry.id) ?? 0) + 1);
-			return counts;
-		};
-		const priorityIdentityCounts = {
-			inventory: countPriorityIdentities(itemIdentities),
-			spells: countPriorityIdentities(spellIdentities),
-			features: countPriorityIdentities([...generalFeatureIdentities, ...classFeatureIdentities]),
-			traits: countPriorityIdentities(traitIdentities),
-			languages: countPriorityIdentities(languageIdentities),
-			tools: countPriorityIdentities(toolIdentities),
-			runtimeActions: countPriorityIdentities(character.systemData.runtimeActions)
-		};
-		const priorityKinds = collectionPriorityKindSchema.options;
-		for (const kind of priorityKinds) {
-			for (const [pinIndex, identity] of (
-				character.systemData.collectionPins?.[kind] ?? []
-			).entries()) {
-				const matchCount = priorityIdentityCounts[kind].get(identity) ?? 0;
-				if (matchCount === 1) continue;
-				const existsInAnotherCollection = priorityKinds.some(
-					(otherKind) =>
-						otherKind !== kind && (priorityIdentityCounts[otherKind].get(identity) ?? 0) > 0
-				);
-				context.addIssue({
-					code: 'custom',
-					message:
-						matchCount > 1
-							? `Priority identity "${identity}" is ambiguous in ${kind}.`
-							: existsInAnotherCollection
-								? `Priority identity "${identity}" belongs to a different collection.`
-								: `Priority identity "${identity}" does not resolve to a current ${kind} record.`,
-					path: ['systemData', 'collectionPins', kind, pinIndex]
-				});
+			const countPriorityIdentities = (entries: Array<{ id: string }>) => {
+				const counts = new Map<string, number>();
+				for (const entry of entries) counts.set(entry.id, (counts.get(entry.id) ?? 0) + 1);
+				return counts;
+			};
+			const priorityIdentityCounts = {
+				inventory: countPriorityIdentities(itemIdentities),
+				spells: countPriorityIdentities(spellIdentities),
+				features: countPriorityIdentities([...generalFeatureIdentities, ...classFeatureIdentities]),
+				traits: countPriorityIdentities(traitIdentities),
+				languages: countPriorityIdentities(languageIdentities),
+				tools: countPriorityIdentities(toolIdentities),
+				runtimeActions: countPriorityIdentities(character.systemData.runtimeActions)
+			};
+			const priorityKinds = collectionPriorityKindSchema.options;
+			for (const kind of priorityKinds) {
+				for (const [pinIndex, identity] of (
+					character.systemData.collectionPins?.[kind] ?? []
+				).entries()) {
+					const matchCount = priorityIdentityCounts[kind].get(identity) ?? 0;
+					if (matchCount === 1) continue;
+					const existsInAnotherCollection = priorityKinds.some(
+						(otherKind) =>
+							otherKind !== kind && (priorityIdentityCounts[otherKind].get(identity) ?? 0) > 0
+					);
+					context.addIssue({
+						code: 'custom',
+						message:
+							matchCount > 1
+								? `Priority identity "${identity}" is ambiguous in ${kind}.`
+								: existsInAnotherCollection
+									? `Priority identity "${identity}" belongs to a different collection.`
+									: `Priority identity "${identity}" does not resolve to a current ${kind} record.`,
+						path: ['systemData', 'collectionPins', kind, pinIndex]
+					});
+				}
 			}
-		}
 
-		const countIdentities = (identities: Array<string>) => {
-			const counts = new Map<string, number>();
-			for (const identity of identities) counts.set(identity, (counts.get(identity) ?? 0) + 1);
-			return counts;
-		};
-		const sourceIdCounts = {
-			item: countIdentities(itemIdentities.map((entry) => entry.id)),
-			spell: countIdentities(spellIdentities.map((entry) => entry.id)),
-			feature: countIdentities(
-				[...generalFeatureIdentities, ...traitIdentities, ...classFeatureIdentities].map(
-					(entry) => entry.id
+			const countIdentities = (identities: Array<string>) => {
+				const counts = new Map<string, number>();
+				for (const identity of identities) counts.set(identity, (counts.get(identity) ?? 0) + 1);
+				return counts;
+			};
+			const sourceIdCounts = {
+				item: countIdentities(itemIdentities.map((entry) => entry.id)),
+				spell: countIdentities(spellIdentities.map((entry) => entry.id)),
+				feature: countIdentities(
+					[...generalFeatureIdentities, ...traitIdentities, ...classFeatureIdentities].map(
+						(entry) => entry.id
+					)
 				)
-			)
-		};
+			};
 
-		for (const [actionIndex, action] of character.systemData.runtimeActions.entries()) {
-			if (!action.source || sourceIdCounts[action.source.kind].get(action.source.id) === 1) {
-				continue;
+			for (const [actionIndex, action] of character.systemData.runtimeActions.entries()) {
+				if (!action.source || sourceIdCounts[action.source.kind].get(action.source.id) === 1) {
+					continue;
+				}
+				context.addIssue({
+					code: 'custom',
+					message: `Runtime action source "${action.source.kind}:${action.source.id}" does not resolve to one eligible character record.`,
+					path: ['systemData', 'runtimeActions', actionIndex, 'source']
+				});
 			}
-			context.addIssue({
-				code: 'custom',
-				message: `Runtime action source "${action.source.kind}:${action.source.id}" does not resolve to one eligible character record.`,
-				path: ['systemData', 'runtimeActions', actionIndex, 'source']
-			});
-		}
-	});
+		});
+
+export const finalV0Document5e2014Schema = defineDocument('dnd5e-2014.schema.v0');
+export const characterDocument5e2014Schema = defineDocument(CHARACTER_DATA_VERSION_5E2014);

@@ -53,6 +53,7 @@
 		read: () => character,
 		write: (next: CharacterDocument5e2014) => {
 			character = next;
+			return true;
 		},
 		reject: () => rejectMutations
 	};

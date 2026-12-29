@@ -50,12 +50,12 @@
 			<p class="text-sm font-semibold">Stored character data could not be loaded.</p>
 			<p class="theme-text-muted text-sm">
 				It may be invalid, from an incompatible pre-release, or unavailable in this browser. The
-				original has not been replaced. Demo characters and any changes are temporary until you
-				reset storage.
+				original has not been replaced. Demo characters and any changes are temporary. Reset
+				replaces them with fresh examples.
 			</p>
 			<p class="theme-text-muted text-sm">
 				Download the original before resetting. This recovery file is not a current character
-				backup; automatic import or migration is not guaranteed. Character import is disabled during
+				backup. Automatic import or migration is not guaranteed. Character import is disabled during
 				recovery.
 			</p>
 			{#if $charsStorageIssue.originalData === null}

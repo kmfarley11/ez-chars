@@ -77,7 +77,7 @@ const spells = Array.from({ length: 28 }, (_, index) => {
 export const saturatedCharacter5e2014: CharacterDocument5e2014 = {
 	meta: {
 		id: 'char-5e-2014-saturated',
-		schemaVersion: 'dnd5e-2014.schema.v0',
+		schemaVersion: 'dnd5e-2014.schema.v1',
 		createdAt: '2026-08-01T00:00:00.000Z',
 		updatedAt: '2026-08-01T00:00:00.000Z'
 	},

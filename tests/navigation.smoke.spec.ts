@@ -10,7 +10,7 @@ test('the playtest warning stays visible while details start collapsed', async (
 	await expect(details).toBeHidden();
 	await warning.click();
 	await expect(details).toBeVisible();
-	await expect(banner.getByText(/Data preservation between exports/)).toBeVisible();
+	await expect(banner.getByText('Older versions may reject new saves')).toBeVisible();
 	await banner.locator('summary').press('Enter');
 	await expect(details).toBeHidden();
 	await expect(warning).toBeVisible();

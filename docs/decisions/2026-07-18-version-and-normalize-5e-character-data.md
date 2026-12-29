@@ -3,8 +3,8 @@
 - **Status:** Approved
 - **Author:** Codex with project owner direction
 - **Date:** 2026-07-18
-- **Last reviewed:** 2026-12-20
-- **Latest refinement:** [BL-093](../../openspec/changes/archive/2026-12-21-bl-093-explain-shadowdark-ability-modifiers/design.md) preserves Shadowdark modifier choices in v0.
+- **Last reviewed:** 2026-12-27
+- **Latest refinement:** [BL-072](#2026-12-27--bl-072-freeze-final-v0-and-adopt-v1) establishes durable layouts, checked writes and a rollback boundary for all three systems.
 
 ## Context & Problem Statement
 
@@ -36,7 +36,7 @@ This makes historical knowledge explicit and testable. Application features rece
 
 ## Decision Outcome
 
-**Current shape:** BL-070 supersedes the historical root-collection layout described below. Both supported editions use `meta`, `system` and edition-owned `systemData`. Their v0 layouts remain explicitly unstable; rejected stored bytes are preserved behind a write barrier until a confirmed reset succeeds.
+**Current shape.** The [December 27 decision](#2026-12-27--bl-072-freeze-final-v0-and-adopt-v1) supersedes earlier v0-only and unstable layout statements. All three systems keep `meta`, `system` and `systemData`. Final v0 is a supported input. Only v1 is written.
 
 Use `meta.schemaVersion` as the data-layout discriminator for each character. This decision introduced D&D 5e 2014 layout `dnd5e-2014.v2`; at the time of this decision, the current layout became `dnd5e-2014.v3`, and repository-supported legacy values were `0.0.1`, `char.v1`, and `dnd5e-2014.v2`. The [2026-07-26 pre-playtest refinement](#2026-07-26-establish-a-pre-playtest-v0-epoch-and-future-migration-contract) supersedes that compatibility set. `system.id` continues to select the game system, and `system.version` continues to identify the rules/source release (`SRD-5.1-2023`). Storage-envelope and export-envelope versions remain unchanged.
 
@@ -150,3 +150,13 @@ The pre-playtest v0 identifiers and backup envelope stay unchanged. Current read
 Keep the Shadowdark v0 identifier and existing backup envelope. A recorded modifier without a source stays manual, including zero and numbers that match the calculation. Inferring intent by equality would lose overrides when the score changes. A missing modifier defaults to calculation. The optional source lets a player use calculation while retaining a manual value for later. Reject unknown sources and manual selections without a number through the existing collection recovery and import checks.
 
 Keep score and modifier notes on their original keys. Never persist assumed scores or derived modifiers. Earlier supported records need no rewrite. Older strict readers may reject records with the source field, so retain a compatible backup before downgrading. Do not remove source choices to force a downgrade.
+
+### 2026-12-27 · BL-072 freeze final v0 and adopt v1
+
+At Gate 2.3 the owner approved one tag-only transition per system. Keep the existing version 1 storage and backup envelopes. Accept exactly the final strict `.schema.v0` and first durable `.schema.v1` definitions for `dnd5e-2014` (SRD-5.1-2023), `dnd5e-2024` (SRD-5.2.1) and `shadowdark` (Shadowdark RPG). Narrow 2014 to its declared rules release. Guessing the meaning of a different release risks silently reinterpreting a saved character.
+
+Validate the source, change only its layout tag and validate the entire result. Freeze the shared constraints, including [core](../../src/schema/zod/core.ts), [2014 records](../../src/schema/zod/records-5e2014.ts), both D&D document definitions, [2024 vocabulary](../../src/schema/fields-5e2024.ts) and [Shadowdark](../../src/schema/system-shadowdark.ts). New layouts must branch from those definitions. Keep the [original v0 cases](../../src/fixtures/rehearsal-stress-backup.json) and 2014 historical digests unchanged.
+
+Inspection and export leave storage untouched. A failed subscription write exposed edits that vanished on reload. Validate and persist a complete collection before publishing it, announcing success or navigating. On refusal retain the committed list, preserve drafts and allow retry. Keep rejected originals downloadable behind a write barrier and use a checked reset to exit recovery.
+
+A first successful write can upgrade the entire collection. Keep an independent pre-upgrade JSON backup. A v0-only reader rejects v1. Roll back with a build retaining both readers and a new release ID. Never downgrade documents or clear storage as a release recovery step.

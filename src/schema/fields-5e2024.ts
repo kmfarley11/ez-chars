@@ -1,3 +1,4 @@
+// Frozen constraints shared by final v0 and v1. Branch before changing persisted meaning.
 // Edition-owned vocabulary shared by validation and sheet projections, not a core RPG contract.
 export const abilityKeys2024 = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 export const skillAbilities2024 = {

@@ -20,6 +20,7 @@ function setup(fixture = mira) {
 			write: (next) => {
 				writes.push(next);
 				character = next;
+				return true;
 			}
 		},
 		{ createId: () => 'proof-id', nowIso: () => '2026-12-19T12:00:00.000Z' }

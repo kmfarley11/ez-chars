@@ -330,11 +330,11 @@
 	};
 
 	const handleCreateRuntimeAction = (draft: RuntimeActionDraft) => {
-		handleSheetIntents([{ type: 'create-runtime-action', draft }]);
+		return handleSheetIntents([{ type: 'create-runtime-action', draft }]);
 	};
 
 	const handleResyncRuntimeAction = (actionId: string) => {
-		handleSheetIntents([{ type: 'resync-runtime-action', actionId }]);
+		return handleSheetIntents([{ type: 'resync-runtime-action', actionId }]);
 	};
 
 	const handleNavigateToSource = async (source: RuntimeActionSource) => {
@@ -650,9 +650,9 @@
 					data={{ body: { fieldName: 'Note', value: '', multiline: true } }}
 					handleEditSave={({ body }) => {
 						if (typeof body.value !== 'string' || !body.value.trim()) return false;
-						const saved = quickNoteAction?.commit({ body: body.value, kind: 'quick' }).ok ?? false;
-						if (saved && view.isPlay) showQuickNotes = true;
-						return saved;
+						const result = quickNoteAction?.commit({ body: body.value, kind: 'quick' });
+						if (result?.ok && view.isPlay) showQuickNotes = true;
+						return result ?? false;
 					}}
 					onClosed={() => quickNoteTrigger?.focus()}
 				/>

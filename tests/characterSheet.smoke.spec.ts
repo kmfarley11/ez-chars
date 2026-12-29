@@ -781,7 +781,7 @@ test('exports and imports the seeded character backup with dialogs', async ({ pa
 				return raw ? JSON.parse(raw).characters[0].meta.schemaVersion : undefined;
 			}, storageKey)
 		)
-		.toBe('dnd5e-2014.schema.v0');
+		.toBe('dnd5e-2014.schema.v1');
 
 	// 9. Import Flow: Cancellation/reselection while a read remains pending
 	fileChooserPromise = page.waitForEvent('filechooser');

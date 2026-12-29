@@ -2,8 +2,8 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { expectNoBrowserErrors, installBrowserErrorGuard } from './browserTestGuards';
+import { refuseCharacterWrites, storageKey } from './characterWriteFault';
 
-const storageKey = 'ez-chars.characters.v1';
 const original = ' {"version":1,"characters":[{"reviewFixture":"unsupported-original"}]}\n';
 
 test.beforeEach(async ({ page }) => {
@@ -115,13 +115,7 @@ for (const edition of ['2024', '2014']) {
 
 test('failed reset keeps recovery open and original storage downloadable', async ({ page }) => {
 	await page.goto('/');
-	await page.evaluate((key) => {
-		const write = Storage.prototype.setItem;
-		Storage.prototype.setItem = function (name, value) {
-			if (name === key) throw new DOMException('Test storage quota', 'QuotaExceededError');
-			write.call(this, name, value);
-		};
-	}, storageKey);
+	await refuseCharacterWrites(page, 'until-reload');
 	await page.getByRole('button', { name: 'Reset stored data', exact: true }).click();
 	const dialog = page.getByRole('dialog', { name: 'Reset stored character data?' });
 	await dialog.getByRole('button', { name: 'Confirm reset', exact: true }).click();

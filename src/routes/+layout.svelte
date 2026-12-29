@@ -23,8 +23,8 @@
 		<NavBar />
 		<NoticeBanner title="Pre-Release Playtest" summary="Local data may be lost." role="alert">
 			<p>
-				The app is in an active pre-release phase. Data preservation between exports and imports is
-				not guaranteed.
+				This pre-release reads compatible final v0 characters and saves them as v1. Older versions
+				may reject new saves. Keep an independent JSON backup before upgrading and after play.
 			</p>
 			<p>
 				Known preview issue: Firefox on macOS may glitch during rapid character-sheet scrolling. If

@@ -58,15 +58,17 @@
 	};
 
 	const handleCreateAction = (draft: RuntimeActionDraft) => {
-		if (!commitIntents([{ type: 'create-runtime-action', draft }])) return;
+		if (!commitIntents([{ type: 'create-runtime-action', draft }])) return false;
 		feedback = `Added ${draft.name}.`;
 		onCreateAction?.(draft);
+		return true;
 	};
 
 	const handleResyncAction = (actionId: string) => {
-		if (!commitIntents([{ type: 'resync-runtime-action', actionId }])) return;
+		if (!commitIntents([{ type: 'resync-runtime-action', actionId }])) return false;
 		feedback = 'Resynced action from its source.';
 		onResyncAction?.(actionId);
+		return true;
 	};
 
 	const handleNavigateToSource = (source: RuntimeActionSource) => {

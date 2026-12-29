@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../../../app.css';
-	import { charsArray } from '$storage/store.js';
+	import { charsArray, saveCharacter } from '$storage/store.js';
 	import { is5e2014Character, type CharacterDocument5e2014 } from '../../../schema';
 	import { findCharacterById } from '$lib/characters/character-dispatch';
 	import CharacterRouteNotice from '../../components/character-route-notice.svelte';
@@ -17,13 +17,8 @@
 			if (!char) throw new Error('The 2014 sheet requires a matching character.');
 			return char;
 		},
-		write: (next: CharacterDocument5e2014) => {
-			charsArray.update((entries) =>
-				entries.map((entry) =>
-					entry.meta.id === requestedCharacterId && entry.system.id === 'dnd5e-2014' ? next : entry
-				)
-			);
-		}
+		write: (next: CharacterDocument5e2014) =>
+			next.meta.id === requestedCharacterId && saveCharacter(next)
 	};
 	const navigation = createAppSheetNavigationHost();
 </script>

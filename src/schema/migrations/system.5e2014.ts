@@ -1,11 +1,12 @@
 import { z } from 'zod';
-import { characterDocument5e2014Schema } from '../zod';
+import { characterDocument5e2014Schema, finalV0Document5e2014Schema } from '../zod';
 import { CHARACTER_DATA_VERSION_5E2014, SYSTEM_ID_5E2014 } from '../versions.5e2014';
 
 type CurrentCharacter = z.infer<typeof characterDocument5e2014Schema>;
 
 export type CharacterDataVersionClassification5e2014 =
 	| { kind: 'current'; version: typeof CHARACTER_DATA_VERSION_5E2014 }
+	| { kind: 'historical'; version: 'dnd5e-2014.schema.v0' }
 	| { kind: 'future'; version: string }
 	| { kind: 'unsupported'; version?: string };
 
@@ -49,6 +50,7 @@ export const classify5e2014CharacterDataVersion = (
 		return { kind: 'current', version };
 	}
 
+	if (version === 'dnd5e-2014.schema.v0') return { kind: 'historical', version };
 	const versionMatch = version?.match(versionPattern);
 	if (versionMatch && Number(versionMatch[1]) > currentVersionNumber) {
 		return { kind: 'future', version: version as string };
@@ -113,6 +115,14 @@ export const hydrate5e2014CharacterDocument = (input: unknown): Hydrate5e2014Cha
 		};
 	}
 
+	if (classification.kind === 'historical') {
+		const previous = finalV0Document5e2014Schema.safeParse(input);
+		if (!previous.success) return { success: false, issues: currentDataIssues(previous.error) };
+		input = {
+			...previous.data,
+			meta: { ...previous.data.meta, schemaVersion: CHARACTER_DATA_VERSION_5E2014 }
+		};
+	}
 	const parsed = characterDocument5e2014Schema.safeParse(input);
 	return parsed.success
 		? { success: true, data: parsed.data }

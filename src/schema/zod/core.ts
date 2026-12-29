@@ -1,3 +1,4 @@
+// Frozen constraints shared by final v0 and v1. Branch before changing persisted meaning.
 import { z } from 'zod';
 
 export const referenceSchema = z

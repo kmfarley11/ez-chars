@@ -157,7 +157,7 @@ describe('character storage adapter', () => {
 		expect(JSON.parse(raw ?? '{}').characters[0]).toMatchObject({
 			meta: {
 				id: characters[0].meta.id,
-				schemaVersion: 'dnd5e-2014.schema.v0'
+				schemaVersion: 'dnd5e-2014.schema.v1'
 			},
 			systemData: {
 				identity: { name: characters[0].systemData.identity.name },

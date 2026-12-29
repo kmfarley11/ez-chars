@@ -39,6 +39,7 @@
 		stickyBrowseSearch?: boolean;
 		wrapDetail?: boolean;
 		controls?: Snippet;
+		pinError?: string;
 		retrieval?: { total: number; narrowed: boolean; clear: () => void };
 	}
 
@@ -64,6 +65,7 @@
 		stickyBrowseSearch = false,
 		wrapDetail = false,
 		controls,
+		pinError = '',
 		retrieval
 	}: Props = $props();
 
@@ -119,17 +121,26 @@
 		(browseTriggerEl ?? addTriggerEl ?? managePinsTriggerEl ?? listHeading).focus();
 	};
 
-	const openFromBrowse: GridContentListRowAction = (row, restoreRow, trigger) => {
+	const openFromList: GridContentListRowAction = (row, restoreRow, trigger) => {
 		onOpenRow?.(
 			row,
 			() => {
 				if (restoreRow()) return true;
-				return focusedOpen && browseDialog.focusHeading();
+				if (focusedOpen) return browseDialog.focusHeading();
+				// When a local rename removes the last match, keep focus with its filter.
+				// Deleted rows and externally filtered lists retain the owner's fallback.
+				if (retrieval || !query.trim() || !rows.some((item) => item.key === row.key)) return false;
+				listHeading.focus();
+				return document.activeElement === listHeading;
 			},
 			trigger
 		);
 	};
 </script>
+
+{#snippet pinFailure()}
+	{#if pinError}<p class="theme-error mt-2 text-sm" role="alert">{pinError}</p>{/if}
+{/snippet}
 
 <section
 	class={presentation === 'cards' ? 'space-y-3' : 'space-y-1'}
@@ -160,6 +171,7 @@
 		{/if}
 	</div>
 
+	{#if !focusedOpen}{@render pinFailure()}{/if}
 	<div class="hidden sm:block">
 		<GridContentListView
 			{title}
@@ -171,7 +183,7 @@
 			bounded={isDense}
 			searchEnabled={isDense}
 			{emptyText}
-			{onOpenRow}
+			onOpenRow={onOpenRow && openFromList}
 			{onTogglePinRow}
 		/>
 	</div>
@@ -299,6 +311,7 @@
 	onOpened={onFocusedOpened}
 	onClose={closeFocusedView}
 >
+	{#if focusedOpen}{@render pinFailure()}{/if}
 	{#if controls}
 		<div class="theme-dialog sticky top-0 z-10">{@render controls()}</div>
 	{/if}
@@ -311,7 +324,7 @@
 		presentation={presentation === 'grouped' ? 'grouped' : 'cards'}
 		bind:query
 		{emptyText}
-		onOpenRow={onOpenRow && openFromBrowse}
+		onOpenRow={onOpenRow && openFromList}
 		{onTogglePinRow}
 	/>
 </DialogShell>

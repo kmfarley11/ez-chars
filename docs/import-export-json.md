@@ -24,7 +24,7 @@ Fields:
 - `version`: export envelope version; MVP starts at `1`.
 - `exportedAt`: ISO timestamp generated when the file is exported.
 - `app`: optional producer metadata; MVP uses `{ "name": "ez-chars" }`.
-- `characters`: all locally stored character documents, serialized through each system's current typed character schema. D&D 5e 2014 exports currently use the explicitly unstable pre-playtest character layout `dnd5e-2014.schema.v0`.
+- `characters`: all locally stored character documents, serialized through each system's current typed character schema. Supported outputs are `dnd5e-2014.schema.v1`, `dnd5e-2024.schema.v1` and `shadowdark.schema.v1`.
 
 A single version `1` backup can contain 2014, 2024 and Shadowdark characters. Each character carries its own `meta.schemaVersion`. If any character fails its system’s validation, the import leaves the entire local list intact.
 
@@ -38,7 +38,9 @@ An import is valid only when:
 - `characters` is an array
 - every character hydrates through the same schema boundary used for stored character documents
 
-For D&D 5e 2014, imports accept only the current strict `dnd5e-2014.schema.v0` layout. Retired experimental layouts and unknown future versions are rejected rather than migrated. This character-layout policy does not make the backup envelope itself more permissive: raw arrays, storage envelopes, partial fragments, and unsupported character versions remain invalid imports.
+For each system, imports accept the strict final v0 layout alongside v1. Valid v0 characters change only their layout tag. Rules releases must match (`SRD-5.1-2023`, `SRD-5.2.1` or `Shadowdark RPG`). Incompatible shapes, broken source links and unsupported versions reject the entire file, including duplicates that Merge New would skip. Replace All rejects repeated IDs.
+
+Reading a list or exporting a backup leaves stored bytes alone. A successful save writes the whole list as v1. Keep an independent backup before upgrading. Older releases may reject newer saves. Download any rejected original before considering a reset. A failed import keeps the reviewed file available for retry.
 
 The UI makes the write behavior explicit before changing local data:
 
@@ -54,4 +56,4 @@ The shared contract lives in [src/schema/importExport.ts](../src/schema/importEx
 - `createCharacterExportEnvelope(characters)` validates current characters and creates the versioned export envelope.
 - `safeParseCharacterExportEnvelope(input)` validates the envelope and hydrates contained character documents.
 
-Shared character dispatch and serialization live in [src/schema/storedCharacters.ts](../src/schema/storedCharacters.ts). The D&D 5e 2014 hydration boundary under [src/schema/migrations/](../src/schema/migrations/) validates the current layout and classifies unsupported or future versions; feature and UI code should consume only validated current characters.
+Shared character dispatch and serialization live in [src/schema/storedCharacters.ts](../src/schema/storedCharacters.ts). UI code consumes only validated current characters.

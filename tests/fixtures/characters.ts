@@ -1,7 +1,7 @@
 export const e2eCharacter = {
 	meta: {
 		id: 'e2e-character',
-		schemaVersion: 'dnd5e-2014.schema.v0',
+		schemaVersion: 'dnd5e-2014.schema.v1',
 		createdAt: '2026-07-17T00:00:00.000Z',
 		updatedAt: '2026-07-17T00:00:00.000Z'
 	},

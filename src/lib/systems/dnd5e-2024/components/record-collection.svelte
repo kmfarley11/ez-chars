@@ -166,6 +166,7 @@
 	bind:focusedOpen={browsing}
 	bind:addTriggerEl={addTrigger}
 	onOpenRow={openRecord}
+	pinError={error}
 	onTogglePinRow={kind === 'notes' || !pinning ? undefined : togglePin}
 	onAdd={() => {
 		error = '';
@@ -176,7 +177,6 @@
 		pendingRestore = undefined;
 	}}
 />
-{#if error}<p class="theme-error mt-2 text-sm" role="alert">{error}</p>{/if}
 {#if kind === 'runtimeActions'}
 	<ActionCreateDialog
 		bind:open={adding}
@@ -194,7 +194,7 @@
 				[kind, ...additionalKinds].find(
 					(candidate) => typeLabel(candidate) === data.recordType?.value
 				) ?? kind;
-			return session.add(selected, data).ok;
+			return session.add(selected, data);
 		}}
 		onClosed={() => addTrigger?.focus()}
 	/>

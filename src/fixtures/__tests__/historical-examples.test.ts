@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -46,9 +46,7 @@ describe('isolated historical and stress rehearsal examples', () => {
 			exportedAt: REHEARSAL_BACKUP_TIMESTAMP
 		};
 		const serialized = `${JSON.stringify(envelope, null, '\t')}\n`;
-		if (process.env.REHEARSAL_BACKUP_OUT) {
-			writeFileSync(process.env.REHEARSAL_BACKUP_OUT, serialized, 'utf8');
-		}
+
 		const parsed = safeParseCharacterExportEnvelope(JSON.parse(serialized));
 		expect(parsed.success).toBe(true);
 		if (parsed.success) {
@@ -62,6 +60,16 @@ describe('isolated historical and stress rehearsal examples', () => {
 
 		// Assert unconditional parity with the committed archive-safe rehearsal backup file.
 		const onDisk = JSON.parse(readFileSync(REHEARSAL_BACKUP_PATH, 'utf8'));
-		expect(onDisk).toEqual(envelope);
+		expect(onDisk).toEqual({
+			...envelope,
+			characters: envelope.characters.map((c) => ({
+				...c,
+				meta: { ...c.meta, schemaVersion: c.system.id + '.schema.v0' }
+			}))
+		});
+		expect(safeParseCharacterExportEnvelope(onDisk)).toStrictEqual({
+			success: true,
+			data: JSON.parse(serialized)
+		});
 	});
 });

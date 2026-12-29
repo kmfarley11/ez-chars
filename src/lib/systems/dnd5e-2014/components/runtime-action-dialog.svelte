@@ -15,7 +15,7 @@
 		open: boolean;
 		candidates: ReadonlyArray<RuntimeActionSourceCandidate>;
 		// eslint-disable-next-line no-unused-vars
-		onConfirm: (_draft: RuntimeActionDraft) => void;
+		onConfirm: (_draft: RuntimeActionDraft) => boolean;
 		onClose: () => void;
 	}
 
@@ -26,6 +26,7 @@
 	let selectionKind = $state<'source' | 'custom' | undefined>();
 	let selectedKey = $state<string | undefined>();
 	let draft = $state<ActionDraft | undefined>();
+	let saveError = $state('');
 	let nameError = $state<string | undefined>();
 	let searchQuery = $state('');
 	let category = $state<RuntimeActionSourceCategoryFilter>('all');
@@ -36,6 +37,7 @@
 		selectionKind = undefined;
 		selectedKey = undefined;
 		draft = undefined;
+		saveError = '';
 		nameError = undefined;
 		searchQuery = '';
 		category = 'all';
@@ -59,6 +61,7 @@
 		}
 		selectionKind = 'source';
 		selectedKey = key;
+		saveError = '';
 		nameError = undefined;
 		step = 2;
 		tick().then(() => dialogShellEl?.focusHeading());
@@ -74,6 +77,7 @@
 		}
 		selectionKind = 'custom';
 		selectedKey = undefined;
+		saveError = '';
 		nameError = undefined;
 		step = 2;
 		tick().then(() => dialogShellEl?.focusHeading());
@@ -97,7 +101,7 @@
 				: undefined;
 		if (selectionKind === 'source' && !selectedCandidate) return;
 
-		onConfirm({
+		const saved = onConfirm({
 			name: trimmedName,
 			...(draft.timing ? { timing: draft.timing } : {}),
 			...(draft.category ? { category: draft.category } : {}),
@@ -105,6 +109,10 @@
 			...(draft.notes ? { notes: draft.notes } : {}),
 			...(selectedCandidate ? { source: selectedCandidate.source } : {})
 		});
+		if (!saved) {
+			saveError = 'Could not save this action. Check browser storage and try again.';
+			return;
+		}
 		open = false;
 	};
 
@@ -145,11 +153,13 @@
 			/>
 		</div>
 	{:else if draft}
+		{#if saveError}<p role="alert" class="theme-error text-sm">{saveError}</p>{/if}
 		<ActionDraftForm
 			{draft}
 			error={nameError}
 			onChange={(next) => {
 				draft = next;
+				saveError = '';
 				nameError = undefined;
 			}}
 		/>

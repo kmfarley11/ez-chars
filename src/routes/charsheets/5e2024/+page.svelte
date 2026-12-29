@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { charsArray } from '$storage/store';
+	import { charsArray, saveCharacter } from '$storage/store';
 	import { findCharacterById } from '$lib/characters/character-dispatch';
 	import { is5e2024Character, type CharacterDocument5e2024 } from '../../../schema';
 	import CharacterRouteNotice from '../../components/character-route-notice.svelte';
@@ -15,12 +15,7 @@
 			if (!character) throw new Error('The 2024 sheet requires a matching character.');
 			return character;
 		},
-		write: (next: CharacterDocument5e2024) =>
-			charsArray.update((entries) =>
-				entries.map((entry) =>
-					entry.meta.id === data.id && is5e2024Character(entry) ? next : entry
-				)
-			)
+		write: (next: CharacterDocument5e2024) => next.meta.id === data.id && saveCharacter(next)
 	};
 </script>
 

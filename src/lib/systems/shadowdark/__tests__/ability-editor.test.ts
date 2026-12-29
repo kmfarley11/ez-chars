@@ -6,12 +6,39 @@ import { createSheetSession, type ShadowdarkSheet } from '../sheet-session';
 function editor(fixture: ShadowdarkSheet, ability: (typeof abilities)[number] = 'Strength') {
 	let data = structuredClone(fixture);
 	const read = () => data;
-	const session = createSheetSession({ read, write: (next) => (data = next) });
+	const session = createSheetSession({
+		read,
+		write: (next) => {
+			data = next;
+			return true;
+		}
+	});
 	const open = () => session.openField(ability + '.modifier')!;
 	return { read, open, modifier: open(), score: session.openField(ability + '.score')! };
 }
 
 describe('Shadowdark ability editing', () => {
+	it('retries the original field after a refused write', () => {
+		let data = structuredClone(hireling);
+		let blocked = true;
+		const session = createSheetSession({
+			read: () => data,
+			write(next) {
+				if (blocked) return false;
+				data = next;
+				return true;
+			}
+		});
+		const score = session.openField('Strength.score')!;
+		expect(score.commit!(undefined, 18)).toEqual({
+			ok: false,
+			message: expect.stringContaining('storage')
+		});
+		expect(data).toEqual(hireling);
+		blocked = false;
+		expect(score.commit!(undefined, 18).ok).toBe(true);
+		expect(data.abilities?.Strength?.score).toBe(18);
+	});
 	it.each(abilities)('keeps %s bound to its own score and modifier across visits', (ability) => {
 		const { open, modifier, score, read } = editor(hireling, ability);
 		expect(score.commit!(undefined, 18).ok).toBe(true);

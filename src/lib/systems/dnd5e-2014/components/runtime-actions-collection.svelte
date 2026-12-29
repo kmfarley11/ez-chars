@@ -344,7 +344,11 @@
 			{@render actionRows(previewRows, 'Runtime actions preview')}
 		{/snippet}
 		{#snippet results()}
-			{#if sourceError}<p role="alert" class="mb-2 rounded-md border px-3 py-2 text-sm">
+			{#if focusedOpen && pinError}<p role="alert" class="text-sm">{pinError}</p>{/if}
+			{#if focusedOpen && sourceError}<p
+					role="alert"
+					class="mb-2 rounded-md border px-3 py-2 text-sm"
+				>
 					{sourceError}
 				</p>{/if}
 			{@render actionRows(filteredRows, 'Runtime actions results')}
@@ -356,5 +360,5 @@
 	{#if sourceError && !focusedOpen}<p role="alert" class="rounded-md border px-3 py-2 text-sm">
 			{sourceError}
 		</p>{/if}
-	{#if pinError}<p role="alert" class="text-sm">{pinError}</p>{/if}
+	{#if pinError && !focusedOpen}<p role="alert" class="text-sm">{pinError}</p>{/if}
 </section>

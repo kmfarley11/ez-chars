@@ -7,7 +7,13 @@ import { createSheetSession, type ShadowdarkSheet } from '../sheet-session';
 function setup(fixture: ShadowdarkSheet = crawler) {
 	let sheet = structuredClone(fixture);
 	const session = createSheetSession(
-		{ read: () => sheet, write: (next) => (sheet = next) },
+		{
+			read: () => sheet,
+			write: (next) => {
+				sheet = next;
+				return true;
+			}
+		},
 		() => 'new-item'
 	);
 	return { session, read: () => sheet, summary: () => summarizeGear(sheet.gear) };

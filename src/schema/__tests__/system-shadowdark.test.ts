@@ -63,7 +63,7 @@ describe('Shadowdark pre-playtest documents', () => {
 	it('rejects incompatible releases, extra data, negative costs and repeated row identities', () => {
 		const c = shadowdarkExamples[0];
 		for (const invalid of [
-			{ ...c, meta: { ...c.meta, schemaVersion: 'shadowdark.schema.v1' } },
+			{ ...c, meta: { ...c.meta, schemaVersion: 'shadowdark.schema.v2' } },
 			{ ...c, system: { ...c.system, version: 'future' } },
 			{ ...c, systemData: { ...c.systemData, usedSlots: 3 } },
 			{
@@ -85,7 +85,13 @@ describe('Shadowdark pre-playtest documents', () => {
 	});
 	it('keeps field and row notes with their owners after edits and rejects stale edits after removal', () => {
 		let data = structuredClone(crawler);
-		const session = createSheetSession({ read: () => data, write: (next) => (data = next) });
+		const session = createSheetSession({
+			read: () => data,
+			write: (next) => {
+				data = next;
+				return true;
+			}
+		});
 		const hp = session.openField('currentHp')!;
 		expect(hp.commit!(data.currentHp, -1).ok).toBe(false);
 		expect(data.currentHp).toBe(crawler.currentHp);

@@ -55,6 +55,7 @@ describe('BL-089 runtime integration contracts', () => {
 		let reject = false;
 		const write = vi.fn((next: typeof character) => {
 			character = next;
+			return true;
 		});
 		const session = create5eSheetEditSession({
 			read: () => character,
@@ -101,6 +102,7 @@ describe('BL-089 runtime integration contracts', () => {
 		let reject = false;
 		const write = vi.fn((next: typeof character) => {
 			character = next;
+			return true;
 		});
 		const owner = { read: () => character, write, reject: () => reject };
 		const session = createSheetEditSession(owner);

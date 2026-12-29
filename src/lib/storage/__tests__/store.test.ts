@@ -102,6 +102,95 @@ describe('roster updates across fresh, empty, and previous-roster profiles', () 
 	});
 });
 
+describe('checked collection changes', () => {
+	beforeEach(() => {
+		vi.resetModules();
+		installMemoryLocalStorage();
+	});
+	it('does not write on first use or inspection of an intentional empty list', async () => {
+		const write = vi.spyOn(localStorage, 'setItem');
+		const fresh = await import('../store');
+		expect(get(fresh.charsArray)).toHaveLength(14);
+		expect(write).not.toHaveBeenCalled();
+		localStorage.setItem(storageKey, ' [] ');
+		vi.resetModules();
+		const empty = await import('../store');
+		expect(get(empty.charsArray)).toEqual([]);
+		expect(write).toHaveBeenCalledTimes(1);
+	});
+	it('isolates unreadable data on startup', async () => {
+		const write = vi.spyOn(localStorage, 'setItem');
+		vi.spyOn(localStorage, 'getItem').mockImplementationOnce(() => {
+			throw new Error('access denied');
+		});
+		const store = await import('../store');
+		expect(get(store.charsStorageIssue)).toEqual({
+			kind: 'invalid_or_outdated',
+			originalData: null
+		});
+		expect(store.createNewCharacter('shadowdark')).toBeNull();
+		expect(write).not.toHaveBeenCalled();
+	});
+	for (const operation of ['edit', 'create', 'delete', 'replace', 'merge-new'] as const) {
+		it(
+			'keeps the committed list through refused ' + operation + ' and writes once on retry',
+			async () => {
+				const original =
+					' ' +
+					JSON.stringify({
+						version: 1,
+						characters: [
+							{
+								...seedChars[0],
+								meta: { ...seedChars[0].meta, schemaVersion: 'dnd5e-2014.schema.v0' }
+							}
+						]
+					}) +
+					'\n';
+				localStorage.setItem(storageKey, original);
+				const write = vi.spyOn(localStorage, 'setItem');
+				const store = await import('../store');
+				const before = get(store.charsArray);
+				expect(get(store.charsStorageIssue)).toBeNull();
+				expect(before[0].meta.schemaVersion).toBe('dnd5e-2014.schema.v1');
+				expect(write).not.toHaveBeenCalled();
+				const draft = structuredClone(before[0]);
+				draft.systemData.identity.name = 'Retained';
+				const attempt = () => {
+					switch (operation) {
+						case 'create':
+							return store.createNewCharacter('shadowdark');
+						case 'delete':
+							return store.deleteCharacterById(draft.meta.id);
+						case 'edit':
+							return store.saveCharacter(draft);
+						default:
+							return store.importCharacters(
+								createCharacterExportEnvelope([seedChars[1]]),
+								operation
+							);
+					}
+				};
+				write.mockImplementationOnce(() => {
+					throw new Error('quota');
+				});
+				expect(attempt()).toBeFalsy();
+				expect(get(store.charsArray)).toBe(before);
+				expect(get(store.charsStorageIssue)).toBeNull();
+				expect(localStorage.getItem(storageKey)).toBe(original);
+				expect(write).toHaveBeenCalledTimes(1);
+				write.mockClear();
+				expect(attempt()).toBeTruthy();
+				const saved = get(store.charsArray);
+				expect(saved).not.toEqual(before);
+				vi.resetModules();
+				expect(get((await import('../store')).charsArray)).toEqual(saved);
+				expect(write).toHaveBeenCalledTimes(1);
+			}
+		);
+	}
+});
+
 describe('resetting examples in a valid collection', () => {
 	it('restores edited and missing examples once, preserves personal records and keeps the old list on write failure', async () => {
 		vi.resetModules();
@@ -111,7 +200,8 @@ describe('resetting examples in a valid collection', () => {
 		const personal = store.createNewCharacter('shadowdark');
 		const example = structuredClone(baseline[0]);
 		example.systemData.identity.name = 'Edited example';
-		store.charsArray.set([personal, example]);
+		if (!personal) throw new Error('Expected a saved personal character');
+		store.importCharacters(createCharacterExportEnvelope([personal, example]), 'replace');
 		const before = localStorage.getItem(storageKey);
 		const write = vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => {
 			throw new Error('quota');
@@ -141,10 +231,12 @@ describe('character store recovery owner', () => {
 	it('protects the original across repeated fallback edits, creation, deletion, and reload', async () => {
 		const store = await import('../store');
 		const baseline = get(store.charsArray);
-		store.charsArray.set([...baseline]);
-		const temporary = store.createNewCharacter('dnd5e-2024');
-		store.deleteCharacterById(temporary.meta.id);
-		store.deleteCharacterById(baseline[0].meta.id);
+		const temporary = structuredClone(baseline[0]);
+		temporary.systemData.identity.name = 'Only in memory';
+		expect(store.saveCharacter(temporary)).toBe(true);
+		expect(get(store.charsArray)[0]).toEqual(temporary);
+		expect(store.createNewCharacter('dnd5e-2024')).toBeNull();
+		expect(store.deleteCharacterById(baseline[0].meta.id)).toBe(false);
 		expect(store.resetExampleCharacters()).toBe(false);
 		expect(localStorage.getItem(storageKey)).toBe(original);
 		expect(get(store.charsStorageIssue)?.originalData).toBe(original);

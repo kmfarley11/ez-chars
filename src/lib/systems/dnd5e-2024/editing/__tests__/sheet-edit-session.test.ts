@@ -26,6 +26,7 @@ const setup = (fixture = representativeCharacter5e2024) => {
 			read: () => character,
 			write: (next) => {
 				character = next;
+				return true;
 			},
 			reject: () => reject
 		},
@@ -41,6 +42,27 @@ const setup = (fixture = representativeCharacter5e2024) => {
 };
 
 describe('2024 proof edit owner', () => {
+	it('keeps the original record and retries the same edit after a refused write', () => {
+		let character = structuredClone(representativeCharacter5e2024);
+		let blocked = true;
+		const session = createSheetEditSession({
+			read: () => character,
+			write(next) {
+				if (blocked) return false;
+				character = next;
+				return true;
+			}
+		});
+		const name = session.buildRecord('inventory:mira-staff')!.fields[0];
+		const change = () => name.commit!('Quarterstaff', 'Walking stick');
+		expect(change()).toEqual({ ok: false, message: expect.stringContaining('storage') });
+		expect(character).toEqual(representativeCharacter5e2024);
+		blocked = false;
+		expect(change().ok).toBe(true);
+		expect(character.systemData.inventory.find((item) => item.id === 'mira-staff')?.name).toBe(
+			'Walking stick'
+		);
+	});
 	it('retains authored class order and subclass badges without requiring a level', () => {
 		const scope = setup(sparseCharacter5e2024);
 		scope.read().systemData.classes = [
@@ -416,6 +438,7 @@ describe('2024 proof edit owner', () => {
 			read: () => character,
 			write: (next) => {
 				character = next;
+				return true;
 			}
 		});
 		const name = session.buildRecord('inventory:mira-staff')!.fields[0];

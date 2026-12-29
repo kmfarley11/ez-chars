@@ -1,19 +1,23 @@
 # BL-072 rehearsal record
 
-**[Gate 1.5.2 approved](#current-handoff) · BL-104 approved · resume BL-072 at 1.6**
+**Local v1 candidate · [Gate 2.3 approved](#mixed-system-compatibility-proof) · [F31 retest](#suspected-failures) · deployed BL-104 still v0**
 
 [Open the app](https://kmfarley11.github.io/ez-chars/) · [Compact review (1.5.2)](#compact-review) · [Ergonomics review](#ergonomics-review) · [Four prompts](#first-sitting) · [How feedback works](#feedback-and-triage)
 
+### Which build to use
+
+For the integrated save checks use the [local rehearsal](#owner-rehearsal) with disposable profiles. The public app still runs BL-104 release `1798373474679`. Keep a separate v0 export before trying v1 with data you care about. Opening a v0 collection leaves it intact. The first successful save upgrades the whole collection, and a v0-only build cannot read it. Export from the old build if you need a backup for that build.
+
 ### On your phone
 
-**Check the build first.** Compare the release in Offline & Install with the deployment handoff. On Tamsin’s phone sheet, look for three unfiltered actions with full descriptions and a highlighted compass and Rules tab. No roster reset is needed. Once [BL-104](../bl-104-adopt-2014-play/verify.md#integrated-review) ships, look for **Play** beside **Full sheet**, the book in the left navigation rail and the collapsed warning. Test the current roster in a fresh profile. Existing saves retain their own equipment and coins.
+**Check the build first.** Compare the release in Offline & Install with the deployment handoff. On Tamsin’s phone sheet, look for three unfiltered actions with full descriptions and a highlighted compass and Rules tab. No roster reset is needed. On [BL-104](../bl-104-adopt-2014-play/verify.md#integrated-review) release `1798373474679`, look for **Play** beside **Full sheet**, the book in the left navigation rail and the collapsed warning. Test the current roster in a fresh profile. Existing saves retain their own equipment and coins.
 
 1. Open the app **online** in the browser or Home Screen app you want to test. In **More options (⋯) → Offline & Install**, compare **Release** at the bottom with the number in the handoff. If older, save drafts, close other ez-chars tabs and choose **Check for updates**. When ready, choose **Update & reload** and check the number again.
 2. Use a disposable browser profile with the current examples. An update preserves existing characters. If your roster is older or contains edits you care about, use a fresh browser profile for this test. **No reset or Replace All needed.** A private tab is fine for a short online check if you keep it open through reload. Its data may disappear when closed.
 3. Use your normal phone width. [Try the revised phone checks](#ergonomics-review) and leave desktop for later. Even one observation helps. If you only have a minute, try Tamsin.
 4. **Optional offline check.** Keep this guide available as a screenshot. In a regular browser profile, wait for **App ready offline**, save any edits and reopen the app once online. Then disconnect and reopen the same app. Try the clue and reload. Reconnect to send feedback. If anything fails, note the release, browser or Home Screen, and last message you saw. Keep your saved data intact.
 
-This is an interim owner review. Physical-device evidence and both compatibility and final approval are pending. See [results](#results), [tasks](tasks.md) and the [readiness criteria](../../../docs/vision/PRD-v1.md#playtest-readiness-gates).
+This is an interim owner review. The owner approved compatibility at 2.3. Physical-device evidence, deployed release verification and final approval are pending. See [results](#results), [tasks](tasks.md) and the [readiness criteria](../../../docs/vision/PRD-v1.md#playtest-readiness-gates).
 
 ## The review loop at a glance
 
@@ -136,7 +140,19 @@ The comparison host mounts one shared `CharacterSheet` over in-memory copies of 
 
 **Before handoff.** Rehearse short scenes on the integrated candidate. A useful stopping point is one character or one system. There are nine phone checks at 360 × 800 and six desktop repeats for the owner (the three players and three stress cases). The agent supplies separate desktop functional evidence for the three sparse rows. Keep hardware checks [separate](#device-and-release-evidence). No outside group is required.
 
-**Preparation by the agent.** Supply a validated nine-character backup, a reproducible command, the build URL and two disposable profiles. Use the [selected inputs](design.md#rehearse-all-three-systems-in-short-sittings), including rehearsal-only notes and annotations on the stress copies. Record the actual path and revision here when ready. Start each width from the same baseline in an isolated profile. Import via **Replace All** only in those disposable profiles. Avoid private data.
+**Prepare the nine cases.** Run the following from the repo root. The [generator](../../../src/fixtures/__tests__/rehearsal.ts) reads the separate stress backup and uses copies. Only the copy has extra repeated watch notes and the blue chalk clue on Survey supply 17. The ordinary 14 examples stay untouched.
+
+```sh
+mkdir -p test-results
+BL072_BACKUP_OUT=test-results/bl072-rehearsal.json npm test -- src/fixtures/__tests__/rehearsal.test.ts
+npm run dev
+```
+
+Open the printed origin under `/ez-chars/`. Use two **disposable** browser profiles. In the first choose Import Characters → `test-results/bl072-rehearsal.json` → confirm nine → Replace All. Repeat from the same baseline for each width. Use the second profile for restoring the edited export. Playwright can clear its output directory, so regenerate the file after automated runs if necessary. Keep personal backups elsewhere.
+
+**December 27 · Task 1.7 on v0, `a705269`.** The Vitest preparation check passed. A temporary Chromium check at 1280 × 800 imported this file into a clean profile for each sparse row, searched by the first name token, verified the listed action, changed HP as below and added `Look under the bridge.`. All three passed reload, export, eight-neighbor comparison and identical nine-record re-export after Replace All in a separate profile. The 17 focused Chromium cases for mixed search, creation, route guards, edits, notes, source panels and restore also passed. No input gaps found. These results provide agent desktop evidence only. The owner matrix and candidate retest remain open.
+
+**December 29 · Agent desktop retest on local v1.** Generated the nine cases with the command above. A temporary Chromium check at 1280 × 800 passed for the minimal sidekick, Pip and Nell. Each case began with an isolated import. Searching Home by first name opened the intended record. Guard, Spear thrust and Signal whistle were visible. Saved the listed HP change and `Look under the bridge.` through Add and confirmation. Reload showed the new HP and note. Each export preserved the other eight records and matched all nine on re-export from a fresh profile. These three results cover only the agent desktop checks.
 
 **Resume log.** For each cell below record pending, pass or blocked with a link to results. When pausing, note the build, last completed step and next prompt. Keep separate results for owner, automation and physical devices. Repeat affected checks after a fix or candidate change.
 
@@ -232,6 +248,12 @@ The owner reviewed the 2014 proof and agreed to one more pass. The precise local
 
 ### Current handoff
 
+**December 29 · Integrated locally on `a705269`.** All three systems read the approved final v0 layout and emit v1. The compatibility suite now exercises the shipping parsers, store and export path. The local candidate includes the [refused-write fixes](#suspected-failures). F29 and F30 remain separate phone usability follow-ups. No physical or owner pass is implied.
+
+**Short next sitting.** Start with Tamsin in the [nine-character rehearsal](#owner-rehearsal). Find Fire Bolt before opening Detail, change 20 HP to 19, then Add quick note → enter `Look under the bridge.` → Save. Reload and expand Notes. Check the key and Shield. Export and restore to the second disposable profile. Report the first confusing step, any missing data and where you paused. A single row is enough to resume later.
+
+**December 27 · [Phone feedback on 2014 Play](#december-27-phone-feedback).** BL-104 shipped as `a705269`, release `1798373474679`. The owner likes the mobile layout and considers the compact fields viable. The owner accepted the F29–F30 triage and prioritized the [save investigation](#suspected-failures).
+
 **2026-12-26 · Gate 1.5.2 approved.** The owner accepted the comparison based on the 1.4 build (`93c4768`) and requested an interim deployment followed by a separate proposal for the 2014 Play default. Compact remains a Storybook comparison in this release.
 
 **Pre-deployment check.** `npm run verify:smoke` passed on the interim tree with Node 22.23.4 on December 26. Svelte diagnostics and cached lint were clean. Vitest passed 589 unit tests, Chromium passed 156 application checks with five skips, and Storybook passed 123 checks. Physical devices and offline upgrade rehearsal remain open.
@@ -268,9 +290,22 @@ The owner reviewed the 2014 proof and agreed to one more pass. The precise local
 - **How to review:** Run `npm run dev`, open the printed origin at `/ez-chars/` in a disposable profile at `360 × 800` (plus tablet/desktop spot checks), and follow [Ergonomics review](#ergonomics-review). Compare against the [before/after revision measurements](#december-26-revision-measurements-tasks-136139).
 - **Still pending** — Physical iPhone Safari F06, real keyboard F11, label tap comfort, screen-reader checks and headed Firefox profiling.
 
-**Resume point.** The previous interim release was `1798335107676` from `d36cf4e`. The published inventory matched the local build, and 25 static Chromium offline checks passed. [BL-104](../bl-104-adopt-2014-play/verify.md#integrated-review) passed Gate 3.2 on December 27 and the owner authorized deployment. Resume BL-072 by name at 1.6 with refused-write tests. The next approval here is [Gate 2.3](#mixed-system-compatibility-proof). Repeat mobile and offline checks on the combined build, including drafts, source jumps and slot return.
+**Resume point.** Sections 3 and 4.1 complete locally. Continue [owner rehearsal 4.2](#owner-rehearsal) on the same revision. Repeat mobile and offline checks after any release change, including drafts, source jumps and slot return.
 
 **When changing agents or branches**, pass the base and tested revision, any uncommitted paths, task and finding IDs, entry point, checks with results and gaps, and next owner decision. Review the actual diff against the current deltas. Append the next dated result here. Keep one writer per shared file and leave gates open until the owner decides.
+
+### December 27 phone feedback
+
+The owner reported both issues on a phone. The specific device, OS, browser, installed release, field, input and whether this was a fresh edit or a resumed draft are unknown. No failed save was reported. The owner accepted both P1 priorities on December 27. No fixes or mobile retest yet.
+
+- **F29 · P1 usability, pending edit looks saved.** The owner changed a value, scrolled or tapped away and saw the new number without the controls. They could not tell whether to move on. This could lead someone to rely on unconfirmed HP during a turn. [The field editor](../../../src/lib/ui/molecules/grid-primitive-field.svelte) hides commands on outside press or focus and retains the draft. The [existing test](../../../tests/play2014.smoke.spec.ts) covers tapping away and resuming. Scrolling alone still needs a phone check. Keep explicit confirmation and add a small, accessible **Unsaved** cue for a changed draft when the controls are hidden. Clear it on successful confirmation or cancellation. Escalate if a confirmed value disappears or a player cannot recover the draft during a turn.
+- **F30 · P1 touch interaction, keyboard sometimes stays closed.** The owner found that tapping the title instead of the value could leave the keyboard closed. Tapping the value is a workaround. In read mode both share one button. Opening the input and focusing it after rendering does not establish whether the phone shows its keyboard. Compare both tap locations on a physical device before changing focus handling. Aim for one tap anywhere on the editable tile to resume typing.
+
+**Focused retest.** Use [Tamsin in Play](https://kmfarley11.github.io/ez-chars/charsheets/5e?id=char-5e-2014-wizard) in a disposable profile or run `npm run dev` and use the same path on the printed origin. Record the release and browser or Home Screen mode.
+
+1. Under Quick Reference → Live state, note Current HP. Enter `14` (or `13` if already 14). Tap Notes & Inventory without confirming. Repeat with a scroll starting outside the tile. Check whether the pending value is unmistakable as a draft and whether tapping it restores the controls.
+2. Compare a title tap with a value tap both from rest and after dismissing the controls. Check for a visible keyboard and type a digit on the first tap. Repeat on Hit Dice for a text input.
+3. Cancel and check the original value. Repeat the HP edit, confirm with the checkmark and reload. Expect only the confirmed change to persist. Keep refused-write evidence separate under [task 1.6](#suspected-failures).
 
 ### December 25 mobile triage
 
@@ -321,27 +356,51 @@ Compare F15–F16 before 1.4. Carry the chosen spacing into the [compact review]
 
 The agent updates this summary after each sitting. A short review can end with a useful finding even if a row is unfinished.
 
-| Output                                                                  | Current state                                                                 |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| First-turn decision and most confusing interaction                      | 1.4 approved. Physical tap comfort pending.                                   |
-| Compact comparison decision                                             | Approved December 26 for a separate BL-104 proposal                           |
-| Owner checks passed and next unfinished row                             | 0 of 9 phone, 0 of 6 desktop                                                  |
-| Open blockers, reproduction steps, retest and owner                     | See [suspected failures](#suspected-failures) and [review rounds](#round-log) |
-| Compatibility decision for each system and rollback limits              | Pending isolated proof                                                        |
-| Actual phone, assistive technology and release coverage                 | [Pending](#device-and-release-evidence)                                       |
-| Handoff recommendation, remaining risks and feedback prompts for BL-081 | Pending candidate review                                                      |
+| Output                                                                  | Current state                                                                          |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| First-turn decision and most confusing interaction                      | 1.4 approved. Physical tap comfort pending.                                            |
+| Compact comparison decision                                             | Approved December 26 for a separate BL-104 proposal                                    |
+| Owner checks passed and next unfinished row                             | 0 of 9 phone, 0 of 6 desktop                                                           |
+| Open blockers, reproduction steps, retest and owner                     | [F31 local retry passed](#suspected-failures) · release verification pending           |
+| Compatibility decision for each system and rollback limits              | [Approved December 27](#mixed-system-compatibility-proof) · rollback needs a v1 reader |
+| Actual phone, assistive technology and release coverage                 | [Pending](#device-and-release-evidence)                                                |
+| Handoff recommendation, remaining risks and feedback prompts for BL-081 | Pending candidate review                                                               |
 
 The owner decides whether to accept the completed change after reviewing this record. BL-081 prepares voluntary feedback before invitations. Real sessions, including any cruise game, contribute to the later BL-096 synthesis. The product v1.0 decision needs at least one completed external session per system covering the six scenarios collectively. A solo pass supplies no participant evidence.
 
 ## Mixed-system compatibility proof
 
-During apply attach the exact local dry-run command, fixture paths, comparison and test results here. Use synthetic records only. Review per-system layout and identity differences, retained overrides including zero, empty versus absent values, annotations, pins and unrefreshed action text. Compare a mixed v0/v1 collection after two reads and after export and restore. Check both import modes with edited examples and new identities.
+**December 27 · Gate 2.3 ready for owner review.** On `a705269` plus local tests run `npm test -- src/schema/__tests__/compatibility- src/fixtures/__tests__/rehearsal.test.ts`. All 15 checks passed. The [isolated proof](../../../src/schema/__tests__/compatibility-proof.ts) takes the nine rehearsal copies, edits three and adds a new Shadowdark scout. The [comparison](../../../src/schema/__tests__/compatibility-proof.test.ts) checks every field across all ten records and verifies all 14 default examples qualify.
 
-Inject an incompatible same-tag record, a future version, a wrong system, a dangling link and repeated identities separately. Verify original recovery download and blocked writes on rejected storage. Verify healthy storage after rejected imports. Distinguish duplicate skipping from invalid input. Refuse the first write, compare original bytes, retry once and reopen. Show the older reader’s response to v1 and the compatible rollback alternative.
+| System and sample                      | Only change                                     | Retained example                                                                                       |
+| -------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 2014 · `char-5e-2014-wizard`           | `dnd5e-2014.schema.v0` → `dnd5e-2014.schema.v1` | Manual +0 Arcana, inactive INT override, edited and pinned Fire Bolt with annotation and original link |
+| 2024 · `char-5e-2024-representative`   | `dnd5e-2024.schema.v0` → `dnd5e-2024.schema.v1` | Manual +0 INT, Mira’s different Fire Bolt text, pins and source                                        |
+| Shadowdark · `char-shadowdark-crawler` | `shadowdark.schema.v0` → `shadowdark.schema.v1` | Manual +0 Strength, equipment order, capacity and zero-slot gear                                       |
 
-**Owner decision pending.** Record the date, reviewed output, decision for each system, acceptable rollback and any revisions. Keep production adoption on hold.
+**Recommendation.** Accept strictly valid records for the three rules releases `SRD-5.1-2023`, `SRD-5.2.1` and `Shadowdark RPG`. Keep storage and JSON envelopes at version 1. The current 2014 parser accepts any nonempty rules version. The proposed final reader rejects other versions even with a valid shape and preserves the original for recovery. Freeze the shared input constraints before changing live schemas in section 3.
+
+**[Storage and import results](../../../src/schema/__tests__/compatibility-storage.test.ts).** Vitest substituted the candidate reader and writer in the storage and backup adapters, retaining the live v0 reader for comparison.
+
+- Reading, exporting and reviewing left original bytes untouched. Refusing the first HP edit (20 → 19) retained the v0 collection. One retry wrote all ten in v1 and reopened with 19 HP. The caller held the draft for this experiment. The production store and screens still need [F31](#suspected-failures) fixed.
+- Independently injected obsolete data under the same tag, a future version, wrong system, wrong rules, dangling link, broken pin and repeated ID. Each rejected the whole stored list, kept the exact original string and blocked writes. Chromium separately verified the existing recovery download byte for byte. Invalid imports left healthy storage intact, including a malformed duplicate.
+- With unedited Tamsin already present, Merge New added nine and skipped her edited copy. Replace All restored ten including the edits. Merge skipped a repeated valid ID within the file. Replace and export rejected it.
+- The v0-only reader rejected both v1 storage and backup. The compatible reader reopened v1 unchanged. Keep an independent pre-upgrade JSON backup. After the first v1 write any rollback build must retain both readers. Never clear or downgrade data. See the [local release swap](#offline-release-review).
+
+**December 27 · Gate 2.3 approved.** The owner approved all three transitions, the 2014 rules boundary, checked saves and compatible rollback after reviewing the isolated proof. This authorizes section 3. Publication and handoff remain separate.
 
 ## Suspected failures
+
+**December 29 · F31 local retest.** With the same simulated refusal, the seven operations below preserve the original saved bytes and show an error. Retry now succeeds without retyping drafts or choosing the backup again. The 2014 checkbox reverts immediately. Refused creation stays on Home, deletion keeps the original character and both import modes retain review. Cancellation, focus, retry and both resets have targeted checks. Independent HP edits and quick notes for Tamsin, Mira and Vale survived reload and an actual JSON download restored into another Chromium profile. The [updated tests](../../../tests/refused-writes.spec.ts) assert those outcomes. The [storage contracts](../../../src/schema/__tests__/compatibility-storage.test.ts) check that opening and exporting v0 leave the original bytes unchanged through a refused first save. The [release swap](#offline-release-review) repeated the first-write scenario. Actual device quota exhaustion remains untested.
+
+**December 27 · F31 · P0 confirmed save failure under simulated quota, blocks external handoff.** On `a705269` run `node_modules/.bin/playwright test tests/refused-writes.spec.ts tests/character-recovery.smoke.spec.ts --project=chromium --workers=2`. The [fault helper](../../../tests/characterWriteFault.ts) refuses one character write after hydration, in isolated Chromium profiles. No device quota was exhausted. All 14 checks passed for saved bytes, re-entry and recovery. That result does **not** mean ordinary writes handle refusal correctly.
+
+On the first pass the reload check looked for a mobile-only menu at desktop width. Replacing that check with route-specific controls exposed no reload discrepancy. A separate observation pass verified the following UI outcomes before reload. The repeatable [tests](../../../tests/refused-writes.spec.ts) capture the screen after refusal without requiring these bugs to continue.
+
+- **Tamsin → Play.** Change HP 20 → 19, add a custom action `Signal guard` (Action, Effect) or confirm Fire Bolt → Resync from source, each from a fresh copy. HP appeared as 19, the new action appeared and the review closed, or the source wording replaced the action text. No save alert. Reopening restored HP 20, no new action and the original snapshot.
+- **Home.** Creating a 2014 character navigated to “Character not found.” Confirming deletion removed Tamsin until reload. Import a single new `test-import` ID as Merge New or Replace All. Both reported one imported character and offered Done. Neither change survived reload.
+- **Comparison.** For all seven attempts the stored string stayed identical. Repeating the operation from scratch with storage available persisted through reload. Both example reset and rejected-data reset kept an alert and the confirmation dialog open on refusal. Confirming again worked without starting over.
+- **Retest in 3.3–3.6.** Require the prior committed view and local error, keep drafts and reviewed files for in-place retry, prevent navigation and false counts, and verify a single successful write after retry. Distinguish this refused confirmation from F29, where no confirmation was attempted.
 
 - **2026-12-22, inspection only.** In the [2014 path](../../../tests/smallEdits.smoke.spec.ts) open Misc. Notes & Scratchpad, choose Add Note, enter **Look under the bridge.** and confirm Add Note. Three commands appear necessary. Try the shortest available route on both an empty and populated scratchpad, then repeat after correction and reopen the note.
 - **2026-12-22, inspection only.** The [store](../../../src/lib/storage/store.ts) drops the ordinary write result. With the test storage double refusing its next write, change Theren’s HP, then separately attempt Merge New with a unique record and Replace All. Watch for a closed draft or success message followed by missing changes on reload. For each independent retest expect accessible feedback, unchanged stored bytes and a successful retry without retyping or reselecting. Device, timing and actual runtime outcome remain unobserved.
@@ -359,6 +418,8 @@ Use `npm run storybook` at port 6006. Under **Systems**, use **D&D 2014 / Charac
 - **2024 Sparse** — Inspect provisional values, add a quick note and confirm no unrelated fact appears.
 - **Shadowdark Saturated** — Filter gear, rename a match out of the list, then repeat in Browse and resize while Detail is open. Expect a visible row or list heading to receive focus.
 
+**December 29 · F32 · P1 keyboard focus, fixed locally.** In Shadowdark Saturated at 1280 × 800, enter `supply 17` in Search Gear, open Survey supply 17, edit Item name to `Blue chalk`, save and close. Chromium confirmed the filter stayed active but the Gear heading did not receive focus. The removed search result left the sheet falling back to Add Gear. The same sequence through Browse at 360 × 800, widening to 1280 while Detail was open, already returned to the Browse heading. The [focused checks](../../../tests/catalog/shadowdark-gear.spec.ts) now pass for both paths and sixth-item removal. Verify with a screen reader during the device pass.
+
 ## Device and release evidence
 
 - **Physical iOS/Safari and Android/Chrome, pending.** Repeat the [integrated review](../archive/2026-12-21-bl-094-offline-pwa-support/verify.md#integrated-review) in browser and Home Screen. Record first-tab guidance, setup time through app and both books, interruption and resume. Cold-launch offline. Check all three edits and JSON transfer including duplicate skipping and replacement, direct links and wrong or missing IDs. Inspect painted pages, select text, finish **armor** Find and follow a result in each book. Return to the draft.
@@ -375,6 +436,25 @@ Use `npm run storybook` at port 6006. Under **Systems**, use **D&D 2014 / Charac
 - **2026-12-23 local retest** — The menu and sheet dismissal checks above passed in Chromium, Firefox and WebKit on the final static output. No viewport-specific absence reproduced. The live site and physical devices still need the checks above after deployment.
 
 ## Results
+
+### Offline release review
+
+**December 29 · Recommendation for a short, supervised game.** Use disposable examples, one active editing tab per device and a fallback if a device cannot launch offline. Confirm readiness on each actual device while still online. Before losing connectivity, disconnect, reopen the same browser or installed app and open a character. Keep an independent backup of existing saves. This advice leaves the owner matrix, accessibility review, compatible rollback, final verification and invitation steps open.
+
+- Built the local candidate with `EZ_CHARS_CANDIDATE=1 npm run build`. Worker type-check passed. The final static directory contains both HTML entry points, three sheet routes and both workers. Redistributed documents and PDF.js support files matched their sources, with local-only material excluded.
+- Ran the [offline suite](../../../tests/offline/launch.spec.ts) against the candidate using `EZ_CHARS_CANDIDATE=1`. All 18 selected Chromium and WebKit checks passed across interrupted first install, direct links, Home-only cold launch, first rolls, book search and draft return, sparse Conditions, new characters, mixed JSON restore and touch filtering.
+- **Real release swap on loopback.** Served the previous BL-104 output `1798373474679` and candidate `1798574515402` on one origin per profile. A temporary Playwright check saved Tamsin at 18 HP in v0, staged the update, closed the last tab and reopened offline. Reading and a [refused first write](../../../tests/characterWriteFault.ts) to 17 HP left original bytes identical. Retry wrote all 14 v1 records. Each of the 13 neighbors differed only in its version tag. A fresh offline tab showed 17 HP and unchanged saved bytes. Chromium, WebKit and Firefox passed with two book requests per run.
+- **Manual update path.** The first Chromium check timed out looking for the annotation in Play. The check now opens Full sheet to inspect the saved HP annotation after updating. Cancellation, another tab’s draft, offline activation and note retrieval passed in all three engines. WebKit here is desktop automation. No physical device, deployment or owner pass is claimed.
+
+### December 29 · Integrated v1 runtime checks
+
+Local working tree based on `a705269`, Node 22.23.4. No release was published. Physical keyboards, touch comfort, actual Safari Reader and assistive technology still need separate review.
+
+- **Nine phone cases.** A temporary Chromium check at 360 × 800 loaded the nine-case rehearsal file and checked each record independently. Current HP, the designated action or capability and Add quick note were visible without switching modes. All nine opening rows exposed the authored guidance, including attack and damage when supplied. Add → enter `Look under the bridge.` → confirm saved the clue in two commands with no horizontal page overflow. Browse exposed Mira’s complete action list and Ira’s eighteenth signal. The 2014 pinned overflow, card, source, search, badge, touch modifier and density regressions passed. See the [separate sparse desktop retest](#owner-rehearsal).
+- **Save and retry.** The [refusal tests](../../../tests/refused-writes.spec.ts) exercise a single rejected storage write, including the visible pin error inside Other Gear Browse. The mixed journey verifies HP and notes in all three systems after reload and isolated file restore. The first resync retest exposed duplicate alerts in 2014. Feedback now appears only in the active list or Browse dialog.
+- **Application checks.** `npm run verify:smoke` passed diagnostics, cached lint and 616 unit tests in 73 files. The four-worker Chromium run had 176 passes, five skips, nine 10-second timeouts and one warning-text assertion broken by a line wrap. Preserved the traces. Switched that assertion to whitespace-normalized visible text. A two-worker rerun of all ten affected cases plus related checks passed 31/31 at the existing timeouts. This was a split verification run. The full command did not pass in one invocation. Mobile Chrome emulation separately passed all three focused checks for refused pin retry, mixed restore and filtered 2014 spell rename in Browse.
+- **Component checks.** `npm run test:storybook -- --run` passed 122 checks in 48 files. The nine targeted light-theme catalog checks passed on the final code, including all [four named sheets](#storybook-sandboxes) at 360 × 800. HP Save, Cancel, Escape, focus return, page width and isolation from application storage passed. The Shadowdark filter checks include [F32](#story-interactions). The separate removal check also passed.
+- **Code checks.** `npm run check` reported zero errors and warnings. Full `npm run lint` passed. The Svelte autofixer reported no issues across 22 changed components. Existing advisory suggestions about effects, element bindings and lint directives remain. The Tailwind compiler found no canonical class replacements.
 
 ### Task 1.5 & 1.5.1 results
 

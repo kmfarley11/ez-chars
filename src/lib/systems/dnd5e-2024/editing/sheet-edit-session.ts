@@ -58,7 +58,7 @@ export {
 
 export interface SheetEditOwner {
 	read: () => CharacterDocument5e2024;
-	write: (character: CharacterDocument5e2024) => void;
+	write: (character: CharacterDocument5e2024) => boolean;
 	reject?: () => boolean;
 }
 export type RecordKind = RecordKind2024;
@@ -88,11 +88,13 @@ export const createSheetEditSession = (
 		if (!parsed.success)
 			return failure(parsed.error.issues.map((issue) => issue.message).join(' '));
 		if (sameEditValue(current, parsed.data)) return { ok: true };
-		owner.write({
+		const saved = owner.write({
 			...parsed.data,
 			meta: { ...parsed.data.meta, updatedAt: dependencies.nowIso() }
 		});
-		return { ok: true };
+		return saved
+			? { ok: true }
+			: failure('Could not save this change. Check browser storage and try again.');
 	};
 	const refreshAction = (id: string): SmallEditResult => {
 		const current = owner.read();

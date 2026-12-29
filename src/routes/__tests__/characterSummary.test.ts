@@ -145,7 +145,7 @@ describe('characterSummary view-model projection', () => {
 			const character = create5e2024Character({
 				meta: {
 					id: 'char-unnamed-456',
-					schemaVersion: 'dnd5e-2024.schema.v0',
+					schemaVersion: 'dnd5e-2024.schema.v1',
 					createdAt: '2026-02-01T00:00:00.000Z',
 					updatedAt: '2026-02-01T00:00:00.000Z'
 				},

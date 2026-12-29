@@ -1,5 +1,5 @@
 import { get, readonly, writable, type Writable } from 'svelte/store';
-import { browser } from '$app/env';
+
 import { seedChars } from '$fixtures/characters.js';
 import {
 	loadStoredCharacters,
@@ -26,39 +26,43 @@ const storageIssue: Writable<StoredCharactersLoadIssue | null> = writable(
 );
 export const charsStorageIssue = readonly(storageIssue);
 
-export let charsArray: Writable<CharacterWithSystemData[]> = writable<CharacterWithSystemData[]>(
-	initialCharactersLoad.characters
-);
+const committed = writable(initialCharactersLoad.characters);
+export const charsArray = readonly(committed);
 
-export const createNewCharacter = (systemId: SupportedSystemId): CharacterWithSystemData => {
-	const nextCharacter = createCharacterForSystem(systemId);
-	charsArray.update((entries) => [...entries, nextCharacter]);
-	return nextCharacter;
-};
-
-export const deleteCharacterById = (characterId: string): void => {
-	charsArray.update((entries) => entries.filter((entry) => entry.meta.id !== characterId));
-};
-
-// A confirmed reset writes first so a storage failure leaves the visible list intact.
-let alreadySaved: CharacterWithSystemData[] | undefined;
-if (browser) {
-	charsArray.subscribe((value) => {
-		// Recovery is a session-long write barrier, not a skipped initial subscription.
-		if (value === alreadySaved || get(storageIssue)) return;
-		saveStoredCharacters(value);
-	});
+// Nothing subscribes to save. Inspection, including a v0 read, never changes storage.
+function commit(next: CharacterWithSystemData[]): boolean {
+	if (!saveStoredCharacters(next)) return false;
+	committed.set(next);
+	return true;
 }
 
-function saveReset(next: CharacterWithSystemData[]): boolean {
-	if (!saveStoredCharacters(next)) return false;
-	alreadySaved = next;
-	try {
-		charsArray.set(next);
-	} finally {
-		alreadySaved = undefined;
+export function createNewCharacter(systemId: SupportedSystemId): CharacterWithSystemData | null {
+	if (get(storageIssue)) return null;
+	const character = createCharacterForSystem(systemId);
+	return commit([...get(committed), character]) ? character : null;
+}
+
+export function deleteCharacterById(id: string): boolean {
+	if (get(storageIssue)) return false;
+	const entries = get(committed);
+	const next = entries.filter((c) => c.meta.id !== id);
+	return next.length !== entries.length && commit(next);
+}
+
+export function saveCharacter(character: CharacterWithSystemData): boolean {
+	const entries = get(committed);
+	const index = entries.findIndex(
+		(c) => c.meta.id === character.meta.id && c.system.id === character.system.id
+	);
+	if (index < 0) return false;
+	const next = entries.slice();
+	next[index] = character;
+	// Recovery explicitly allows editing temporary examples, never the original.
+	if (get(storageIssue)) {
+		committed.set(next);
+		return true;
 	}
-	return true;
+	return commit(next);
 }
 
 export const resetExampleCharacters = (): boolean => {
@@ -71,12 +75,12 @@ export const resetExampleCharacters = (): boolean => {
 		byId.delete(character.meta.id);
 		return example;
 	});
-	return saveReset([...next, ...byId.values()]);
+	return commit([...next, ...byId.values()]);
 };
 
 export const resetRejectedStoredCharacters = (): boolean => {
 	if (!get(storageIssue)) return false;
-	if (!saveReset(structuredClone(seedChars))) return false;
+	if (!commit(structuredClone(seedChars))) return false;
 	storageIssue.set(null);
 	return true;
 };
@@ -87,6 +91,5 @@ export const importCharacters = (
 ): CharacterImportApplyResult | null => {
 	if (get(storageIssue)) return null;
 	const result = applyCharacterImport(get(charsArray), envelope, mode);
-	charsArray.set(result.characters);
-	return result;
+	return commit(result.characters) ? result : null;
 };

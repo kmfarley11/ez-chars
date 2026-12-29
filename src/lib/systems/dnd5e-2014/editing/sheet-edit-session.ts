@@ -19,7 +19,7 @@ import type { InventoryGroup } from '$lib/systems/dnd5e-2014/sheet-constants';
 // The host owns storage; this module owns candidate validation, never persistence.
 export interface SheetEditOwner {
 	read: () => CharacterDocument5e2014;
-	write: (character: CharacterDocument5e2014) => void;
+	write: (character: CharacterDocument5e2014) => boolean;
 	reject?: () => boolean;
 }
 
@@ -38,8 +38,9 @@ export const commit5eCandidate = (
 	const result = reduce5eSheetEditIntents(candidate, intents);
 	if (!result.ok)
 		return { ok: false, message: result.issues.map((issue) => issue.message).join(' ') };
-	owner.write(result.character);
-	return { ok: true };
+	return owner.write(result.character)
+		? { ok: true }
+		: { ok: false, message: 'Could not save this change. Check browser storage and try again.' };
 };
 
 export const apply5eCharacterJsonPatch = (

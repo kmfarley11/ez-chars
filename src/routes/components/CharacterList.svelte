@@ -23,7 +23,7 @@
 		// eslint-disable-next-line no-unused-vars
 		onSelect: (character: CharacterWithSystemData) => void;
 		// eslint-disable-next-line no-unused-vars
-		onDelete?: (character: CharacterWithSystemData) => void;
+		onDelete?: (character: CharacterWithSystemData) => boolean | void;
 		secondaryActionPlacement?: 'direct' | 'menu';
 	}
 
@@ -45,6 +45,7 @@
 	const showDelete = $derived(typeof onDelete === 'function');
 	const headers = ['identity', 'system', 'classes', 'updated', 'actions'];
 
+	let deleteError = $state('');
 	let pendingDeleteCharacter = $state<CharacterSummary | null>(null);
 	let menuTriggerEls = $state<Record<string, HTMLButtonElement>>({});
 	let activeDeleteTriggerEl = $state<HTMLButtonElement | null>(null);
@@ -67,16 +68,19 @@
 
 	const handleOpenDelete = (summary: CharacterSummary, triggerEl?: HTMLButtonElement) => {
 		activeDeleteTriggerEl = triggerEl ?? menuTriggerEls[summary.id] ?? null;
+		deleteError = '';
 		pendingDeleteCharacter = summary;
 	};
 
-	const handleConfirmDelete = () => {
-		if (pendingDeleteCharacter) {
-			onDelete?.(pendingDeleteCharacter.raw);
-			pendingDeleteCharacter = null;
+	const handleConfirmDelete = (close: () => void) => {
+		if (!pendingDeleteCharacter || !onDelete) return;
+		if (onDelete(pendingDeleteCharacter.raw) === false) {
+			deleteError =
+				'Could not save the deletion. Your character is still here. Check browser storage and try again.';
+			return;
 		}
+		close();
 	};
-
 	const handleCloseDelete = async () => {
 		pendingDeleteCharacter = null;
 		await tick();
@@ -255,15 +259,13 @@
 				<strong>{pendingDeleteCharacter?.name}</strong>
 				from local storage.
 			</p>
+			{#if deleteError}<p class="theme-error" role="alert">{deleteError}</p>{/if}
 		</div>
 		{#snippet actions(closeDialog: () => void)}
 			<button
 				type="button"
 				class="theme-btn-dark touch-target btn cursor-pointer rounded-md border px-3 py-1"
-				onclick={() => {
-					handleConfirmDelete();
-					closeDialog();
-				}}
+				onclick={() => handleConfirmDelete(closeDialog)}
 			>
 				Delete
 			</button>

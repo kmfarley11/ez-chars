@@ -37,7 +37,7 @@ describe('explicit supported-system envelope', () => {
 			notes: []
 		});
 		expect(character.system.version).toBe('SRD-5.2.1');
-		expect(character.meta.schemaVersion).toBe('dnd5e-2024.schema.v0');
+		expect(character.meta.schemaVersion).toBe('dnd5e-2024.schema.v1');
 		expect(itemIdentitySchema.parse({ id: 'record', name: 'Any game item' })).toEqual({
 			id: 'record',
 			name: 'Any game item'
@@ -100,7 +100,7 @@ describe('explicit supported-system envelope', () => {
 		const current = create5e2024Character({}, dependencies());
 		const invalid = [
 			{ ...current, system: { ...current.system, id: 'unknown' } },
-			{ ...current, meta: { ...current.meta, schemaVersion: 'dnd5e-2024.schema.v1' } },
+			{ ...current, meta: { ...current.meta, schemaVersion: 'dnd5e-2024.schema.v2' } },
 			{ ...current, meta: { ...current.meta, schemaVersion: 'dnd5e-2014.schema.v0' } },
 			{ ...current, system: { ...current.system, id: 'dnd5e-2014' } },
 			{ ...current, system: { ...current.system, version: 'SRD-unknown' } },
