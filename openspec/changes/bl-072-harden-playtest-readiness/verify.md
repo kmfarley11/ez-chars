@@ -1,12 +1,12 @@
 # BL-072 rehearsal record
 
-**Local v1 candidate · [Gate 2.3 approved](#mixed-system-compatibility-proof) · [F31 retest](#suspected-failures) · deployed BL-104 still v0**
+**[Gate 2.3 approved](#mixed-system-compatibility-proof) · [F31 retest](#suspected-failures) · [v1 deployment and sidekick review](#current-handoff)**
 
 [Open the app](https://kmfarley11.github.io/ez-chars/) · [Compact review (1.5.2)](#compact-review) · [Ergonomics review](#ergonomics-review) · [Four prompts](#first-sitting) · [How feedback works](#feedback-and-triage)
 
 ### Which build to use
 
-For the integrated save checks use the [local rehearsal](#owner-rehearsal) with disposable profiles. The public app still runs BL-104 release `1798373474679`. Keep a separate v0 export before trying v1 with data you care about. Opening a v0 collection leaves it intact. The first successful save upgrades the whole collection, and a v0-only build cannot read it. Export from the old build if you need a backup for that build.
+For the [nine-case rehearsal](#owner-rehearsal), use disposable profiles. The first deployed v1 build was `137366e`, release `1798575037056`. Check Offline & Install against the latest deployment handoff. Opening a supported v0 collection leaves it intact. The first successful save upgrades the whole collection, and a v0-only build cannot read it. Keep independent backups before upgrading and after play.
 
 ### On your phone
 
@@ -247,6 +247,12 @@ The owner reviewed the 2014 proof and agreed to one more pass. The precise local
 **Follow-up, December 26.** The owner accepted three-card previews, full descriptions, Other Gear discovery, quick notes and slimmer filters. Spacing improved, but Intimidation and Performance still felt farther apart at small widths. The owner approved a narrow label exception. Exact device and viewport were unspecified.
 
 ### Current handoff
+
+**December 29 · First v1 deployment.** Release `1798575037056` at `137366e` passed a live Chromium check for the matching inventory, workers, notices, both books, offline restart, Tamsin’s HP through reload and both other sheet routes. The owner deferred the solo rehearsal for a supervised game. The full matrix remains open.
+
+**December 29 · F33 · P1 example content.** The owner found level 3 Bryltin and Zindra too empty for play. The original examples had no ability scores or trained checks. Only Bryltin could attack. The revised defaults retain both IDs, HP, coins and hooks. In a fresh profile at 360 × 800, open Bryltin, check Warhammer, Defender and Second Wind, then expand Skills for Athletics +5. Repeat with Zindra for Shortbow, Inspect tampered lock, Helpful, Cunning Action and Stealth +7. Both should have initiative, speed and no spellbook. Keep Bram as the minimal guard. Existing saves stay untouched. A separate two-record backup with unique IDs and “Sidekick” in the names passed offline Merge New on the previous production build. Reset example characters replaces edits to **all** built-in examples.
+
+The revised fixtures passed all 621 unit tests, six targeted Chromium checks for Play, GM switching and reset, and Svelte diagnostics. These examples are separate from the minimal sidekick in the nine-case rehearsal.
 
 **December 29 · Integrated locally on `a705269`.** All three systems read the approved final v0 layout and emit v1. The compatibility suite now exercises the shipping parsers, store and export path. The local candidate includes the [refused-write fixes](#suspected-failures). F29 and F30 remain separate phone usability follow-ups. No physical or owner pass is implied.
 

@@ -1202,6 +1202,13 @@ export const cleric5e2014: CharacterDocument5e2014 = {
 	}
 };
 
+// Keep the short GM reminders identical when a linked action is resynced.
+const warhammerRoll =
+	'1d20 + 5 to hit. Deal 1d8 + 3 bludgeoning, or 1d10 + 3 with both hands. Crit on 19–20.';
+const defendAlly =
+	'When an attacker Bryltin can see within 5 ft attacks someone else, give that attack disadvantage.';
+const catchBreath = 'Regain 1d10 + 3 HP. Use once per short or long rest.';
+
 export const npcBryltin5e2014: CharacterDocument5e2014 = {
 	...baseEnvelope('char-bryltin'),
 	systemData: {
@@ -1212,17 +1219,31 @@ export const npcBryltin5e2014: CharacterDocument5e2014 = {
 			alignment: 'LG'
 		},
 		level: 3,
-		abilities: emptyAbilities(),
-		saves: {},
-		skills: {},
+		proficiencyBonus: 2,
+		abilities: {
+			str: { score: 16 },
+			dex: { score: 12 },
+			con: { score: 16 },
+			int: { score: 10 },
+			wis: { score: 14 },
+			cha: { score: 10 }
+		},
+		saves: { con: { proficient: true } },
+		skills: { Athletics: { proficient: true }, Perception: { proficient: true } },
 		combat: {
 			hitDice: { total: '3d8', remaining: '3d8' },
 			armorClass: 16,
+			initiative: 1,
+			speed: 25,
+			senses: { passivePerception: 14 },
 			hitPoints: { max: 26, current: 26 }
 		},
 		race: { name: 'Hill Dwarf' },
 		classes: [{ name: 'Warrior', level: 3 }],
-		features: [],
+		features: [
+			{ id: 'bryltin-feat-defender', name: 'Defender', summary: defendAlly },
+			{ id: 'bryltin-feat-second-wind', name: 'Second Wind', summary: catchBreath }
+		],
 		proficiencies: { languages: [], tools: [] },
 		currency: { gp: { amount: 4 }, sp: { amount: 8 } },
 		roleplay: {},
@@ -1232,7 +1253,14 @@ export const npcBryltin5e2014: CharacterDocument5e2014 = {
 				category: 'weapons',
 				name: 'Warhammer',
 				equipped: true,
-				notes: '+5 to hit; 1d8+3 bludgeoning (1d10+3 two-handed).'
+				notes: warhammerRoll
+			},
+			{
+				id: 'bryltin-item-mail',
+				category: 'armorShields',
+				name: 'Chain mail',
+				equipped: true,
+				notes: 'AC 16. Disadvantage on Stealth checks.'
 			},
 			{
 				id: 'bryltin-item-seal',
@@ -1248,8 +1276,25 @@ export const npcBryltin5e2014: CharacterDocument5e2014 = {
 				timing: 'action',
 				category: 'attack',
 				target: 'One creature within 5 ft',
-				notes: '+5 to hit; 1d8+3 bludgeoning (1d10+3 two-handed).',
+				notes: warhammerRoll,
 				source: { kind: 'item', id: 'bryltin-item-warhammer' }
+			},
+			{
+				id: 'bryltin-action-defender',
+				name: 'Defender',
+				timing: 'reaction',
+				category: 'effect',
+				notes: defendAlly,
+				source: { kind: 'feature', id: 'bryltin-feat-defender' }
+			},
+			{
+				id: 'bryltin-action-second-wind',
+				name: 'Second Wind',
+				timing: 'bonusAction',
+				category: 'effect',
+				target: 'Self',
+				notes: catchBreath,
+				source: { kind: 'feature', id: 'bryltin-feat-second-wind' }
 			}
 		],
 		notes: [
@@ -1263,6 +1308,15 @@ export const npcBryltin5e2014: CharacterDocument5e2014 = {
 	}
 };
 
+const shortbowRoll =
+	'1d20 + 5 to hit. Deal 1d6 + 3 piercing. Disadvantage beyond 80 ft, maximum 320 ft.';
+const inspectLock =
+	'Roll 1d20 + 5 to spot tampering (Investigation) or pick the lock (thieves’ tools).';
+const helpful =
+	'Give an ally advantage on their next check for a shared task or first attack against a foe within 5 ft of Zindra. Expires at her next turn.';
+const cunningAction =
+	'Dash up to 35 ft, Disengage to move away safely, or Hide with Stealth (1d20 + 7).';
+
 export const npcZindra5e2014: CharacterDocument5e2014 = {
 	...baseEnvelope('char-zindra'),
 	systemData: {
@@ -1273,27 +1327,70 @@ export const npcZindra5e2014: CharacterDocument5e2014 = {
 			alignment: 'NG'
 		},
 		level: 3,
-		abilities: emptyAbilities(),
-		saves: {},
-		skills: {},
+		proficiencyBonus: 2,
+		abilities: {
+			str: { score: 10 },
+			dex: { score: 16 },
+			con: { score: 14 },
+			int: { score: 12 },
+			wis: { score: 14 },
+			cha: { score: 12 }
+		},
+		saves: { dex: { proficient: true } },
+		skills: {
+			Acrobatics: { proficient: true },
+			Investigation: { proficient: true, expertise: true },
+			Perception: { proficient: true },
+			'Sleight of Hand': { proficient: true },
+			Stealth: { proficient: true, expertise: true }
+		},
 		combat: {
 			hitDice: { total: '3d8', remaining: '3d8' },
 			armorClass: 14,
+			initiative: 3,
+			speed: 35,
+			senses: { passivePerception: 14 },
 			hitPoints: { max: 21, current: 21 }
 		},
 		race: { name: 'Wood Elf' },
 		classes: [{ name: 'Expert', level: 3 }],
-		features: [],
-		proficiencies: { languages: [], tools: [] },
+		features: [
+			{ id: 'zindra-feat-helpful', name: 'Helpful', summary: helpful },
+			{ id: 'zindra-feat-cunning-action', name: 'Cunning Action', summary: cunningAction }
+		],
+		proficiencies: {
+			languages: [],
+			tools: [{ id: 'zindra-tool-thieves', name: "Thieves' tools", source: { kind: 'class' } }]
+		},
 		currency: { gp: { amount: 6 }, sp: { amount: 3 } },
 		roleplay: {},
 		inventory: [
+			{
+				id: 'zindra-item-shortbow',
+				category: 'weapons',
+				name: 'Shortbow',
+				equipped: true,
+				notes: shortbowRoll
+			},
+			{
+				id: 'zindra-item-arrows',
+				category: 'other',
+				name: 'Arrows',
+				quantity: 20
+			},
+			{
+				id: 'zindra-item-leather',
+				category: 'armorShields',
+				name: 'Leather armor',
+				equipped: true,
+				notes: 'AC 14 including Dexterity.'
+			},
 			{
 				id: 'zindra-item-picks',
 				category: 'other',
 				name: "Locksmith's picks",
 				equipped: true,
-				notes: '+5 check to inspect tampered locks, read a smith’s mark, or pick a latch.'
+				notes: inspectLock
 			},
 			{
 				id: 'zindra-item-wax',
@@ -1304,13 +1401,39 @@ export const npcZindra5e2014: CharacterDocument5e2014 = {
 		],
 		runtimeActions: [
 			{
+				id: 'zindra-action-shortbow',
+				name: 'Shortbow',
+				timing: 'action',
+				category: 'attack',
+				target: 'One creature within 320 ft',
+				notes: shortbowRoll,
+				source: { kind: 'item', id: 'zindra-item-shortbow' }
+			},
+			{
 				id: 'zindra-action-inspect-lock',
 				name: 'Inspect tampered lock',
 				timing: 'action',
 				category: 'effect',
-				target: 'One lock, latch, or trap within 5 ft',
-				notes: '+5 check to spot tampering, recognize a smith’s mark, or pick the lock.',
+				target: 'One lock or latch within 5 ft',
+				notes: inspectLock,
 				source: { kind: 'item', id: 'zindra-item-picks' }
+			},
+			{
+				id: 'zindra-action-helpful',
+				name: 'Helpful',
+				timing: 'bonusAction',
+				category: 'effect',
+				notes: helpful,
+				source: { kind: 'feature', id: 'zindra-feat-helpful' }
+			},
+			{
+				id: 'zindra-action-cunning-action',
+				name: 'Cunning Action',
+				timing: 'bonusAction',
+				category: 'effect',
+				target: 'Self',
+				notes: cunningAction,
+				source: { kind: 'feature', id: 'zindra-feat-cunning-action' }
 			}
 		],
 		notes: [

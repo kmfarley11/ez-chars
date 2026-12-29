@@ -199,6 +199,28 @@ test.describe('2014 Play', () => {
 		await expect(prepared).toHaveAttribute('aria-pressed', 'false');
 	});
 
+	test('level 3 sidekicks show combat, support and skill rolls in Play', async ({ page }) => {
+		await page.setViewportSize({ width: 360, height: 800 });
+		for (const [id, attack, support, skill] of [
+			['char-bryltin', 'Warhammer', 'Defender', /Athletics.*\+5/],
+			['char-zindra', 'Shortbow', 'Helpful', /Stealth.*\+7/]
+		] as const) {
+			await page.goto('/ez-chars/charsheets/5e?id=' + id);
+			const actions = page.getByRole('region', { name: 'Runtime actions', exact: true });
+			for (const label of [attack, support])
+				await expect(
+					actions.getByRole('button', { name: 'Open ' + label, exact: true })
+				).toBeVisible();
+			await expect(actions).toContainText('1d20 + 5 to hit');
+			const checks = page.getByRole('region', { name: 'Compact checks, skills and resources' });
+			await checks.getByRole('button', { name: 'Skills (18)', exact: true }).click();
+			await expect(checks.getByRole('button', { name: skill })).toBeVisible();
+			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+				true
+			);
+		}
+	});
+
 	test('a GM can inspect a sparse NPC and change views without changing the backup', async ({
 		page
 	}, testInfo) => {

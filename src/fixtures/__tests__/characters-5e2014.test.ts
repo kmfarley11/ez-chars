@@ -259,22 +259,63 @@ describe('curated one-shot player roster', () => {
 				});
 				expect(character.systemData.currency.gp?.amount).toBeGreaterThan(0);
 				expect(character.systemData.currency.sp?.amount).toBeGreaterThan(0);
-				expect(character.systemData.inventory).toHaveLength(2);
-				expect(character.systemData.runtimeActions).toHaveLength(1);
-				expect(character.systemData.runtimeActions[0]?.source).toBeDefined();
-				expect(
-					is5eRuntimeActionSourceValid(character, character.systemData.runtimeActions[0]!.source!)
-				).toBe(true);
-				expect(character.systemData.notes).toHaveLength(1);
-
-				// Unused PC details are intentionally omitted.
-				for (const key of ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const) {
-					expect(character.systemData.abilities[key].score).toBeUndefined();
+				const { inventory, runtimeActions, notes, spellcasting } = character.systemData;
+				expect(inventory.length).toBeGreaterThanOrEqual(2);
+				expect(runtimeActions.length).toBeGreaterThan(0);
+				for (const action of runtimeActions) {
+					expect(action.source).toBeDefined();
+					expect(is5eRuntimeActionSourceValid(character, action.source!)).toBe(true);
 				}
-				expect(character.systemData.saves).toEqual({});
-				expect(character.systemData.skills).toEqual({});
-				expect(character.systemData.features).toEqual([]);
-				expect(character.systemData.spellcasting).toBeUndefined();
+				expect(notes).toHaveLength(1);
+				expect(spellcasting).toBeUndefined();
+			}
+		);
+		it('keeps Bram minimal for the sparse guard scenario', () => {
+			const data = npcBram5e2014.systemData;
+			expect(data.inventory).toHaveLength(2);
+			expect(data.runtimeActions).toHaveLength(1);
+			for (const ability of Object.values(data.abilities)) expect(ability.score).toBeUndefined();
+			expect(data.saves).toEqual({});
+			expect(data.skills).toEqual({});
+			expect(data.features).toEqual([]);
+		});
+
+		it.each([
+			{
+				character: npcBryltin5e2014,
+				speed: 25,
+				initiative: 1,
+				actions: ['Warhammer', 'Defender', 'Second Wind']
+			},
+			{
+				character: npcZindra5e2014,
+				speed: 35,
+				initiative: 3,
+				actions: ['Shortbow', 'Inspect tampered lock', 'Helpful', 'Cunning Action']
+			}
+		])(
+			'gives $character.systemData.identity.name a complete turn without a spellbook',
+			({ character, speed, initiative, actions }) => {
+				const data = character.systemData;
+				expect(data.proficiencyBonus).toBe(2);
+				for (const ability of Object.values(data.abilities))
+					expect(ability.score).toBeGreaterThan(0);
+				expect(data.combat).toMatchObject({ speed, initiative, senses: { passivePerception: 14 } });
+				expect(data.runtimeActions.map((a) => a.name)).toEqual(actions);
+				expect(data.runtimeActions[0]).toMatchObject({
+					category: 'attack',
+					timing: 'action',
+					notes: expect.stringContaining('1d20 + 5')
+				});
+				for (const action of data.runtimeActions) {
+					const source = action.source!;
+					const text =
+						source.kind === 'item'
+							? data.inventory.find((item) => item.id === source.id)?.notes
+							: data.features.find((feature) => feature.id === source.id)?.summary;
+					expect(action.notes).toBeTruthy();
+					expect(action.notes).toBe(text);
+				}
 			}
 		);
 	});

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
 	barbarian5e2014,
+	npcBram5e2014,
 	npcBryltin5e2014,
+	npcZindra5e2014,
 	wizard5e2014
 } from '../../../../fixtures/characters-5e2014';
 import { project5eSheet } from '../sheet-projections';
@@ -105,10 +107,32 @@ describe('compact-sheet proof F17/F18 helpers', () => {
 		expect(getSpellbookLevelFilterOptions([], ['2'])).toEqual([{ key: '2', label: '2' }]);
 	});
 
+	it.each([
+		{ character: npcBryltin5e2014, save: 'con', skills: { Athletics: '+5', Perception: '+4' } },
+		{
+			character: npcZindra5e2014,
+			save: 'dex',
+			skills: { Investigation: '+5', Stealth: '+7', Perception: '+4' }
+		}
+	])(
+		'projects sidekick saves and skills for $character.systemData.identity.name',
+		({ character, save, skills }) => {
+			expect(projectCompactAbilityBadges(character).find((a) => a.key === save)?.saveText).toBe(
+				'+5'
+			);
+			const rows = projectCompactSkillsList(character);
+			for (const [name, modText] of Object.entries(skills)) {
+				expect(rows.find((row) => row.name === name)).toMatchObject({
+					modText,
+					proficientOrBetter: true
+				});
+			}
+		}
+	);
 	it('summarizes empty secondary sections for sparse NPCs without hiding authored sections', () => {
-		const bryltinProjected = project5eSheet(npcBryltin5e2014);
+		const bramProjected = project5eSheet(npcBram5e2014);
 		expect(
-			summarizeCompactEmptySections(npcBryltin5e2014, bryltinProjected.spellSlotRuntimeData)
+			summarizeCompactEmptySections(npcBram5e2014, bramProjected.spellSlotRuntimeData)
 		).toEqual({
 			hasSpellcastingContent: false,
 			hasFeaturesOrTraits: false,
